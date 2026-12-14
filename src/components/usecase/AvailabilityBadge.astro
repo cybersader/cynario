@@ -1,0 +1,27 @@
+---
+import { getAvailabilityLabel, type Availability } from './cases';
+
+interface Props {
+  availability: Availability;
+  compact?: boolean;
+}
+
+const { availability, compact = false } = Astro.props;
+const tone =
+  availability.kind === 'playable-starter'
+    ? 'border-success/40 bg-success/10 text-fg'
+    : availability.kind === 'buildable-now'
+      ? 'border-accent/40 bg-accent/10 text-fg'
+      : 'border-border-strong bg-surface-2 text-fg-muted';
+---
+
+<span
+  class:list={[
+    'inline-flex w-fit items-center rounded-full border font-semibold leading-none',
+    compact ? 'min-h-6 px-2 py-1 text-[10px]' : 'min-h-7 px-2.5 py-1 text-xs',
+    tone,
+  ]}
+  data-availability={availability.kind}
+>
+  {getAvailabilityLabel(availability)}
+</span>

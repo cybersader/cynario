@@ -1,0 +1,83 @@
+---
+import type { UseCaseFit } from './cases';
+
+interface Props {
+  fit: UseCaseFit;
+}
+
+const { fit } = Astro.props;
+---
+
+<section class="border-b border-border" data-use-case-fit>
+  <div class="mx-auto max-w-5xl px-5 py-14">
+    <div class="max-w-[60ch]">
+      <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">{fit.eyebrow}</p>
+      <h2 class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl">{fit.heading}</h2>
+    </div>
+    <div class="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <section
+        class="rounded-2xl border border-border bg-surface/50 p-6"
+        aria-labelledby="supports-heading"
+      >
+        <h3 id="supports-heading" class="text-base font-semibold text-fg">What Cynario supports</h3>
+        <ul class="mt-4 space-y-3">
+          {
+            fit.supports.map((item) => (
+              <li class="flex items-start gap-2.5 text-[15px] text-fg-muted">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  class="mt-0.5 h-[18px] w-[18px] shrink-0 text-success"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <section
+        class="rounded-2xl border border-border bg-surface/50 p-6"
+        aria-labelledby="limits-heading"
+      >
+        <h3 id="limits-heading" class="text-base font-semibold text-fg">What remains external</h3>
+        <ul class="mt-4 space-y-3">
+          {
+            fit.limitations.map((item) => (
+              <li class="flex items-start gap-2.5 text-[15px] text-fg-muted">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  class="mt-0.5 h-[18px] w-[18px] shrink-0 text-fg-muted"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M8.5 12h7" />
+                </svg>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+    {
+      fit.securityLink && (
+        <a
+          href="/security"
+          class="mt-7 inline-flex min-h-11 items-center text-sm font-semibold text-accent-strong underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+        >
+          See the security model <span aria-hidden="true">→</span>
+        </a>
+      )
+    }
+  </div>
+</section>

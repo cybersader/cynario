@@ -1,0 +1,8 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$CYNARIO_HOSTNAME} {
+	encode zstd gzip
+	reverse_proxy auth-proxy:4180
+}

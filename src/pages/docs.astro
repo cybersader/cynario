@@ -1,0 +1,160 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+
+const I = {
+  rocket:
+    '<path d="M5 13c-2 1.5-3 5-3 5s3.5-1 5-3M9 11a18 18 0 0 1 9-9c1 4-1 8-4 11l-3 3-3-3z"/><circle cx="14.5" cy="9.5" r="1.5"/>',
+  blocks:
+    '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17h7M17.5 14v7"/>',
+  share:
+    '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  data: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  server:
+    '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
+};
+
+const paths = [
+  {
+    icon: I.rocket,
+    title: 'Start building',
+    description:
+      'Build and play a first branching scenario, draft one with the AI you already use, then learn the five Scene Modes.',
+    links: [
+      ['Getting started', '/docs/getting-started'],
+      ['Builder guide', '/docs/builder-guide'],
+      ['Create with AI', '/docs/create-with-ai'],
+      ['Slide rules for AI agents', '/docs/slides-for-ai'],
+      ['Player guide', '/docs/player'],
+    ],
+  },
+  {
+    icon: I.share,
+    title: 'Share safely',
+    description:
+      'Understand encrypted links, protected distribution routes, live collaboration, and their limits.',
+    links: [
+      ['Sharing guide', '/docs/sharing'],
+      ['Protected sharing', '/docs/protected-sharing'],
+      ['Security & trust', '/security'],
+    ],
+  },
+  {
+    icon: I.data,
+    title: 'Understand the format',
+    description: 'Go deeper into the scenario model, runtime logic, and rendering architecture.',
+    links: [
+      ['Mental model', '/docs/concepts/mental-model'],
+      ['Logic & runtime', '/docs/concepts/logic'],
+      ['Data model', '/docs/architecture/data-model'],
+    ],
+  },
+  {
+    icon: I.server,
+    title: 'Run it your way',
+    description:
+      'Publish the static build or one app container; keep the repository private if you choose, and add optional services only for a specific need.',
+    links: [
+      ['Self-hosting', '/docs/self-hosting'],
+      ['Architecture', '/docs/architecture/overview'],
+    ],
+  },
+];
+---
+
+<SiteLayout
+  title="Docs"
+  description="The front door to Cynario's user guides, security model, self-hosting notes, and technical reference."
+  active="docs"
+>
+  <section class="relative overflow-hidden border-b border-border">
+    <div
+      class="pointer-events-none absolute inset-0"
+      style="background: radial-gradient(680px 320px at 50% -16%, rgb(var(--accent) / 0.12), transparent 60%);"
+    >
+    </div>
+    <div class="relative mx-auto max-w-5xl px-5 py-16 text-center sm:py-20">
+      <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">Documentation</p>
+      <h1 class="mt-2 text-4xl font-extrabold tracking-tight text-fg sm:text-5xl">
+        Find the next step.
+      </h1>
+      <p class="mx-auto mt-4 max-w-[58ch] text-lg leading-relaxed text-fg-muted">
+        This page is the front door, not a second manual. Choose a path below; each guide has its
+        own stable URL and links onward only when you need more detail.
+      </p>
+    </div>
+  </section>
+
+  <section class="border-b border-border">
+    <div class="mx-auto max-w-5xl px-5 py-12">
+      <div
+        class="rounded-2xl border border-accent/35 bg-accent/[0.06] p-5 sm:flex sm:items-start sm:gap-4"
+      >
+        <div
+          class="inline-grid h-10 w-10 flex-none place-items-center rounded-xl bg-accent/10 text-accent-strong"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            class="h-[22px] w-[22px]"
+          >
+            <Fragment set:html={I.shield} />
+          </svg>
+        </div>
+        <div class="mt-3 sm:mt-0">
+          <h2 class="text-base font-semibold text-fg">What's shipped</h2>
+          <p class="mt-1 text-[13px] leading-relaxed text-fg-muted">
+            <strong class="font-semibold text-fg">Main</strong> includes the five core Modes, encrypted
+            links, live collaboration, the static Marketplace, container deployment, Protect &amp; share
+            catalog v3 media/covers, Scenario-owned portable artwork, spoiler-safe Marketplace presentation,
+            the AI Context Pack, and portable results.
+          </p>
+          <a
+            href="/roadmap"
+            class="mt-2 inline-block text-[13px] font-semibold text-accent-strong hover:underline"
+          >
+            See release status →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="mx-auto grid max-w-5xl gap-4 px-5 py-12 sm:grid-cols-2">
+      {
+        paths.map((path) => (
+          <article class="rounded-2xl border border-border bg-surface/50 p-5">
+            <div class="inline-grid h-10 w-10 place-items-center rounded-xl bg-accent/10 text-accent-strong">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                class="h-[22px] w-[22px]"
+              >
+                <Fragment set:html={path.icon} />
+              </svg>
+            </div>
+            <h2 class="mt-4 text-base font-semibold text-fg">{path.title}</h2>
+            <p class="mt-1.5 text-[13px] leading-relaxed text-fg-muted">{path.description}</p>
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {path.links.map(([label, href]) => (
+                <li>
+                  <a
+                    href={href}
+                    class="inline-flex rounded-lg border border-border-strong bg-surface px-3 py-2 text-[13px] font-semibold text-fg transition-colors hover:bg-surface-2"
+                  >
+                    {label} →
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</SiteLayout>

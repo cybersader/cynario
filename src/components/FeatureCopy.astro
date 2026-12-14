@@ -1,0 +1,23 @@
+---
+import type { FeatureCopy } from '@/lib/whatsNew';
+
+interface Props {
+  copy: FeatureCopy;
+}
+const { copy } = Astro.props;
+---
+
+{
+  (typeof copy === 'string' ? [copy] : copy).map((part) =>
+    typeof part === 'string' ? (
+      part
+    ) : (
+      <a
+        href={part.href}
+        class="font-medium text-accent-strong underline decoration-accent/50 underline-offset-2 hover:decoration-current"
+      >
+        {part.text}
+      </a>
+    )
+  )
+}

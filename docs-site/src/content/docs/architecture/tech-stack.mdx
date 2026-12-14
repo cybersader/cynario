@@ -1,0 +1,57 @@
+---
+title: Tech Stack
+description: Libraries, frameworks, and tools powering Cynario
+sidebar:
+  order: 1
+---
+
+## Core
+
+| Layer          | Tool                                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework      | Astro (static site)                                                                                                                   |
+| UI             | Svelte 5 (runes)                                                                                                                      |
+| Graph Editor   | `@xyflow/svelte` (Svelte Flow)                                                                                                        |
+| Graph layout   | `elkjs` and `@dagrejs/dagre`                                                                                                          |
+| Styling        | Tailwind CSS                                                                                                                          |
+| Markup engines | Legacy Markdown (`marked`), Markdoc (`@markdoc/markdoc`), and remark (`unified`, `remark-parse`, `remark-rehype`, `remark-wiki-link`) |
+| Sanitizing     | `dompurify` on every rendered body                                                                                                    |
+| Source editor  | CodeMirror 6                                                                                                                          |
+| Slides         | reveal.js                                                                                                                             |
+| Expressions    | `jsep` parser for the expression language                                                                                             |
+| Packaging      | `fflate` (ZIP) and `hash-wasm` (hashing and key derivation)                                                                           |
+| Storage        | localStorage (Scenario index plus one key per Scenario), IndexedDB for uploaded assets, export/import                                 |
+
+## Dev Tooling
+
+| Tool       | Purpose                          |
+| ---------- | -------------------------------- |
+| Bun        | Package manager & runtime        |
+| TypeScript | Type safety                      |
+| ESLint 9   | Linting                          |
+| Prettier   | Formatting                       |
+| Husky      | Git hooks (pre-commit)           |
+| Vitest     | Unit and component tests         |
+| Playwright | Browser gates (`test:*` scripts) |
+
+## Collaboration and security
+
+| Tool                    | Purpose                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| Trystero                | Direct WebRTC live collaboration and the Audience display, configurable signaling |
+| `@trystero-p2p/torrent` | BitTorrent-tracker signaling when a deployment configures tracker URLs            |
+| Web Crypto API          | AES-256-GCM sharing, collaboration, and Audience encryption                       |
+| `@noble/ed25519`        | Ed25519 signing for result files, identity, and Marketplace publishing            |
+| Yjs                     | Per-Scene text CRDT convergence during live collaboration                         |
+| `qrcode`                | QR codes for share and Audience links                                             |
+
+## Deployment
+
+- **Docker**: Multi-stage build (Bun → nginx:alpine)
+- **Cloudflare Pages / Docker / any static host**: Astro outputs static files
+
+## Architecture guides
+
+Continue with the [authoring model](/cynario/architecture/authoring-model/), [mode and render
+pipeline](/cynario/architecture/mode-render-pipeline/), and [determinism and
+security](/cynario/architecture/determinism-and-security/) guides.

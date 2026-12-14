@@ -1,0 +1,276 @@
+---
+title: The boring relay
+description: "A tiny E2E-encrypted WebSocket room relay for live collaboration: the Excalidraw model. One container, no ICE/STUN/TURN, wss on 443. The recommended default for hard corporate networks."
+sidebar:
+  label: The boring relay
+  order: 3.5
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import StatusPill from '../../../../components/StatusPill.astro';
+
+**Status:** <StatusPill status="shipped" />: this container is built and
+verified (see [what was tested](#what-was-tested) below). Read the
+[deployment map](/cynario/guides/self-hosting/deployment-map/) first if you
+haven't: most deployments need none of this.
+
+<Aside type="tip" title="This is the RECOMMENDED relay, not just another option">
+  Cynario's live collaboration works with zero setup by default (public Trystero/WebRTC signaling).
+  If people on your network report live sessions that never connect: the classic symptom of a
+  corporate firewall or symmetric NAT blocking WebRTC outright: **this is the fix to reach for
+  first**, ahead of the signaling tracker or a TURN server. It replaces the whole live-collab
+  transport with one boring container and a single `wss://` connection, the same shape every other
+  part of the app already needs to work through your proxy.
+</Aside>
+
+## Why this exists (read this before the tracker/TURN pages)
+
+We wanted collaboration to work behind corporate NAT without asking people to
+configure relay servers. Excalidraw shows how to keep that setup simple:
+**Excalidraw's live collaboration is not peer-to-peer.** It's a tiny
+E2E-encrypted WebSocket relay ([`excalidraw-room`](https://github.com/excalidraw/excalidraw/tree/master/excalidraw-room))
+that every client connects to over plain `wss://`: the server relays
+opaque encrypted bytes between clients in a room; it never negotiates a
+direct peer connection at all.
+
+That is a genuinely different shape from Cynario's existing P2P layer
+([Trystero](https://github.com/dmotz/trystero) + WebRTC), and it's why this
+container is not "yet another signaling tracker":
+
+|                               | Signaling tracker / TURN                                                                         | The boring relay                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| What it carries               | Only the WebRTC _handshake_ (SDP offers/answers)                                                 | **Every byte** of the live session                                                |
+| After the handshake           | Browsers exchange data directly (or via TURN) over WebRTC/ICE                                    | Every message keeps flowing through this one container                            |
+| Network requirement           | UDP/ICE negotiation must still succeed (or a TURN relay must carry the actual data)              | Plain `wss://` on 443: the same thing your browser already needs to load the app |
+| Corporate-network reliability | Can still fail on symmetric NAT / UDP-blocking firewalls even with a tracker AND TURN configured | Works anywhere a normal HTTPS website works                                       |
+| What it can see               | Room ids, peer IPs, connection timing                                                            | Room ids, peer ids it mints itself, message sizes, connection timing, IPs         |
+| What it can NEVER see         | Scenario content (already E2E)                                                                   | Scenario content (E2E: see below)                                                |
+
+**Cynario's precedence rule, stated once:** when `collab.relayUrl` is
+configured, the app uses this relay for **the entire live-collab session**
+, it doesn't fall back to Trystero/WebRTC at all, and `collab.trackerUrls` /
+`collab.turn` are simply unused on this deploy (see
+`src/lib/p2p/collabTransport.ts`'s precedence comment for the full
+reasoning). No config at all → today's public Trystero defaults, byte for
+byte, unchanged.
+
+## The zero-knowledge property, in plain language
+
+Before any message reaches this container, the browser encrypts it with
+AES-256-GCM using a key that is derived (via HKDF, RFC 5869) from the same
+share-link key that already protects an async share link, but with a
+different derivation label than the room id, so the two are cryptographically
+independent. **That key never leaves either participant's browser.** The
+relay only ever handles:
+
+- **The room id**: an opaque, unguessable 128-bit value, never a
+  human-readable scenario name.
+- **Random peer ids** it mints itself for routing within a room.
+- **Ciphertext**: ordinary encrypted bytes it forwards without decoding.
+- **Metadata that comes free with running any network service**: message
+  sizes, connection timing, and the connecting IP.
+
+The Bun relay logs connection counts and operational events. It omits addresses,
+room and peer IDs, and individual message routes. An operator observing live
+traffic can still correlate participants and timing. Check your reverse proxy's
+access logs separately: request paths contain room IDs, and logs may include
+client addresses. The relay does not hold the keys to decrypt messages.
+
+## What this actually is
+
+One file, `relays/room-relay/server.mjs`: a Bun script with **zero external
+dependencies** (Bun's native WebSocket support, no framework). It:
+
+- Broadcasts whatever one client sends in a room to the others in that room
+  (or to one named peer, for targeted sends like presence pings): it never
+  parses the content, only a tiny routing envelope (`{type, to?}`). Only
+  `msg`, `ping` and `pong` frames are forwarded, so one participant can't
+  fake the relay's own join and leave notices for the others.
+- Enforces a per-connection message-size cap (17 MiB, Bun's own `maxPayloadLength`),
+  a per-connection rate limit and byte budget, and a per-room / global connection cap: all
+  fail closed (an abusive or oversized connection is simply closed, never
+  silently accepted).
+- Disconnects a slow reader when Bun's outgoing buffer limit is exceeded. Each
+  socket has a limit of one maximum message plus 1 KiB for routing overhead.
+- Garbage-collects a room's state the instant its last connection closes:
+  there is no database, no persisted room list, nothing to clean up later.
+- Optionally gates admission with a shared secret: the client proves it
+  knows the secret by sending a per-room HMAC **derived** from it (never the
+  raw secret itself), so admission and content-encryption stay two
+  completely separate secrets the relay can never correlate.
+- Exposes `GET /health` → `{"ok":true}`. Room and connection counts are added
+  only when you set `ROOM_RELAY_HEALTH_SECRET` and send it in the
+  `x-cynario-health-key` header. Never room ids.
+
+The container runs as an explicit non-root user with a **read-only root
+filesystem**. There is genuinely nothing for this process to write to disk.
+
+## Run it
+
+Start at the root of the [public repository](https://github.com/cybersader/cynario).
+The Compose file is in `relays/room-relay/`.
+
+<Steps>
+
+1. **Open the service directory:**
+
+   ```bash
+   cd cynario/relays/room-relay
+   ```
+
+2. **Bring it up:**
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. **Point Cynario at it**: add a `collab.relayUrl` entry to your mounted
+   `cynario.config.json` (see [the config.json reference](/cynario/guides/self-hosting/#the-configjson-reference)):
+
+   ```json title="cynario.config.json"
+   {
+     "collab": {
+       "relayUrl": "ws://your-host:8787"
+     }
+   }
+   ```
+
+   Use `wss://your-host` instead if this sits behind a TLS-terminating
+   proxy: recommended for anything beyond `localhost`, since that's what
+   makes it survive a corporate proxy in the first place. This **replaces**
+   the app's entire live-collab transport for every session on this deploy;
+   `collab.trackerUrls`/`collab.turn`, if also present, are simply unused.
+
+</Steps>
+
+<Aside type="note" title="Prefer the guided wizard?">
+
+```bash
+bun run setup:self-host -- --non-interactive --with-room-relay --room-relay-port=8787
+```
+
+Emits `Dockerfile.room-relay` + `docker-compose.room-relay.yml` (a byte-exact
+copy of `relays/room-relay/server.mjs` from your checkout: never a
+hand-retyped second copy of the security-relevant server code) alongside
+your app config, plus this page's verify commands as a printed checklist.
+
+</Aside>
+
+## Optional: a shared admission secret
+
+By default, anyone who knows a room's id (an unguessable HKDF output, not
+something an attacker can find or guess) may connect to it. If you want an
+extra network-level gate: for example, restricting the relay to only your
+organization's clients: set an admission secret:
+
+```bash
+ROOM_RELAY_ADMISSION_SECRET=a-long-random-operator-secret docker compose up -d
+```
+
+...and add the SAME secret to your deploy config:
+
+```json title="cynario.config.json"
+{
+  "collab": {
+    "relayUrl": "wss://your-host:8787",
+    "relayToken": "a-long-random-operator-secret"
+  }
+}
+```
+
+The client never sends this secret itself: it derives a per-room
+HMAC-SHA256 token from it and sends only that. The relay recomputes the
+same token and compares. This is a completely separate secret from the
+content-encryption key above; knowing one buys an attacker nothing about
+the other.
+
+## Verify Cynario is actually using it
+
+```bash
+curl -s http://localhost:8080/config.json | grep relayUrl   # your deploy's origin
+curl -s http://localhost:8787/health                        # the relay itself
+```
+
+Then start a live session from that deploy (Share modal → "Start live
+session") and check your browser's devtools Network tab, filtered to WS:
+the only WebSocket connection should be to your relay's host, and,
+distinctively from the tracker/TURN pages, there should be **no ICE
+candidates or WebRTC connection state at all** in `chrome://webrtc-internals`
+(or equivalent), because none is ever negotiated on this path.
+
+## What was tested
+
+Executed in this session, not just documented:
+
+```bash
+docker compose up -d --build
+curl -s http://localhost:8787/health
+# → {"ok":true}
+curl -s -H "x-cynario-health-key: $ROOM_RELAY_HEALTH_SECRET" http://localhost:8787/health
+# → {"ok":true,"rooms":0,"connections":0}   (only when the secret is set)
+docker compose exec cynario-room-relay whoami
+# → relay   (non-root, as configured)
+docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' <container>
+# → true
+```
+
+The server itself has its own automated test suite (`bun test
+relays/room-relay/server.test.ts`): connection/broadcast
+correctness, the size limit actually closing an oversized connection, the
+rate limit actually closing an abusive one, the per-room connection cap
+refusing an extra connection, room GC removing empty rooms from `/health`
+immediately, the admission-token gate (missing/wrong/correct), and a
+dedicated **blindness** test that sends a real secret-looking string through
+the relay and asserts: by inspecting every line the server logged during
+the run: that the string never appears in a log line, even though it was
+correctly relayed byte-for-byte to the other peer.
+
+### The app-side integration
+
+Two real browser contexts (`bun run test:collab:relay`:
+`scripts/collab-e2e.ts -- --room-relay`) completed a full live-collaboration
+session (join, bidirectional scenario sync, presence) through this exact
+container, with **P2P/WebRTC never invoked at all**:
+
+```bash
+bun run test:collab:relay
+```
+
+```
+✓ both sides connected (2 avatars, "Live" indicator up)
+✓ B's title updated live from A's edit
+✓ A's title updated live from B's edit
+→ verifying the ENTIRE session went through the room relay, with P2P never invoked…
+  [A] websocket connections observed: ["ws://localhost:8361/room/b36330a0..."]
+  [B] websocket connections observed: ["ws://localhost:8361/room/b36330a0..."]
+  [A] RTCPeerConnection constructions observed: 0
+  [B] RTCPeerConnection constructions observed: 0
+✓ both sides used the room relay exclusively: zero RTCPeerConnection constructions
+```
+
+The `RTCPeerConnection constructions observed: 0` line is the honest core of
+the proof: an injected constructor probe on the real
+`window.RTCPeerConnection`, not an app-added log line: it fails the run if
+WebRTC is ever touched, proving this path is a genuine data-plane
+replacement rather than "WebRTC with extra signaling." Green three
+consecutive runs, per the project's collab E2E gate. The default P2P-path
+E2E (no config, Trystero/WebRTC) was re-run alongside this and stayed
+green: this relay changes nothing about the zero-infra default when it
+isn't configured.
+
+## Troubleshooting
+
+| Symptom                                               | Likely cause                                                                        | Fix                                                                                                                                 |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| The relay answers `/health` but sessions still fail   | `cynario.config.json`'s `relayUrl` doesn't match the relay's real reachable address | Confirm the host/port a _client's browser_ can actually reach: `localhost` only works when the browser and container share a host. |
+| Clients behind a corporate proxy still can't reach it | The relay needs a public or routable address, same as any relay                     | Put it behind the same TLS-terminating reverse proxy pattern as [SSO gate](/cynario/guides/enterprise/sso-gate/) and use `wss://`.  |
+| Port 8787 already in use                              | Something else is bound to it                                                       | Set `ROOM_RELAY_PORT=9000 docker compose up -d --build`.                                                                            |
+| `503 too many connections` for a whole classroom      | Everyone shares one address (school NAT, or a proxy in front of the container) and hit `ROOM_RELAY_MAX_CONNECTIONS_PER_IP` (default 64) | Raise the cap, or behind your own proxy set `ROOM_RELAY_CLIENT_IP_HEADER` to the header it overwrites (for example `x-real-ip`). |
+| A session drops after a couple minutes idle           | `ROOM_RELAY_IDLE_TIMEOUT_S` (default 120s) closed an idle connection                | Raise it if your use case has long silent gaps; the app should simply reconnect a fresh session either way.                         |
+
+## See also
+
+- [The deployment map](/cynario/guides/self-hosting/deployment-map/), when you need this vs. any other piece.
+- [Signaling tracker](/cynario/guides/self-hosting/signaling-tracker/): the OTHER relay option, for teams that specifically want to keep using Trystero/WebRTC.
+- [TURN server](/cynario/guides/self-hosting/turn-server/): hard-NAT WebRTC without switching transports entirely.
+- [Sharing & Live Collaboration](/cynario/guides/collaboration/): the user-facing "how sharing connects" picture.

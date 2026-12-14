@@ -1,0 +1,36 @@
+---
+// DEV-ONLY route — exposes a raw, MALICIOUS Trystero client on
+// `window.__cynAdversary` for `scripts/collab-adversary.ts` to drive against
+// a real victim session. This is NOT the Cynario app: it never mounts
+// ScenarioBuilder or any store — see `src/lib/testing/adversaryClient.ts`'s
+// header for exactly what it is and why it has to run in a browser page at
+// all (real WebRTC, which Bun/Node in this project don't have).
+//
+// Guarded with an `import.meta.env.DEV` check INSIDE the script (Vite
+// statically replaces this and dead-code-eliminates the branch in a
+// production build — same effect as `DevPicker.astro`'s caller-side guard,
+// just expressed inline so a client script tag never has to live inside a
+// template conditional, which Astro's own compiler/formatter doesn't parse
+// cleanly). Only `astro dev` (how every e2e harness in this repo, e.g.
+// `collab-e2e.ts`, already runs) ever actually wires this up.
+---
+
+<script>
+  import {
+    joinAsAdversary,
+    joinAsAdversaryFromUrl,
+    runPlaybook,
+    leaveAdversary,
+  } from '@/lib/testing/adversaryClient';
+
+  if (import.meta.env.DEV) {
+    window.__cynAdversary = {
+      join: joinAsAdversary,
+      joinFromUrl: joinAsAdversaryFromUrl,
+      run: runPlaybook,
+      leave: leaveAdversary,
+    };
+  }
+</script>
+
+<p>Dev-only adversary test harness. Not a real page: see scripts/collab-adversary.ts.</p>

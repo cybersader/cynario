@@ -1,0 +1,101 @@
+.static-report-visual {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.static-report-visual :is(h1, h2, h3, h4) {
+  margin: 0.6em 0 0.25em;
+  font-weight: 650;
+  line-height: 1.2;
+  break-after: avoid;
+}
+.static-report-visual h1 {
+  font-size: 1.42em;
+}
+.static-report-visual h2 {
+  font-size: 1.25em;
+}
+.static-report-visual h3 {
+  font-size: 1.13em;
+}
+.static-report-visual p + p {
+  margin-top: 0.5em;
+}
+.static-report-visual :is(ul, ol) {
+  padding-inline-start: 1.4em;
+  margin-block: 0.45em;
+}
+.static-report-visual ul {
+  list-style: disc;
+}
+.static-report-visual ol {
+  list-style: decimal;
+}
+.static-report-visual table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.static-report-visual :is(th, td) {
+  text-align: start;
+  padding: 0.25em;
+  border-bottom: 1px solid #a3acb2;
+}
+.static-report-visual .briefing-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0.25em 0.5em;
+}
+.static-report-visual .briefing-callout {
+  border-inline-start: 3px solid #738e98;
+  padding: 0.5em 0.75em;
+}
+.static-report-visual .briefing-kicker,
+.static-report-visual dt {
+  font-weight: 650;
+}
+.static-report-visual .briefing-flow,
+.static-report-visual .briefing-relationship {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1em;
+  margin-block: 1em;
+}
+.static-report-visual .briefing-flow-hub {
+  background: #e7f1f4;
+  color: #233d47;
+  border: 1px solid #a8c2cb;
+  border-radius: 0.35em;
+  padding: 0.6em 0.75em;
+  print-color-adjust: exact;
+}
+.static-report-visual .briefing-entity + .briefing-entity {
+  margin-top: 0.6em;
+}
+.static-report-visual .briefing-link {
+  margin-block: 0.4em;
+  border-bottom: 2px solid #91aeb9;
+}
+@media screen and (max-width: 580px) {
+  .static-report-visual :is(.briefing-flow, .briefing-relationship) {
+    grid-template-columns: 1fr;
+  }
+}
+.static-report-visual svg {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 60vh;
+  margin-inline: auto;
+}
+.static-report-visual pre {
+  white-space: pre-wrap;
+}
+@media print {
+  .static-report-visual svg {
+    max-height: 145mm;
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+}

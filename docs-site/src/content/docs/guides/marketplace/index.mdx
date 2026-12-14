@@ -1,0 +1,371 @@
+---
+title: Marketplace, Sources & Trust
+description: "How Marketplace sources work: browse static catalogs, grant trust separately, verify hashes or pinned signatures, and publish/open a focused password-capability campaign."
+sidebar:
+  label: Overview
+  order: 1
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+import marketplaceBrowse from '../../../../assets/marketplace/marketplace-browse.png';
+import marketplaceSources from '../../../../assets/marketplace/marketplace-sources.png';
+import detailOfficial from '../../../../assets/marketplace/marketplace-detail-official.png';
+import detailThirdParty from '../../../../assets/marketplace/marketplace-detail-thirdparty.png';
+import GuideGoal from '../../../../components/GuideGoal.astro';
+import WhatYouNeed from '../../../../components/WhatYouNeed.astro';
+import VerifyBlock from '../../../../components/VerifyBlock.astro';
+
+<GuideGoal goal="Browse source-qualified listings, add your own sources, and know exactly what 'trust' does and doesn't mean before you flip it on." />
+
+<WhatYouNeed>
+
+- Cynario open in a browser: nothing to install
+- A source's URL or a downloaded source file, if you're adding one
+
+</WhatYouNeed>
+
+The **Marketplace** lists Scenario entries from the built-in Examples source plus anything you or
+your organization adds. The built-in shelf currently contains exactly three playable bundled starters:
+the featured **Technical IR Tabletop**, **Spot the Phish**, and **Phishing Triage: The Monday Inbox**, and
+four display-only previews. A preview
+has listing metadata but no Scenario content, so it cannot expose Add, Play, or Fork. Nothing here is
+invented for effect: every badge and action reflects something Cynario actually checked, or honestly
+says it did not.
+
+## Three distinct things
+
+Every scenario card carries three separate facts. Keeping them separate is the whole
+trust model: conflating them is how a stranger's content ends up looking official.
+
+<CardGrid>
+  <Card title="Author" icon="pencil">
+    The person or team who **wrote** the scenario. Just a name: Cynario doesn't verify who anyone
+    is.
+  </Card>
+  <Card title="Source" icon="open-book">
+    **Where it came from**: the built-in Examples, a community index URL, or a source file someone
+    shared. A source is where you found it, not who made it.
+  </Card>
+  <Card title="Trust tier" icon="approve-check">
+    A property of the **source**, not the scenario: Official, Community, or Org. It's a label you or
+    Cynario applied to where content comes from: never a judgment of the content itself.
+  </Card>
+</CardGrid>
+
+## Browsing
+
+<img
+  src={marketplaceBrowse.src}
+  alt="The Marketplace browse page: a left rail of sources, tags, and trust tiers, with scenario cards on the right"
+  loading="lazy"
+/>
+
+The left rail filters by **source**, **Scene Mode**, **tag**, and **trust tier**. "All
+sources" merges everything you've added; picking one source shows only its scenarios.
+Mixed-Mode scenarios appear in every Mode they actually contain. Video and Image labels
+describe preview media only. They are not used as a shortcut for the scenario's Mode.
+When two catalogs have the same name and list the same title, their cards show a source hint.
+For a web catalog, the hint is the host, never the path, query, or login details. If the hosts also
+match, a local number distinguishes them: `drills.example.org (1)` and `drills.example.org (2)`.
+File imports show the date added when available, or `File 1`, `File 2`, and so on. Numbers follow
+subscription order: filtering or paging doesn't change them, but removing a source can renumber
+later ones. They distinguish catalogs on this device; they don't verify a publisher.
+
+Scenario previews use only public listing data. Scenario-owned artwork is either a verified
+passive-raster cover or Cynario's spoiler-safe generated fallback. Cards never derive readable maps,
+labels, path counts, endings, rules, variables, excerpts, or other structure from Scenario content.
+
+<Aside type="note" title="Safe by construction, not by trust">
+  Opening any scenario (Official or not) runs it sandboxed in your browser. A scenario is data
+  (nodes, text, logic), never code that can reach your files or network. Trust tiers change what you
+  **see by default**; they never relax how anything is opened. See [Determinism &
+  security](/cynario/architecture/determinism-and-security/).
+</Aside>
+
+A **No integrity check** note means this download has no publisher fingerprint and no pinned key to check a signature. The listing is still playable if it passes import validation. The publishing tools add a fingerprint automatically when secure hashing is available. An unsigned publication without it warns the publisher. A **Malformed fingerprint** is different: Cynario refuses that file instead of treating it as unchecked.
+
+## Adding a source: URL or file
+
+Open **Marketplace → Manage sources** (or the picker's "Manage sources…" link). A
+source is added two ways:
+
+- **From a URL**. Point Cynario at a static `index.json` served over HTTP(S). Entries
+  may link to separately hosted scenario files whose bytes are checked against their
+  declared sha-256 hashes. A source can also have a separately distributed Ed25519
+  publisher key pinned so signatures become required and fail closed.
+- **From a file**: import a downloaded source file. This is the zero-infrastructure path: an
+  organization can hand you a `.json` file directly: over email, a shared drive, or
+  chat: with no source server involved. Cynario checks the file on your device before
+  anything is added.
+
+Use the pencil beside a personal source to rename it on this device. **Details** shows its origin, fingerprint count, and applicable publisher-key settings. **Show full address** reveals the path and any query or fragment; keep it private because it may contain an access token. **More actions → Remove source** removes its listings, not the copies you already saved.
+
+Marketplace entry links are **source-qualified**. If two sources reuse the same Scenario
+ID, Add, Play, and Fork still resolve the exact source you selected rather than silently
+choosing whichever source happened to load first.
+
+### Source lifecycle: what the publisher says now
+
+A URL source may carry one source-level lifecycle statement. It applies to the source as a whole, not
+to individual Scenarios or revisions:
+
+- **Active**: the publisher says the source is current; copies people already saved stay on their devices.
+- **Deprecated**: the publisher no longer recommends the source; copies people already saved stay on their devices.
+- **Replaced**: the publisher points to another source; copies people already saved stay on their devices, and Cynario never opens or trusts the suggested address automatically.
+- **Withdrawn**: the publisher has withdrawn the source; copies people already saved stay on their devices.
+
+The label is source status, not a safety score for any Scenario. Cynario records the latest successful
+observation separately from the immutable lineage attached when a Scenario is saved. Opening Manage
+Sources, Marketplace Browse, Scenario detail, or a protected shelf can update that in-memory
+observation. There is no polling, startup sweep, or dedicated Refresh button in this slice; reopening a
+source-bearing surface is the current way to check again. A failed request does not erase the last
+successful observation, while malformed, replayed, or conflicting status data is shown as **Status
+unreadable** without disabling the source or any saved copy.
+
+Adding a new copy or playing from a withdrawn source asks for one confirmation. Canceling stops before import
+or persistence. An already-saved copy opens normally and does not prompt. For a replaced source,
+**Open replacement** only prefills the ordinary **From a URL** form. The suggested address is not
+fetched, added, trusted, or pinned until the user explicitly submits that normal flow.
+
+### Add, Play, and Fork
+
+- **Add to My scenarios** (the bookmark beside Play) validates the entry and saves it locally without starting Player. The filled bookmark opens that copy’s scenario home.
+- **Play** starts Player, validating and saving one local copy first if you have not already added it. A later visit plays the same local copy, including your edits. Nothing is uploaded, duplicated, or silently overwritten.
+- **Make an editable copy** checks the original again, then adds a new copy you can change in the Builder.
+- If Scenario or local source-lineage persistence fails, Cynario does not navigate or claim that the copy was added.
+
+The local source-lineage record supports these product actions only. It is stored separately from
+Scenario JSON and protected-source provenance; it does not prove authorship, publisher identity,
+trust, approval, or safety.
+
+### When a saved copy and the source declaration differ
+
+If a directly saved copy has exact import-time lineage and the same publisher source now declares a
+different opaque revision, the card or protected shelf says:
+
+> **Your saved copy came from a different source revision.**
+
+That sentence does not mean one label is newer, safer, approved, or preferred. Cynario never sorts or
+interprets publisher revision labels. Open **Details** to see the exact escaped values under **Saved
+copy** and **Source now declares**.
+
+You then have two deliberate paths:
+
+1. **Play**: opens the preserved local copy, including local edits, without refetching the
+   source or replacing anything.
+2. **Save this revision as another copy**: validates and saves the source's current declaration as a
+   separate direct local copy. The preserved copy remains in **My scenarios**; after success, the exact
+   current copy becomes the card's default Play target.
+
+The same behavior is available for a plain Marketplace source and an unlocked protected source. The
+second-copy action uses the already opened source generation; if that context is missing or changed,
+Cynario refuses instead of silently fetching another declaration. Legacy copies and copies with
+missing, corrupt, or mismatched lineage remain playable and show no comparison. Scenario detail does
+not repeat the notice.
+
+<img
+  src={marketplaceSources.src}
+  alt="The Manage sources page: Examples and an imported org source, each with a trust chip and an integrity line, plus Add-from-URL and Import-a-file panels"
+  loading="lazy"
+/>
+
+<Aside type="tip" title="Adding is easy. Trusting is a separate step.">
+  A freshly added source is never trusted automatically: its scenarios stay **out of your browse
+  shelf** until you explicitly click **Trust**. This is deliberate: pointing Cynario at an
+  index costs nothing, so the moment that actually matters: deciding you want to see a stranger's
+  content by default: gets its own, undoable click. Revoking trust is just as easy, and removing a
+  source is always available.
+</Aside>
+
+<VerifyBlock>
+  The source now shows a trust chip in **Manage sources**, and its scenarios appear on the
+  Marketplace shelf without adding them one at a time. Nothing changed about how they open: see
+  below.
+</VerifyBlock>
+
+### What granting trust means and doesn't mean
+
+**It means:** this source's scenarios now appear in your Marketplace shelf without you
+having to add them one at a time.
+
+**It does not mean:** Cynario now runs this source's content any less carefully. Every
+scenario: from Examples, a trusted community index, or a source you've never
+heard of: opens in the same sandbox, goes through the same format and logic checks
+before Add, Play, or Fork, and can't reach your files or the network from inside a scene. Trust
+changes **visibility**, never the security pipeline underneath it.
+
+## Reading the integrity line on a scenario
+
+Every scenario's detail page carries a **Provenance & integrity** panel. It only ever
+describes what actually happened: never a check that didn't run. Initial detail view still uses
+listing metadata only. **Reveal Scenario structure (spoilers)** explicitly resolves the selected
+entry, verifies its source/hash/signature rules, and runs `inspectImport()` before readable topology
+or structural detail appears. Reveal does not save, navigate, or create local provenance.
+
+<CardGrid>
+  <Card title="Built-in Examples" icon="approve-check">
+    <img
+      src={detailOfficial.src}
+      alt="A built-in Example's detail page: 'No hash check: ships bundled with the app, trusted by default' and 'No signature: ships bundled with the app, not independently signed.'"
+      loading="lazy"
+    />
+    Trusted because it ships **with the app itself**, not because of any cryptographic check.
+    Cynario says this plainly rather than showing a checkmark it didn't earn.
+  </Card>
+  <Card title="A file-imported source" icon="document">
+    <img
+      src={detailThirdParty.src}
+      alt="A file-imported scenario's detail page: 'Declares a hash, but content travels inline in the source file. It isn't independently checked.'"
+      loading="lazy"
+    />
+    These scenarios travel **inside the file itself**: they're never fetched separately, so
+    any hash or signature the file declares is shown as declared, not as verified.
+  </Card>
+</CardGrid>
+
+A third kind exists for a **URL** source that hosts its scenario files separately from
+its index: those bytes are downloaded under hard size limits and checked against the
+entry's sha-256 hash before parsing. A mismatch is refused outright, never shown with a
+warning. If the source additionally pins a publisher's signing key, every entry must carry
+a valid signature from that key. Self-hosted deployments can make the posture explicit
+with `integrityPolicy: "hash-required"` or `"signature-required"`. Only when a check
+actually ran does the panel say "verified."
+
+<Aside type="caution" title="What 'verified' can and can't mean">
+  A signature only proves **one thing**: the file matches what a specific key signed. It says
+  nothing about who holds that key, and Cynario never treats a signature as a substitute for the
+  sandbox: verified content still runs exactly as carefully as anything else.
+</Aside>
+
+## Submit a scenario for review
+
+Choose **Submit a scenario** in **Marketplace** to pick a saved Scenario or use an existing ZIP
+or public link. In **My scenarios**, use the paper plane on a saved Scenario, or open its details
+and choose **Share and export** then **Submit a scenario**.
+
+<Aside type="caution" title="GitHub posts and attachments are public immediately">
+  Use fictional examples. Check presenter notes, links and included files for private information
+  before sharing. Never post a private share link, password or learner data.
+</Aside>
+
+For saved work, select **Download ZIP** and inspect the copy. Cynario does not upload it.
+Sign in to GitHub and use the [Scenario review form](https://github.com/cybersader/cynario/issues/new?template=scenario_submission.yml)
+to attach the ZIP or paste a public HTTPS link. Describe the audience, learning goal and play time.
+Include your preferred credit, sources and permission to redistribute any third-party material.
+
+On a phone, paste a public link if attaching a ZIP is awkward. Without a GitHub account, choose
+**Send via Feedback** and write a Marketplace review request with the public link and credits.
+The message starts blank. If the site only offers **Copy report**, share the copied request with
+its team yourself.
+
+Maintainers review each submission before listing it. If accepted, your original content is shared
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Others may share and adapt it,
+including commercially, with attribution, a license link and notice of changes. Third-party material
+keeps its own terms. You do not need a signing key or a pull request to submit a Scenario.
+
+## How publishing works today
+
+To host a signed entry yourself, choose **Sign for self-hosting** in **My scenarios** or under
+**More** on a Scenario's detail page. This does not submit it for Marketplace review.
+
+1. **Review**: see what gets published. Canonical Scenario JSON is the signing subject; referenced
+   cover/media bytes are separate content-addressed assets rather than hidden inside that JSON.
+2. **Sign**: Cynario signs the exact canonical Scenario file on your device with a publisher key it
+   creates for you. A downloader verifies those bytes separately from each asset's SHA-256.
+3. **Carry assets when needed**: a Scenario with cover/media downloads as `.cynario.zip`. The
+   plaintext federation publisher emits a verified cover as `assets/<sha256>.<png|jpg|webp|avif>` and
+   records its absolute URL, MIME, hash, and focal point in the index. Missing asset bytes are omitted
+   and readers use the generated fallback.
+4. **Host the source you operate**: publishing has no backend. Put the generated static source on
+   infrastructure you control and share its `index.json` URL with the intended audience.
+
+### Public cover boundary
+
+Plain Marketplace covers are intentionally public listing artwork. Their absolute URL must share the
+configured index origin. Cynario fetches them with omitted credentials, no-store caching, manual
+redirect handling, a timeout, and a bounded body; redirects or response-origin changes are refused.
+The response must match the declared passive-raster MIME and file magic, and its SHA-256 must match
+the index. Only then does Cynario create an owned Blob URL for `<img>` rendering. Publisher URLs are
+never assigned directly to image elements. When the app and source are on different origins, the
+index, Scenario, and cover responses need CORS; same-origin hosting avoids that requirement.
+
+<span id="exporting-your-own-bundle" />
+
+## Making a Marketplace source file
+
+If you'd rather hand scenarios to specific people than publish broadly: a training team
+sharing a pack internally, for instance: go to **My scenarios**, select the ones you
+want, and choose **Make a source…**. Name it, and Cynario downloads one portable `.json`
+source file containing the selected scenarios.
+
+The recipient adds that file at **Manage sources → From a file**, grants it
+trust, and every scenario inside appears in their Marketplace: no source server or
+account required.
+
+## Protect & share: password-capability sources
+
+> **Release status:** The in-app **Protect & share** catalog-v3 Scenario, media, and cover workflow below ships on `main`; catalog v1/v2 remain readable.
+
+Start with the audience-first [Protected sharing guide](https://cynar.io/docs/protected-sharing) for the
+participant handoff. This page remains the Marketplace and source-trust reference.
+
+Cynario can publish a static protected source whose stored application payload is bounded bootstrap metadata plus ciphertext. The host cannot read Scenario/media/cover plaintext or decryption keys, but it can observe ordinary request metadata, ciphertext sizes, requested object paths, timing, and access patterns. The in-app **Protect & share** workspace selects local
+Scenarios, includes uploaded image/video dependencies and Scenario-owned cover metadata/bytes, generates or accepts a password,
+signs with an on-device Ed25519 identity, and downloads a ciphertext-only static package.
+After upload, it verifies the real hosted source before exposing the handoff artifacts. A
+one-Scenario flow produces a Scenario-targeted participant link. A multi-Scenario package keeps the
+package link and exposes **Share one Scenario at a time** with a targeted link and copyable
+instructions for each Scenario.
+
+Keep the three handoff artifacts distinct: the **link** locates the protected package and may request
+one entry, the **password** grants the bearer decryption capability, and the **publisher pin**
+authenticates the signed bootstrap. An entry target is presentation filtering after package unlock,
+not per-Scenario authorization or separate encryption. If different recipients must be unable to
+decrypt each other's Scenarios, publish separate packages with separate passwords.
+
+The existing `bun run federation:publish -- --protected` CLI remains the scenario-only
+catalog-v1 path. It emits `index.json` plus opaque encrypted catalog/scenario objects and
+accepts the passphrase through hidden TTY entry, `--password-file`, or the generated
+multiword option; it refuses a `--password` argv value. When the CLI is given lifecycle
+flags, it also writes a public signed sibling `lifecycle.json`. A missing sidecar remains the
+normal legacy case, and protected catalog v1/v2/v3 readers remain compatible. Lifecycle
+authoring controls are not yet part of the browser **Protect & share** workspace.
+
+A participant opens `/campaign#source=<encoded-index-url>` and enters the separately
+shared password locally. The compatibility route presents a generic **Protected source**
+surface, verifies an independently pinned signature before Argon2id work, decrypts only
+the catalog and selected Scenario, and runs plaintext through the ordinary import gate.
+**Add to My scenarios** and **Open & play** use the same verified path. A targeted link that names an
+unknown Scenario fails closed after unlock and does not fall back to showing the full catalog.
+Catalog-v3 media and cover bytes remain encrypted and unfetched until explicit unlock/Add/Play. The
+consumer authenticates every required chunk and commits verified local assets before Play opens.
+Readers remain compatible with catalog v1 and v2.
+
+Unlock is tab-only by default. **Remember on this browser profile** is opt-in and stores
+only a root capability wrapped by a non-extractable origin device key in IndexedDB; it
+does not persist the password or password-derived key. **Forget unlock** removes that
+wrapped capability. The bearer-capability limits remain:
+
+- the URL plus password can be forwarded;
+- there is no recipient identity, assignment, completion attribution, or revocation;
+- an authorized browser user can inspect, copy, screenshot, or redistribute plaintext;
+- client-side Play/Fork/Export/Download preferences are advisory, not DRM;
+- weak passwords remain vulnerable to offline guessing.
+
+**Manage Sources → From a URL** recognizes both plaintext Marketplace indexes and protected
+`encrypted-marketplace/1` bootstraps. Cynario bounded-fetches and validates the format first;
+unknown JSON is refused. Protected sources require HTTPS outside localhost, cannot carry URL
+credentials or fragments, stay outside the plaintext Marketplace shelf, and open through the local
+unlock flow. A publisher key may be pinned independently. Deployments can register the same source
+with `sourceKind: "protected"`; neither path stores the password, root key, or unlock capability.
+
+For stronger origin access control, host Cynario and a signed same-origin source behind TLS and the
+[reverse-proxy SSO gate](/cynario/guides/enterprise/sso-gate/). That protects the origin, but still
+does not add in-app identity or per-scenario ACLs.
+
+## See also
+
+- [Determinism & security](/cynario/architecture/determinism-and-security/): the full
+  sandbox and import-gate model.
+- [Self-hosting](/cynario/guides/self-hosting/): pin an organization's marketplace
+  source at deploy time so it's there automatically for every user.

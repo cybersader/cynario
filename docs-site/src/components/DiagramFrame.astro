@@ -1,0 +1,31 @@
+---
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  summary: string;
+  caption: string;
+}
+
+const { id, eyebrow = 'System diagram', title, summary, caption } = Astro.props;
+const titleId = `${id}-title`;
+const summaryId = `${id}-summary`;
+const captionId = `${id}-caption`;
+---
+
+<figure
+  class="cyn-diagram not-content"
+  data-diagram={id}
+  aria-labelledby={titleId}
+  aria-describedby={`${summaryId} ${captionId}`}
+>
+  <header class="cyn-diagram__header">
+    <p class="cyn-diagram__eyebrow">{eyebrow}</p>
+    <h3 id={titleId}>{title}</h3>
+    <p id={summaryId} class="cyn-diagram__summary">{summary}</p>
+  </header>
+  <div class="cyn-diagram__body">
+    <slot />
+  </div>
+  <figcaption id={captionId}>{caption}</figcaption>
+</figure>

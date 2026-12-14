@@ -1,0 +1,57 @@
+---
+interface Props {
+  name: 'marketplace' | 'use-cases' | 'scenarios' | 'docs' | 'roadmap' | 'whats-new';
+  class?: string;
+}
+const { name, class: className = 'size-[22px] shrink-0 text-accent-mark' } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 24 24"
+  class={className}
+  focusable="false"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.7"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {
+    name === 'marketplace' && (
+      <>
+        <path d="M3 8.5 5.1 4h13.8L21 8.5v.7a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z" />
+        <path d="M9 9.2 9.8 4m5.2 5.2L14.2 4M5 12v4m14-4v4" />
+        <rect x="3.75" y="16" width="16.5" height="4.5" rx="1" />
+      </>
+    )
+  }
+  {
+    name === 'use-cases' && (
+      <>
+        <>
+          <circle cx="5.5" cy="12" r="2" />
+          <circle cx="18.5" cy="5.5" r="2" />
+          <circle cx="18.5" cy="18.5" r="2" />
+        </>
+        <path d="M7.5 12H10a3 3 0 0 0 3-3V8.5a3 3 0 0 1 3-3h.5M7.5 12H10a3 3 0 0 1 3 3v.5a3 3 0 0 0 3 3h.5" />
+      </>
+    )
+  }
+  {
+    name === 'scenarios' && (
+      <path d="M3.5 7.2a2 2 0 0 1 2-2h3.7l2 2.3h7.3a2 2 0 0 1 2 2v7.3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />
+    )
+  }
+  {
+    name === 'docs' && (
+      <path d="M12 6.6C10.2 5.3 7.7 4.8 4 4.8v13c3.7 0 6.2.5 8 1.8 1.8-1.3 4.3-1.8 8-1.8v-13c-3.7 0-6.2.5-8 1.8zM12 6.6v13" />
+    )
+  }
+  {name === 'roadmap' && <path d="M5 21V4m0 1h12.5l-2.4 3.5 2.4 3.5H5" />}
+  {
+    name === 'whats-new' && (
+      <path d="m11 4 1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9zM18.5 15.5v4m-2-2h4" />
+    )
+  }
+</svg>

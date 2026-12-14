@@ -1,0 +1,301 @@
+---
+title: Org content distribution
+description: Pin signed static sources, publish password-capability campaigns, combine same-origin content with SSO, use file bundles offline, and understand which governance controls still require a service.
+sidebar:
+  label: Content distribution
+  order: 3
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import StatusPill from '../../../../components/StatusPill.astro';
+
+**Status:** <StatusPill status="shipped" />: static URL sources, publisher
+key pinning, required-integrity policy, file bundles, deploy pinning, and the
+focused protected-campaign publisher/unlock route are built and tested today.
+Protected bootstraps are also recognized by Manage Sources and deployment
+configuration without storing passwords, root keys, or unlock capabilities. This page is the enterprise-facing
+recipe; the full field reference lives
+on the [self-hosting overview](/cynario/guides/self-hosting/#the-configjson-reference).
+
+An org rarely wants the public marketplace: it wants **its own** scenarios,
+pre-trusted, showing up automatically for every deploy, with no per-user "add
+this source" step. That's what a pinned `config.json` source does: it's
+mounted by the deploy, not added by the user, so it appears non-removable and
+already trusted at the `org` tier.
+
+## The two ways to pin content
+
+<Tabs>
+<TabItem label="URL source: networked">
+
+Point at a static index your team maintains. The browser fetches it live, so
+updates ship by republishing the source: no redeploy of Cynario itself. For an
+organization-controlled source, pin the publisher's public key and require a
+valid hash plus signature before remote bytes are parsed. If app and source origins differ, configure
+CORS for the index, Scenario files, and public cover assets. Same-origin app/source hosting avoids
+CORS and is the recommended private-SSO posture.
+
+```jsonc title="cynario.config.json"
+{
+  "sources": [
+    {
+      "type": "url",
+      "id": "acme-internal",
+      "url": "https://training.acme.example/marketplace/index.json",
+      "name": "Acme Internal",
+      "trust": "org",
+      "note": "Reviewed scenarios pinned by IT",
+      "publicKey": "<64 hex characters from federation:keygen>",
+      "integrityPolicy": "signature-required",
+    },
+  ],
+  "defaults": { "officialSourceEnabled": false },
+}
+```
+
+Keep `id` stable when the display name or URL changes; it is the operator-owned coordinate, not the
+publisher's self-declared identity. Legacy id-less source lists still load with positional `deploy-N`
+coordinates. Before reordering one, first assign numeric IDs matching the existing positions (`"0"`,
+`"1"`, …), deploy that change, and only then reorder. Inline bundles should always set an ID because
+their contents are expected to change in place.
+
+`integrityPolicy` accepts `if-declared` (legacy default), `hash-required`, or
+`signature-required`. The last option is accepted only with a valid pinned
+Ed25519 key and requires every remote entry to declare a matching hash and
+valid signature. Distribute the public key separately from the hosted index;
+a key carried only inside the index cannot authenticate that same index's
+content.
+
+The browser must reach `https://training.acme.example`. Use HTTPS outside local
+development. This path is not available air-gapped (see the [air-gap
+section](#air-gapped-use-a-file-bundle) below).
+
+#### Publish, deprecate, replace, or withdraw
+
+The publisher can attach one signed source-level lifecycle statement when publishing the URL source:
+`active`, `deprecated`, `replaced`, or `withdrawn`. Plain publishers embed that separately signed
+statement in the index source block; protected publishers write the same statement to the public
+sibling `lifecycle.json`. The plain index as a whole is not signed: Scenario files and the lifecycle
+statement are separate signed subjects.
+
+Cynario observes lifecycle when source-bearing surfaces are opened. There is no background polling,
+startup sweep, or dedicated Refresh button in this slice. Status remains informational: entries stay
+available, saved copies stay on their devices, and only a new Add from a withdrawn source asks once
+for confirmation. A replacement address is shown but never fetched or trusted automatically.
+
+Deploy-pinning does not transfer lifecycle ownership from publisher to operator. An operator who
+disagrees with an upstream state can filter locally, or mirror and re-publish selected content under a
+different source identity and URL. The latter is the container-registry model: the mirror becomes a
+publisher of its own source rather than silently rewriting the upstream publisher's statement.
+
+#### Republish without overwriting saved participant copies
+
+When publishing a changed source snapshot, keep the publisher `sourceId` and entry ID stable and set
+an opaque revision label for that publication. If a participant directly saved an attributable copy
+from another declared revision, Cynario keeps **Play** primary and says **Your saved copy
+came from a different source revision.** Details shows the exact **Saved copy** and **Source now
+declares** labels.
+
+The participant can keep playing the preserved local copy or deliberately choose **Save this revision
+as another copy**. Both direct copies remain local; Cynario does not rank publisher labels, overwrite
+the preserved copy, auto-follow a lifecycle replacement, or turn revision recognition into trust or
+assignment policy. Legacy or mismatched lineage stays playable and silent. This works for ordinary
+signed URL sources and unlocked protected sources without introducing an application server.
+
+</TabItem>
+<TabItem label="File bundle: offline">
+
+Ship the scenarios **inside** the config file itself: no network request at
+all. This is the marketplace-as-file model: a bundle is the same object
+format an export produces, just pasted inline.
+
+```jsonc title="cynario.config.json"
+{
+  "sources": [
+    {
+      "type": "file",
+      "id": "acme-starter-pack",
+      "name": "Acme Starter Pack",
+      "trust": "org",
+      "bundle": {
+        "cynario": "marketplace/1",
+        "source": { "name": "Acme Starter Pack", "trust": "org" },
+        "entries": [
+          {
+            "id": "acme-phish-101",
+            "title": "Acme Phishing 101",
+            "description": "An inline, offline-ready pinned scenario.",
+            "tags": ["phishing", "awareness"],
+            "content": { "//": "a full Cynario scenario object goes here" },
+          },
+        ],
+      },
+    },
+  ],
+}
+```
+
+Or point at a **separately mounted** bundle file with `bundleUrl` (still
+same-origin, still no external network) instead of inlining it: useful when
+the bundle is large enough that you'd rather manage it as its own file.
+
+</TabItem>
+<TabItem label="Published index: one command">
+
+Have more than a handful of scenarios? `bun run federation:publish` turns a
+folder of `.cynario` exports into a complete, hostable **index + content
+files** directory in one command (optionally Ed25519-signed). Then pin the
+result as an ordinary `url` source, same as the first tab. See
+[Federation story → "Publish your org's source in one
+command"](/cynario/guides/enterprise/federation/#publish-your-orgs-source-in-one-command-)
+for the full recipe.
+
+</TabItem>
+</Tabs>
+
+## The export → distribute → trust flow
+
+<Steps>
+
+1. **Make a source file in Cynario.** In **My Scenarios**,
+   use _Make a source…_ to produce the portable source-file shape a
+   `type: "file"` source's `bundle` field expects. This is the same exporter
+   individuals use to hand a colleague a scenario pack; at the org level it
+   becomes your pinned config's payload.
+
+2. **Distribute the bundle to the deploy.** Either paste its contents inline
+   as `bundle` in `cynario.config.json`, or mount it as a separate file and
+   reference it with `bundleUrl`. Both resolve through the app's existing
+   import gate (`validateScenario` + size caps), so a pinned bundle gets the
+   same fail-closed integrity checks a hand-added one would.
+
+3. **Trust is a deploy decision, not a user prompt.** Because the deploy
+   mounted it, the source shows up already trusted at the `org` tier and
+   flagged non-removable: no one has to click through a per-source trust
+   dialog. `trust: "official"` is reserved for Cynario's own shipped content
+   and is never honored from a mounted config, so an org pin can never
+   impersonate the official source.
+
+4. **Reissue by remounting.** There's no publish/version pipeline here: to
+   update the pack, re-export, replace the file (or the `bundle` field), and
+   restart/redeploy the container. Treat it like any other config change.
+
+</Steps>
+
+<Aside type="caution" title="Pinning changes visibility, not the security pipeline">
+  A pinned source is one your deploy trusts on the user's behalf, so it appears in Browse without a
+  per-user prompt. Content still plays sandboxed and still passes the same fail-closed import gate
+  as anything else: pinning is a visibility decision, never a bypass. Only pin sources you control.
+</Aside>
+
+## Strongest current org posture: protected origin
+
+Serve Cynario and the published source from the same TLS-protected origin, put
+that origin behind the [SSO gate](/cynario/guides/enterprise/sso-gate/), and
+pin the source URL, publisher public key, and `signature-required` policy in
+the mounted config. The reverse proxy then controls who can fetch both the app
+and the source bytes; Cynario independently verifies publisher provenance and
+runs the scenario through its import gate.
+
+This combines coarse origin access with cryptographic integrity, but it still
+does not create in-app identity, per-scenario ACLs, completion attribution, or
+DRM. An authenticated browser can copy any plaintext it is allowed to render.
+
+The organization postures compose in three steps rather than one mandatory stack:
+
+1. **Private network boundary only**: run the app container and source on an existing LAN, VPN, or private overlay.
+2. **Reverse-proxy SSO**: require organization sign-in before the same origin can be reached.
+3. **Same-origin app plus signed source**: add publisher verification and fail-closed content integrity behind either access boundary.
+
+Network membership and proxy sign-in govern who can reach an origin. Source lifecycle governs what a
+publisher currently says about its artifacts. Future person authorization, assignments, and completion
+attribution are separate service concerns; none of these static-source controls quietly provide them.
+
+## Password-capability sources: protected media
+
+> **Release status:** The in-app **Protect & share** catalog-v3 Scenario, media, and cover workflow below ships on `main`; catalog v1/v2 remain readable.
+
+Use the audience-first [Protected sharing guide](https://cynar.io/docs/protected-sharing) for the
+participant handoff. This section stays focused on organization distribution and deployment policy.
+
+Use **My scenarios → Protect & share** for the current in-app flow. Select local
+Scenarios, include their uploaded image/video dependencies and Scenario-owned covers, generate or enter a
+password, and download a static catalog-v3 ciphertext package. Cover metadata and bytes remain
+encrypted until unlock; readers remain compatible with catalog v1 and v2. Upload the
+package to a static host, then let the workspace verify the real hosted source
+before it reveals three separate handoff artifacts: participant link, password,
+and publisher pin. The link locates the package and may request one entry; the password grants the
+bearer decryption capability; the independently shared publisher pin authenticates the signed
+bootstrap.
+
+The public host receives bounded bootstrap metadata, opaque encrypted
+catalog/Scenario objects, and encrypted authenticated media chunks. The
+participant compatibility route verifies the independently supplied publisher
+pin, runs Argon2id locally, decrypts only the selected content under exact
+size/hash checks, authenticates every required media chunk, commits verified
+assets locally, and sends Scenario plaintext through the ordinary import gate
+before Add or Play.
+
+`bun run federation:publish -- --protected` remains available as the
+scenario-only catalog-v1 path. It accepts a passphrase through hidden TTY entry,
+`--password-file`, or the generated multiword option and refuses a `--password`
+argv value.
+
+Protected sources can be registered interactively in **Manage Sources** or pinned at deployment
+time as URL sources with `sourceKind: "protected"`. A deployment may independently provide the
+publisher `publicKey`; `integrityPolicy: "signature-required"` requires a usable pinned key. The
+guided setup accepts `--protected-source-url` and a matching `--source-public-key`. Neither
+configuration path contains the password, root key, or unlock capability.
+
+```json
+{
+  "type": "url",
+  "id": "protected-training",
+  "sourceKind": "protected",
+  "url": "https://training.example/protected/index.json",
+  "publicKey": "<64-character Ed25519 public key>",
+  "integrityPolicy": "signature-required"
+}
+```
+
+An entry-targeted link filters the shelf after the package is unlocked; it is not per-Scenario
+authorization or separate encryption. If different recipients must be unable to decrypt each other's
+Scenarios, publish separate packages with separate passwords. The URL plus password remains a
+transferable bearer capability, not recipient identity, revocation, no-download enforcement,
+assignment, or proof of completion. See the canonical [protected-sharing
+route guide](https://cynar.io/docs/protected-sharing).
+
+## Intranet / air-gap posture
+
+<Steps>
+
+1. **Prefer file bundles on disconnected networks.** A `url` source requires
+   the _browser_ (not the server) to reach that address: on an air-gapped
+   network there's nothing to reach. Use `type: "file"` with an inline
+   `bundle` and the content travels inside the one config file you already
+   have to mount.
+
+2. **Turn off the public marketplace.** Set
+   `"defaults": { "officialSourceEnabled": false }` so users on a
+   disconnected deploy never see a source they can't fetch. (It defaults to
+   off already: this makes the intent explicit in your config.)
+
+3. **Confirm the intended network boundary.** The application shell self-hosts
+   its fonts and ships the full CSP from nginx. An air-gapped deploy using only
+   file sources and locally stored media does not need an external content
+   service. Verify with the
+   [self-hosting guide's header + network checks](/cynario/guides/self-hosting/docker/#verify-its-working).
+
+4. **Know the one feature-level gap.** Video-mode scenes that embed a
+   `youtube-nocookie.com` URL can't load offline: air-gapped teams should
+   author video content from **uploaded assets** (the content-addressed
+   asset store), not URL-embedded video.
+
+</Steps>
+
+## See also
+
+- [Enterprise & SSO overview](/cynario/guides/enterprise/overview/): the full ladder this content model sits inside.
+- [SSO gate](/cynario/guides/enterprise/sso-gate/): combine a pinned marketplace with an access-controlled deploy.
+- [Self-hosting → the config.json reference](/cynario/guides/self-hosting/#the-configjson-reference). Every field, its type, and its status.
+- [The deployment map](/cynario/guides/self-hosting/deployment-map/): choose the smallest deployable tier that fits the organization.

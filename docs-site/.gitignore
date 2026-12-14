@@ -1,0 +1,12 @@
+
+# Curated vault staging and report are regenerated before docs dev/build/check.
+.curated-vault/
+.curated-vault-manifest.json
+
+# starlight-obsidian clears and regenerates all three output trees.
+src/assets/open-trail/
+src/content/docs/open-trail/
+public/open-trail/
+
+# Legacy generated assets retained outside the curated publication namespace.
+src/assets/notes/

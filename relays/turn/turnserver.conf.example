@@ -1,0 +1,69 @@
+# Cynario — coturn TURN server config template.
+# Copy to turnserver.conf next to docker-compose.yml, fill in the
+# placeholders below, then `docker compose up -d`.
+
+listening-port=3478
+tls-listening-port=5349
+
+# The relay port range coturn hands out to clients. Must match the range
+# published in docker-compose.yml (default 49160-49200) — widen both
+# together if you expect more than ~40 concurrent relayed sessions.
+min-port=49160
+max-port=49200
+
+# REQUIRED once you're behind NAT or a cloud load balancer (true for almost
+# every self-host box). Without this, coturn hands clients its
+# container-internal address and nobody outside the host can reach the
+# relay. Set this to the address clients actually connect to.
+external-ip=YOUR.PUBLIC.IP.ADDRESS
+
+# A stable identifier for this TURN realm — shown to clients, not secret.
+realm=your-org.example
+
+# Simplest working auth: one static long-term-credential user. Fine for a
+# single org's self-host relay. CHANGE the password before you expose this
+# to a network you don't fully trust — anyone with these credentials can
+# relay traffic through your server.
+user=cynario:CHANGE-ME-a-strong-password
+lt-cred-mech
+
+# Escape hatch for scale: swap the line above for the TURN REST API model —
+# short-lived, per-session credentials your app server mints instead of one
+# shared password. See https://github.com/coturn/coturn/wiki/turnserver
+# for the `use-auth-secret` / `static-auth-secret` directives. Not needed to
+# get a working relay; add it only once one static credential stops fitting
+# your operational model.
+# use-auth-secret
+# static-auth-secret=CHANGE-ME-a-long-random-secret
+
+# Keep these restrictions: config.json gives every browser the TURN credential.
+# The server must refuse internal destinations even for authenticated clients.
+# For a required private peer, add only its explicit allowed-peer-ip exception.
+no-multicast-peers
+denied-peer-ip=0.0.0.0-0.255.255.255
+denied-peer-ip=10.0.0.0-10.255.255.255
+denied-peer-ip=100.64.0.0-100.127.255.255
+denied-peer-ip=127.0.0.0-127.255.255.255
+denied-peer-ip=169.254.0.0-169.254.255.255
+denied-peer-ip=172.16.0.0-172.31.255.255
+denied-peer-ip=192.0.0.0-192.0.0.255
+denied-peer-ip=192.168.0.0-192.168.255.255
+denied-peer-ip=198.18.0.0-198.19.255.255
+denied-peer-ip=224.0.0.0-255.255.255.255
+denied-peer-ip=::1
+denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+
+# Cap simultaneous relay allocations across the whole server. Every browser
+# shares one TURN account, so a per-user quota would cap the whole site and is
+# deliberately not set. Each relayed participant uses about one allocation;
+# raise this for larger sessions and keep it below the relay port range.
+total-quota=120
+
+no-cli
+# TLS/DTLS listeners are disabled by default here — turn them on only once
+# you've mounted real certificates (cert-file= / pkey-file=) for turns:/443.
+no-tls
+no-dtls
+
+log-file=stdout

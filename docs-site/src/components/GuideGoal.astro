@@ -1,0 +1,17 @@
+---
+/*
+ * GuideGoal — the page-anatomy standard's opening line.
+ * One sentence: what you'll have when you're done. Sits right under the
+ * H1, before any prose, so a skimmer knows in one glance whether this is
+ * the page they want.
+ */
+interface Props {
+  goal: string;
+}
+const { goal } = Astro.props;
+---
+
+<p class="cyn-goal not-content">
+  <span class="cyn-goal__label">Goal</span>
+  {goal}
+</p>

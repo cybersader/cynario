@@ -1,0 +1,79 @@
+---
+import StoryIcon from './StoryIcon.astro';
+import { scenes, sceneIds, type Scene } from './story';
+const state = (id: Scene) => ({ class: id === 'note' ? 'st on' : 'st', 'data-scene': id });
+---
+
+<div class="player">
+  <p class="tag" aria-hidden="true">
+    <span class="lbl">Preview</span><span class="names stack"
+      >{
+        sceneIds.map((id) => (
+          <em class:list={[state(id).class, 'end' in scenes[id] && scenes[id].end]} data-scene={id}>
+            <StoryIcon name={scenes[id].type} size={13} />
+            {scenes[id].name}
+          </em>
+        ))
+      }</span
+    >
+  </p>
+  <div class="shot">
+    <div class="arts" aria-hidden="true">
+      {
+        sceneIds.map((id) => (
+          <img
+            class:list={['art', state(id).class]}
+            data-scene={id}
+            src={`/hero/ransomware/${id}.svg`}
+            alt=""
+            width="320"
+            height="176"
+            loading={id === 'note' ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        ))
+      }
+      <span class="ov scrub st" data-scene="spread"
+        ><StoryIcon name="play" size={9} /><i><b></b></i><small>0:12</small></span
+      >
+      <span class="ov dots st" data-scene="it"><i class="cur"></i><i></i><i></i></span>
+    </div>
+    <button class="pp" type="button" aria-label="Play the story" hidden
+      ><span
+        ><StoryIcon name="pause" class="i-pause" size={13} /><StoryIcon
+          name="play"
+          class="i-play"
+          size={13}
+        /></span
+      ></button
+    >
+  </div>
+  <div class="say stack" aria-hidden="true">
+    {
+      sceneIds.map((id) => (
+        <p class:list={['h2', state(id).class]} data-scene={id}>
+          {scenes[id].strong} <span>{scenes[id].sub}</span>
+        </p>
+      ))
+    }
+  </div>
+  <div class="chips stack" aria-hidden="true">
+    {
+      sceneIds.map((id) => {
+        const scene = scenes[id];
+        return (
+          <ul {...state(id)}>
+            {'end' in scene ? (
+              <li class:list={['end', scene.end]}>
+                <StoryIcon name={scene.type} size={13} />
+                {scene.badge}
+              </li>
+            ) : (
+              scene.chips.map((chip, i) => <li data-pick={i}>{chip}</li>)
+            )}
+          </ul>
+        );
+      })
+    }
+  </div>
+</div>

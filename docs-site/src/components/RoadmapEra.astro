@@ -1,0 +1,27 @@
+---
+/*
+ * RoadmapEra — one phase section: eyebrow + status pill, a heading, a lead
+ * line, then a grid of <RoadmapEntry> children (the default slot).
+ * `not-content` so the era owns its own type scale (mirrors <Walkthrough>).
+ */
+import StatusPill from './StatusPill.astro';
+interface Props {
+  phase: string;
+  title: string;
+  status: 'shipped' | 'now' | 'next' | 'designed' | 'exploring';
+  lead: string;
+}
+const { phase, title, status, lead } = Astro.props;
+---
+
+<section class="rm-era not-content">
+  <header class="rm-era__head reveal">
+    <span class="rm-era__eyebrow">{phase}</span>
+    <StatusPill status={status} />
+  </header>
+  <h2 class="rm-era__title reveal">{title}</h2>
+  <p class="rm-era__lead reveal" set:html={lead} />
+  <div class="rm-entries">
+    <slot />
+  </div>
+</section>

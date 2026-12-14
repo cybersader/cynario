@@ -1,0 +1,78 @@
+---
+title: Data Model
+description: The current v3 Scenario contract, portable asset references, and generated JSON Schema
+sidebar:
+  order: 2
+---
+
+Cynario stores one **Scenario** as readable JSON: metadata, a graph of Scenes and Paths, optional
+variables/computed values/outcome rules, and settings. Each Scene carries one authoring Mode and a
+shared `data.outputs[]` path model; `type` is only a visual hint.
+
+## Normative contract
+
+The source of truth is [`src/types/scenario.ts`](https://github.com/cybersader/cynario/blob/main/src/types/scenario.ts).
+We commit the generated Draft 2020-12 schema at
+[`schemas/cynario-v3.schema.json`](https://github.com/cybersader/cynario/blob/main/schemas/cynario-v3.schema.json).
+Run `bun run gen:schema` to regenerate it and `bun run check:schema` to detect drift.
+This page does not maintain a second hand-written schema. The current version is **3.0**; the frozen `schemas/cynario-v2.schema.json`
+remains the historical 2.x contract.
+
+A current export is a `CynarioFile` wrapper containing `cynario`, `exported`, and `scenario`. Inside
+the Scenario, use `meta` rather than the retired `metadata` shape, `data.outputs[]` rather than
+legacy `choices[]`, and `sourceHandle` to tie each edge to the output it leaves from.
+
+## Structure at a glance
+
+```typescript
+interface Scenario {
+  id: string;
+  version: string;
+  meta: ScenarioMeta;
+  startNodeId: string;
+  nodes: ScenarioNode[];
+  edges: ScenarioEdge[];
+  settings?: ScenarioSettings;
+}
+```
+
+Runtime behavior follows structure: `startNodeId` names the entry Scene, zero outputs is terminal,
+one output is a continuation, and two or more outputs present a decision. `node.type` remains a
+visual template hint rather than a behavioral category.
+
+## Spatial presentations
+
+Image button Outputs use `image: { v: 2, geometry }`; Video area Outputs use
+`video: { v: 1, geometry, start, end, ... }`. Both share one normalized `0..1` geometry union:
+contained rectangles or polygons with 3 to 64 `{ x, y }` points and no repeated closing point. Polygon
+bounds are derived rather than persisted. Geometry changes presentation only: the Output ID,
+Rules/effects, Path, runtime activation, and PlayLog remain authoritative. Invalid media or geometry
+restores the ordinary Output affordance, and Scenario 3 rejects legacy `output.metadata.region` shadows.
+
+## Scenario-owned cover
+
+A Scenario may carry:
+
+```json
+{
+  "meta": {
+    "cover": {
+      "image": "asset:sha256-<64 lowercase hex characters>",
+      "focalPoint": { "x": 0.5, "y": 0.4 }
+    }
+  }
+}
+```
+
+The reference and crop metadata live in Scenario JSON; the image bytes do not. Cover bytes must be
+passive-raster PNG, JPEG, WebP, or AVIF whose MIME matches file magic. SVG, HTML, remote/data URLs,
+unknown fields, and focal points outside `0..1` are refused. A cover-less Scenario remains valid and
+uses Cynario's deterministic abstract fallback.
+
+Use `.cynario.zip` when content-addressed cover or media bytes must travel with the Scenario. Plain
+Marketplace publication exposes a separately hash-bound cover asset as public listing artwork; the
+canonical Scenario JSON remains the signing subject. Protected catalog v3 keeps cover metadata and
+assets encrypted until unlock. Readers remain compatible with protected catalog v1 and v2.
+
+See [`docs/data-model.md`](https://github.com/cybersader/cynario/blob/main/docs/data-model.md)
+for the detailed model and current v3 example.

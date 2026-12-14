@@ -1,0 +1,161 @@
+---
+title: Worlds, timelines, and branches
+description: Model one coherent world today, and understand the future seam between a typed temporal graph and human-facing timeline, note, canvas, and AI projections.
+sidebar:
+  label: Worlds, timelines, and branches
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+A strong branching Scenario needs more than a tree of pages. It needs a world that remains
+coherent when participants take another route, learn an earlier fact late, revisit a decision, or
+compare what would have happened under a different choice.
+
+Cynario does not yet impose a worldbuilding ontology. Authors can build that coherence now with the
+Scenario graph and portable facilitation documents, while a more structured temporal model remains a
+separate design and research track.
+
+## What exists today
+
+Use each current form for the job it can represent honestly:
+
+| Form                                | Best for                                                                                                    | Current boundary                                                                                |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Scenes, Outputs, and Paths**      | Participant-visible progression, choices, consequences, convergence, loops, and replay                      | This is the runnable causal graph, not a complete database of the fictional world               |
+| **Scenario variables and effects**  | Facts that must change routing, availability, scoring, or later content                                     | Keep the state bounded to what the Player must evaluate                                         |
+| **Perspective context**             | The viewpoint, known situation, or interpretation boundary for one Scene                                    | Free-form author context; not a required role or perspective taxonomy                           |
+| **Presenter notes and AI guidance** | Human facilitation and future provider-neutral answer boundaries                                            | Portable with the complete Scenario, omitted from the ordinary Player, and not confidential     |
+| **Support documents**               | Fictional background, relationship summaries, chronologies, role context, assumptions, and adaptation notes | Markdown-compatible text inside the Scenario; no typed world, event, or relationship schema yet |
+
+<Aside type="caution" title="Portable does not mean private">
+  Perspective context, presenter notes, AI guidance, and support documents travel with complete
+  Scenario artifacts. Anyone who receives the Scenario may inspect them even though the ordinary
+  Player does not show them.
+</Aside>
+
+## Build one world before building every branch
+
+Start with an independently written world reference that answers the questions every route shares:
+
+- Which people, teams, organizations, systems, places, and artifacts exist?
+- Which assumptions are invariant, and which values may change by configuration or route?
+- What occurred before play began?
+- Which events happen regardless of participant choices?
+- Which consequences depend on a decision, a delay, or accumulated state?
+- Who can know each fact, and when can they know it?
+- Which evidence establishes a fact, changes confidence, or corrects an earlier interpretation?
+
+Then project only the relevant slice into each Scene. Do not paste the omniscient world reference into
+the participant experience. A participant timeline may add an earlier event later, revise confidence,
+or reveal that two signals are connected without exposing the complete author chronology.
+
+## Why the Scenario graph is necessary but not sufficient
+
+The Scenario graph represents executable learning structure: a Scene exposes Outputs, Paths route to
+other Scenes, and state carries consequences through convergence and replay.
+
+Complex worldbuilding also needs relationships that are not Player transitions. A person belongs to a
+team; a system supports a service; an event causes another event; a claim is supported by evidence; a
+fact is visible to one perspective but hidden from another; two possible histories share a common past
+and diverge after one choice.
+
+Arbitrary node and edge metadata can store those statements, but metadata alone does not create a
+reliable model. The meanings must be typed, validated, and versioned. Branching time especially needs
+explicit **worldline membership**: one timestamped event cannot silently mutate between incompatible
+possible histories.
+
+## Future semantic direction
+
+In a future design review, maintainers should evaluate a typed temporal knowledge graph with
+stable identities for at least:
+
+- **entities**: people, organizations, teams, systems, services, locations, and artifacts;
+- **events and intervals**: occurrences with temporal position, participants, location, and branch or
+  worldline membership;
+- **facts or claims**: statements with provenance, confidence, and the evidence that supports or
+  challenges them;
+- **relationships**: causal, temporal, structural, evidentiary, and disclosure relationships;
+- **perspectives**: what a participant, role, facilitator, or outside observer may know at a point in
+  a worldline;
+- **Scenario references**: stable links from a Scene to the world/event slice it presents, without
+  duplicating the source.
+
+This is a direction, not a shipped Scenario schema. Current `.cynario` files do not contain these
+structured collections, and current authoring does not promise lossless import or export for them.
+
+## One canonical model, several projections
+
+A structured graph is useful to software, but it is rarely the best surface for every human task.
+Different points in the lifecycle need different projections:
+
+| Projection                      | Useful moment                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **Markwhen timeline**           | Read or edit chronology, intervals, milestones, and selected worldlines                            |
+| **Obsidian notes and metadata** | Develop entities, locations, events, references, and long-form context                             |
+| **Canvas or relationship map**  | Inspect structural, causal, and evidentiary connections spatially                                  |
+| **Calendar view**               | Plan dated or recurring events where calendar semantics matter                                     |
+| **Campaign/live view**          | Track the slice of the world relevant during facilitated or continuing play                        |
+| **Cynario Scenario graph**      | Author the participant-facing choices, consequences, convergence, loops, and replay                |
+| **AI context**                  | Give an external tool the approved world, timeline, perspective, and disclosure slice for one task |
+
+The future graph should be the semantic source of truth. Projection artifacts should retain stable
+canonical IDs. Where practical, an edited projection should return through a validated change set or
+an explicit diff rather than becoming an unrelated attachment that quietly drifts from the world.
+
+<Aside type="note" title="Plugin formats are adapters, not the ontology">
+  Obsidian plugins and other authoring tools may already offer useful entity, relationship,
+  calendar, timeline, canvas, campaign, ontology, or evidence formats. Their actual storage
+  contracts should be researched for interoperability. Cynario should adopt useful subsets or
+  adapters without making one plugin's private representation the canonical world model by accident.
+</Aside>
+
+## Framework and evidence mapping is adjacent
+
+Ontology lifecycle and evidence-mapping tools solve an important but different problem: they connect
+framework concepts, controls, claims, implementations, and supporting evidence over time. A future
+Cynario world model may map selected entities, claims, or evidence to such a system.
+
+That does not make a framework/evidence graph a branching-world timeline. Temporal possible-world
+modeling still needs explicit events, causal order, divergence, perspective, and disclosure. Keep the
+models interoperable where useful, but do not collapse them into one ambiguous relationship type.
+
+## Future AI-building profiles
+
+The additional structure should remain optional when AI helps create a Scenario. A future creation
+flow may offer profiles such as:
+
+1. **Scenario only**: generate the runnable Scene, Output, Path, logic, and content baseline.
+2. **Scenario plus world model**: add typed entities, relationships, claims, perspectives, and
+   disclosure boundaries.
+3. **Scenario plus timeline**: add events, intervals, causal order, and explicit branch/worldline
+   membership.
+4. **Full worldbuilding**: add both structured layers plus selected editable projections.
+
+An author building a short decision exercise should not have to manage an ontology. An author building
+a campaign, major tabletop, or continuing simulation should be able to opt into the world and timeline
+layers and choose the projections they want to edit.
+
+These profiles, projection packs, and round-trip contracts are not implemented. The current **Create
+with AI** flow generates a complete Scenario baseline, and the current AI edit kit packages an existing
+Scenario for bounded changes. Neither flow creates a structured world graph or Markwhen/Obsidian
+artifacts today.
+
+## Privacy and source discipline
+
+A world model can contain more operational context than the runnable participant view. Keep source and
+disclosure boundaries explicit:
+
+- write publication-safe fictional content independently;
+- do not assume private notes or organizational material may enter a portable Scenario or AI pack;
+- separate omniscient author truth from participant-visible facts;
+- treat generated claims and relationships as untrusted until reviewed;
+- preview exact categories before transferring world, timeline, perspective, or runtime context to an
+  external tool;
+- never infer attendance, understanding, approval, or compliance from what the software displayed.
+
+## See also
+
+- [The authoring model](../../../architecture/authoring-model/): the Scene-building loop shared by every Mode.
+- [Create with AI](../../ai-context-pack/): the current provider-neutral baseline and bounded edit workflow.
+- [Authoring Modes](../../../architecture/authoring-modes/): the available projections over one Scene substrate.

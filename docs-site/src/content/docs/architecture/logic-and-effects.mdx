@@ -1,0 +1,124 @@
+---
+title: Logic & Effects
+description: 'How Cynario scenarios compute: the three Effects (Memory, Content, Context) and the logic block, WHEN / IF / DO.'
+draft: false
+sidebar:
+  order: 3
+---
+
+import LogicEffectsDiagram from '../../../components/LogicEffectsDiagram.astro';
+
+Cynario scenarios are more than a graph of pages. Underneath the canvas is a small, deterministic
+**computation substrate**: scenarios carry variables, conditions, and effects that turn a static
+branch map into a played experience: scores, flags, captured input, dice rolls, conditional
+text, gated choices.
+
+The whole substrate is built on three load-bearing ideas:
+
+1. **Three Effects** (Memory, Content, Context) with one strict directional rule (this page).
+2. **Logic blocks**: self-contained, mode-agnostic units of `WHEN / IF / DO` (this page).
+3. **A sandboxed expression language**: declarative, no `eval`, always terminates
+   ([Expression Language](/cynario/architecture/expression-language/)).
+
+And it is wrapped in two guarantees: **deterministic, log-as-truth replay**, and a
+**fail-closed security model** for untrusted input
+([Determinism & Security](/cynario/architecture/determinism-and-security/)).
+
+## The three Effects: Memory / Content / Context
+
+Everything dynamic in a scenario is framed as one of three "Effects". They are
+color-coded by meaning in the authoring surface (violet = Memory, amber = Content,
+emerald = Context).
+
+| Effect      | What it is                                                          | Lifetime                      |
+| ----------- | ------------------------------------------------------------------- | ----------------------------- |
+| **Memory**  | Durable state variables: scores, counters, tags, flags, captures   | Persists across the whole run |
+| **Context** | Transient, narrative-scope data: current room, NPC mood, computeds | Rebuilt every step            |
+| **Content** | What the player actually sees: text, markdown, conditional blocks  | Rebuilt every step            |
+
+### The one rule that governs them
+
+> **Logic READS Memory and Context, and OUTPUTS Content. It never mutates Content in place.**
+
+Memory is the only thing _written_ by the effect grammar. Context is _derived_ (recomputed
+cheaply on every read). Content is _emitted_: a logic block produces content as output, the same
+way it produces a state change; it never reaches in and edits the page.
+
+You can see the directionality in the runtime. Reads build a single read-only context, and writes
+only ever touch declared variables:
+
+- `buildContext` (`src/lib/runtime/playerRuntime.ts`) assembles the read namespace: the variable
+  store, plus implicit state (`_visits`, `_path`, …), plus computed values, plus named segments:
+  layered read-only. Computed values and segments **never** mutate the store.
+- `applyActions` (`src/lib/logic/evaluate.ts`) is the writer. It returns a **new** variable map
+  (`{ ...ctx.vars }`) and applies each effect verb to it: a pure function, no in-place mutation
+  of the input.
+- `runActions` (`src/lib/runtime/playerRuntime.ts`) writes back **only** the keys the actions
+  targeted, so derived keys (`_visits`, computeds, segments) can never leak into the persistent
+  store.
+
+Memory is the durable spine. Context is a projection over it. Content is downstream output.
+
+On the Content side, scenario text interpolates state and shows conditional blocks through a
+small Liquid-subset templating layer (`src/lib/templating/render.ts`): interpolated values are
+HTML-escaped, filters are a closed allow-list, and the final output still passes through the
+shared sanitize sink. Content is always emitted through that one safe path.
+
+<LogicEffectsDiagram />
+
+## Logic blocks: WHEN / IF / DO
+
+A **logic block is one self-contained unit**: "its own little spot": that can be embedded in
+any authoring mode (Decision, Slides, Quiz, and even Custom). It is **mode-agnostic**: the
+same block model lives at the runtime core and is not wired to any one editor.
+
+Each block reads as **WHEN / IF / DO**:
+
+- **WHEN**: the phase it runs in. There are three, and they fire in a fixed order:
+  `onEnter` → `onChoice` → `onExit`.
+- **IF**: an optional condition expression that gates the block (a guard, or a visibility
+  condition). A condition is just an expression that resolves truthy/falsy.
+- **DO**: the effect verbs that run: the state mutations.
+
+### Where the phases live in the runtime
+
+- `enterNode` (`src/lib/runtime/playerRuntime.ts`) runs a node's `onEnter` actions on arrival.
+- `chooseOutput` runs the chosen edge's `onChoice`, then the node's `onExit`, then resolves the
+  routing target.
+- Phases compose **strictly sequentially in authoring order**: verbs run top to bottom, and
+  `onEnter` → `onChoice` → `onExit` across the step.
+
+### The 11 effect verbs (DO)
+
+The canonical verb set is fixed (`Action` in `src/lib/logic/types.ts`):
+
+| Verb        | Effect                                                               |
+| ----------- | -------------------------------------------------------------------- |
+| `set`       | assign a value to a variable                                         |
+| `inc`       | increase by a value (default +1)                                     |
+| `dec`       | decrease by a value (default −1)                                     |
+| `toggle`    | flip a boolean                                                       |
+| `setFlag`   | set true ("Turn on")                                                 |
+| `clearFlag` | set false ("Turn off")                                               |
+| `add`       | append to a list                                                     |
+| `remove`    | remove an item from a list                                           |
+| `clamp`     | constrain a number to a `[min, max]` range                           |
+| `capture`   | write a value sourced from player input (the one write from outside) |
+| `roll`      | draw a seeded random integer, assign it, and record it (record-once) |
+
+The list verbs are **type-aware and fail closed**: `add`/`remove` only act on an actual list,
+`clamp` only on a finite number; any other target is left **untouched** rather than corrupted
+(the `add`/`remove`/`clamp` cases in `applyActions`). `roll` both draws _and_ assigns in a single
+verb. `capture` is fed by the player-input fields shipped in the player: text, number, enum
+(one-of options), and boolean: with fail-closed coercion at the input sink before the value is
+captured into its variable. UI shows friendly aliases ("Turn on", "add"), but
+`setFlag`/`clearFlag` stay canonical.
+
+_(diagram forthcoming)_
+
+## Where to go next
+
+- [Expression Language](/cynario/architecture/expression-language/): what authors type into IF
+  and value fields, and how it runs.
+- [Determinism & Security](/cynario/architecture/determinism-and-security/): why replay is
+  bit-for-bit and why hostile scenarios can't hurt you.

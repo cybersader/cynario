@@ -1,0 +1,52 @@
+---
+title: Sharing & Serving
+description: Share dev server, mockups, or docs via Tailscale or Cloudflare
+sidebar:
+  order: 3
+---
+
+> [!tip] The Script
+> Everything here is wrapped in `bun run share` (or direct `bun run share:*` commands), so the same preview choices are available from one menu or as explicit commands.
+
+## Interactive Menu
+
+```bash
+bun run share
+```
+
+| Option | What it does                     |
+| ------ | -------------------------------- |
+| 1      | Dev server locally (4321)        |
+| 2      | Serve mockups (8080)             |
+| 3      | Dev + Tailscale (tailnet only)   |
+| 4      | Mockups + Tailscale              |
+| 5      | Dev + Cloudflare Tunnel (public) |
+| 6      | Docs site dev                    |
+
+## Direct Commands
+
+```bash
+bun run share:tailscale    # Dev server + Tailscale serve
+bun run share:mockups      # Static mockup server
+bun run share:cloudflare   # Public URL via Cloudflare Tunnel
+```
+
+## Tailscale Manual
+
+```bash
+tailscale serve 4321       # Expose port to tailnet
+tailscale serve status     # See active serves
+tailscale serve off        # Stop all
+tailscale funnel 4321      # Public URL (not just tailnet)
+tailscale ip -4            # Get tailnet IP
+```
+
+## Mockup Workflow
+
+Mockup files and the following preview commands are available only in the development checkout:
+
+- Open directly in browser for local preview
+- Serve via `bun run share:mockups` for remote viewing
+- Expose to tailnet via `bun run share` → option 4
+
+These commands are for previewing existing development artifacts; product UI work should be verified in the real app.

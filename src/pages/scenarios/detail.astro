@@ -1,0 +1,12 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import OwnedScenarioDetail from '@/components/scenario-detail/OwnedScenarioDetail.svelte';
+---
+
+<SiteLayout
+  title="Scenario"
+  description="Review and work with a Scenario stored in this browser."
+  active="scenarios"
+>
+  <OwnedScenarioDetail client:only="svelte" />
+</SiteLayout>

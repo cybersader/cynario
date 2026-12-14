@@ -1,0 +1,364 @@
+---
+title: Launch Cynario on your website
+description: Publish Cynario from a private repository as a static site or one app container, add optional services only when needed, and verify the real public origin.
+sidebar:
+  label: Production deployment
+  order: 1.5
+---
+
+import { Aside, Card, CardGrid, Steps } from '@astrojs/starlight/components';
+import GuideGoal from '../../../../components/GuideGoal.astro';
+import WhatYouNeed from '../../../../components/WhatYouNeed.astro';
+import VerifyBlock from '../../../../components/VerifyBlock.astro';
+
+<GuideGoal goal="Put a reviewed Cynario build on your website with the smallest truthful deployment: zero runtime containers on a static host, or one app container on a platform such as Dokploy." />
+
+<WhatYouNeed>
+
+- A reviewed Git commit or release ref
+- A domain and trusted TLS endpoint
+- Either a static hosting provider or a Docker-capable deployment platform
+- Read-only access from that platform to the source repository when the repository is private
+
+</WhatYouNeed>
+
+## The default in one screen
+
+<CardGrid>
+  <Card title="Hosted as static files: 0 containers" icon="external">
+    Build Cynario once and publish only `dist/` to a static host or CDN. The provider must apply the
+    same security-header policy that ships in `public/_headers` and `nginx-security-headers.conf`.
+  </Card>
+  <Card title="Self-hosted: 1 app container" icon="rocket">
+    Build the repository's `Dockerfile`, route your domain to container port `80`, and check
+    `/health`. No database, application server, environment variables, or mounted config are
+    required for the default app.
+  </Card>
+  <Card title="Additional services: optional" icon="setting">
+    Add an SSO proxy only when access must require sign-in. Add a room relay only when live
+    collaboration needs it. Signaling and TURN solve narrower WebRTC problems; they are not a
+    default stack.
+  </Card>
+</CardGrid>
+
+<Aside type="note" title="Public website and public repository are separate decisions">
+  A deployment platform can read a private repository through scoped provider access and expose only
+  the built site or container. That does **not** make the source tree, Git history, working notes,
+  or deployment inventory public. Changing repository visibility is a separate disclosure event with
+  a separate checklist below.
+</Aside>
+
+Cynario is actively developed alpha software. Pin the exact commit you reviewed, keep the old route or
+artifact available until the replacement passes verification, and do not treat a green deployment
+status as proof that the public origin works.
+
+## Choose a delivery route
+
+Cynario is just files after the build. The universal recipe is: build `dist/`, publish only that
+artifact, apply equivalent security headers, and verify the final HTTPS origin. Provider dashboards
+change; that output contract does not.
+
+### Fastest free-tier static-host choices
+
+| Choice               | Why it is easy                                                                                                                                   | Trade-offs to check                                                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Cloudflare Pages** | Closest fit to this repository today: Git-based builds, automatic TLS/custom domains, and direct support for the shipped `public/_headers` file. | Confirm the final headers and generated routes. Free-tier limits and private-repository eligibility can change.                                                                                                                |
+| **Netlify**          | Straightforward Git deployment or manual `dist/` upload, automatic TLS, and `_headers` support.                                                  | Verify route behavior and final headers rather than assuming provider defaults match the repository policy. Free-tier limits can change.                                                                                       |
+| **GitHub Pages**     | Useful when a public repository and a simple static publication workflow are acceptable.                                                         | Weaker fit for a private-repository/public-site split; it does not consume the Cloudflare/Netlify `_headers` file, and project sites may need base-path or workflow adjustments. Check current private-repository eligibility. |
+
+“Free tier” is the honest phrase, not “free forever.” Provider quotas, build minutes, bandwidth,
+custom-domain terms, and repository eligibility can change. Whichever provider you choose, publish the
+same `dist/` artifact and reproduce the same final-origin checks below.
+
+### Dokploy or another Dockerfile platform
+
+This is the shortest path when you already run a container platform. The field names vary, but the
+shape does not:
+
+| Setting               | Value                                                                     |
+| --------------------- | ------------------------------------------------------------------------- |
+| Source                | The Cynario repository through a scoped Git provider or deploy credential |
+| Revision              | The exact reviewed branch, tag, or commit                                 |
+| Build type            | `Dockerfile`                                                              |
+| Build context         | `.`                                                                       |
+| Dockerfile path       | `Dockerfile`                                                              |
+| Container port        | `80`                                                                      |
+| Health path           | `/health`                                                                 |
+| Environment variables | None for the default app                                                  |
+| Config mount          | None unless you deliberately pin organization settings or sources         |
+
+<Steps>
+
+1. **Connect the repository with least privilege.** Read-only source access is enough. Keep provider
+   credentials in the deployment platform, not in Git, build arguments, commands, or documentation.
+2. **Deploy before attaching the public route.** Wait for the container health check and inspect build
+   logs without printing environment or configuration values.
+3. **Attach the domain and trusted TLS route.** Send traffic to container port `80`. Keep TLS at the
+   platform edge or reverse proxy; do not expose the internal app port as a second public route.
+4. **Record the exact revision.** A branch name alone is not a release record. Keep the commit and, when
+   available, the built image or artifact digest.
+5. **Verify the real origin.** Use the checklist below from an ordinary browser and network. Do not
+   bypass certificate validation or rely only on the platform's “deployed” badge.
+
+</Steps>
+
+The reusable deployment sequence above is intentionally provider-neutral. Keep application IDs,
+project IDs, hostnames, addresses, key locations, certificate paths, socket mounts, and private route
+topology in the operator's private system.
+
+### Static host or CDN
+
+Cynario's production build is ordinary static output:
+
+```bash
+bun install --frozen-lockfile
+bun run build
+# Publish the contents of dist/, not the repository.
+```
+
+The static host must provide:
+
+- HTTPS and your custom domain;
+- the route fallback required by the generated Astro pages;
+- the security headers in `public/_headers` / `nginx-security-headers.conf` translated into that
+  provider's configuration;
+- correct MIME types for JavaScript, CSS, fonts, WebAssembly, and passive-raster Marketplace covers.
+
+`public/_headers` is understood by Cloudflare-style hosts; another provider may ignore it. Verify the
+headers at the final origin rather than assuming the file was applied.
+
+### Maintainer CI uploads to an existing Pages project
+
+The maintainers' separate CI includes an **opt-in, initially disabled** production-upload path. It is
+not a generic deployment service: the repository identity, existing Pages target, canonical domain,
+and production branch are constrained in the workflow and deployment helper. The public snapshot does not include those tools.
+Self-hosters need their own deployment workflow.
+
+On a private-source `main` push, the successful production-CSP browser gate captures the root `dist/`
+that it just built and tested. The ordinary build retains its public-SEO checks. Core schema, unit,
+documentation-build/publication checks, the sensitive-content scan immediately after checkout, and
+**all 22 browser gates** still have to pass through the aggregate `test` job. The independent sensitive
+content workflow remains unchanged. A PR, fork, skipped/failed gate, or unset enable switch cannot
+reach deployment credentials.
+
+The artifact name includes the full commit SHA, run ID, and run attempt. The deployment job downloads
+that exact artifact from its own run, not another run or an earlier rerun attempt. It compares the
+complete sorted file-hash inventory, full source provenance, actual Git short hash and build ID;
+extra/missing files, unsafe paths and symlinks fail closed. Required `_headers` must match the
+reviewed source. Any emitted `_redirects` file is preserved and hash-checked; today's Astro build uses
+native redirect HTML instead, so CI does not invent a redirects file. The manifest stays outside
+`dist/`; neither the checkout nor the standalone docs
+site is uploaded. This does not alter the separate manual documentation-publication workflow.
+
+#### Credential and runner prerequisites
+
+Before enabling uploads:
+
+1. Verify that the existing GitHub plan supports the production environment's **main-only
+   branch restriction**. Stop if it does not; do not replace it with an unrestricted repository secret
+   or buy a plan upgrade as an implicit workaround.
+2. Use existing ephemeral, rootless runners with private PID namespaces, no privileged host socket,
+   no shared live checkout and no host bind mounts. Reusable caches are not credential storage.
+3. Create a dedicated Cloudflare API token with **Account → Cloudflare Pages → Edit**, restricted to
+   the existing account. This token can affect Pages projects across that account; the workflow's
+   fixed target does **not** establish provider-side per-project token isolation.
+4. Set `PRODUCTION_ENVIRONMENT` to the name of your restricted environment and enter the token
+   only through GitHub's masked secret prompt in the private source checkout:
+
+   ```bash
+   gh secret set CLOUDFLARE_API_TOKEN --env "$PRODUCTION_ENVIRONMENT"
+   ```
+
+5. Set the non-secret repository variable `CLOUDFLARE_ACCOUNT_ID` to the reviewed existing account.
+   Keep `CYNARIO_PAGES_AUTODEPLOY` **unset** until independent review, normal PR CI, and the controlled
+   cutover below are complete. Do not place tokens in chat, command arguments, Git, public
+   `/config.json`, reusable caches, or personal Wrangler OAuth configuration.
+
+CI installs exact Node and Wrangler versions from an isolated package and its frozen lockfile before
+exposing the token. Lifecycle scripts are disabled. The deployment job uses an absolute system shell,
+disables inherited shell startup files and Node injection options, and resets PATH before installation.
+System staging commands use absolute paths. Node and npm resolve from the exact setup-node version and
+architecture directory; canonical paths inside any persistent runner cache are rejected before execution.
+Wrangler's CLI and entry script must match reviewed source checksums before its version check runs.
+Tool downloads use fresh job-temporary cache and configuration directories, not shared `.cache`/`.bun` binaries. Only the preflight/upload/verification
+step receives the Cloudflare token. Wrangler runs outside the checkout in a fresh working directory,
+with no discovered Functions, Worker script, ancestor deployment config or personal credentials. Its
+logs/config remain temporary, are sanitized and cleaned up, and are not uploaded as diagnostics.
+
+#### Controlled cutover and release evidence
+
+After the disabled implementation passes review and is merged, first verify that trusted-main CI
+produces its tested artifact while deployment remains skipped. Record the current provider settings
+and known-good release privately. Disable **only** the stale automatic production and preview Git
+build triggers on the existing Pages project; preserve its project, Git integration and domain.
+Verify the saved settings and that no competing Git deployment remains active. Stop if those controls
+cannot be verified. Do not perform manual uploads concurrently during cutover.
+
+Only then set `CYNARIO_PAGES_AUTODEPLOY=true` and rerun **all jobs in the latest trusted-main run**,
+or use the next reviewed main commit. Rerunning only a failed deployment does not reuse an earlier
+attempt's artifact; each attempt must produce its own tested artifact. A main-only production concurrency group does not interrupt an active upload.
+Immediately before upload, CI reads current `main`: an older candidate reports **superseded: no
+deployment**, including an old-run rerun. Preflight reads the existing account/project and checks its
+name, production branch and canonical domain; failed lookup never creates a replacement project.
+
+An upload is not a live verification. CI checks the upload-specific deployment receipt against the
+full commit, project and production branch, then checks the deployment URL and canonical public
+origin for the exact build ID/short hash and representative page/Builder asset hashes with bounded
+HTTP retries. The job summary records the deployment ID, full SHA, run/attempt and build identity.
+Failure remains visible, even if an upload already completed; inspect provider state before recovery.
+Do not call the automation operational until one real automatic release passes these checks.
+
+The latest-main lookup and provider upload are **not atomic**. If main advances during an active
+upload, that release may finish; a later green run deploys afterward. Serialized uploads prevent an
+older waiting run from overwriting newer main, but they cannot coordinate separate manual uploads.
+
+#### Disable or roll back
+
+Unset the enable switch to prevent new deployments, let an active upload finish, then restore the
+privately recorded known-good Pages deployment if required. Revoke the dedicated token if exposed.
+Keep the reviewed manual direct-upload recovery path, requiring green gates and exact source/build
+identity. Do not re-enable a broken Git-source path as a purported fix. No project recreation,
+repository visibility change, paid runner or new infrastructure is part of this workflow.
+
+### Docker or Compose on your own host
+
+Use the existing [Docker & Compose guide](/cynario/guides/self-hosting/docker/) for the canonical
+runtime, config mount, air-gap, and reverse-proxy examples. The default Compose file runs one service:
+
+```bash
+docker compose up -d --build
+```
+
+Open `http://localhost:8080` locally, then put the container behind your existing HTTPS edge for a
+public deployment.
+
+### Private-network-only hosting
+
+If the audience already shares a trusted LAN, corporate VPN, or private overlay, run the same one app
+container there and do **not** expose container port `80` publicly. Route access only through that
+network and use trusted TLS even on a private network when practical. Network membership is coarse
+origin access: it is not user identity, per-Scenario authorization, completion attribution, or DRM.
+Add a reverse-proxy SSO gate only when network access alone is not a sufficient sign-in boundary.
+
+The three organization postures are cumulative choices, not one required stack:
+
+1. private network boundary only;
+2. [reverse-proxy SSO](/cynario/guides/enterprise/sso-gate/) in front of the origin;
+3. same-origin app plus a [signed organization source](/cynario/guides/enterprise/content-distribution/) behind either boundary.
+
+## What this costs
+
+Cynario requires no per-user application server, database, account service, central content store, or
+Cynario-operated control plane. A static deployment can fit within a provider's free tier. When an
+organization already has a container host, TLS edge, or private network, self-hosting has near-zero
+**marginal software cost**.
+
+That is not the same as cost-free operations. Domains, hardware, power, storage, bandwidth, provider
+quotas, IdP licensing, backups, staff time, and optional relay infrastructure are real operator costs.
+Publishers also pay for whatever static hosting they choose for their own sources; the Cynario project
+maintainer does not need to host every organization's app or content.
+
+## Do you need another container?
+
+| Need                                                     | Add-on                                                               | Required for the default app? |
+| -------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------- |
+| Publish the Builder and Player                           | Static host or the one app container                                 | **Yes: choose one**           |
+| Host public Marketplace indexes, Scenarios, and covers   | Static files, preferably same-origin                                 | No new application service    |
+| Host protected packages                                  | Static ciphertext files                                              | No new application service    |
+| Require organization sign-in                             | OIDC-authenticating reverse proxy                                    | No                            |
+| Make live collaboration reliable on restrictive networks | [Room relay](/cynario/guides/self-hosting/room-relay/)               | No                            |
+| Keep WebRTC signaling under your control                 | [Signaling tracker](/cynario/guides/self-hosting/signaling-tracker/) | No                            |
+| Relay WebRTC through hard NAT/firewalls                  | [TURN server](/cynario/guides/self-hosting/turn-server/)             | No                            |
+| Assign work or centrally collect results                 | Future authenticated service                                         | Not deployable today          |
+
+Use the [deployment map](/cynario/guides/self-hosting/deployment-map/) when the question is about a
+specific organization, offline network, source, SSO posture, or collaboration failure. Do not deploy
+relay, tracker, TURN, and SSO services “for completeness.”
+
+## Public content and configuration
+
+A missing `/config.json` is the normal default. When you mount one, remember that the browser fetches
+it: it is deployment configuration, not a server-side secret store. Do not place private signing keys,
+provider credentials, protected-source passwords, or unrelated infrastructure secrets in it.
+
+Public Marketplace sources and covers can live under the same origin as the app, which avoids CORS.
+A separate source origin is also valid when it permits the app to fetch the index, Scenario files, and
+covers. Protected-source passwords remain separate from public URLs, source configuration, and
+publisher pins.
+
+## If the repository itself will become public
+
+Publishing a reviewed build from a private repository does not require this step. Before changing
+repository visibility:
+
+1. Review the complete tracked tree, including tracked files that now match `.gitignore`.
+2. Run the repository's current-tree guard:
+
+   ```bash
+   node scripts/check-sensitive.mjs
+   git ls-files -ci --exclude-standard
+   ```
+
+3. Scan **all reachable Git history** with your approved history-capable secret scanner. The built-in
+   guard checks the current tracked tree; it is not a history audit.
+4. Review Actions artifacts, releases, LFS/submodules, working notes, deployment inventories,
+   screenshots, hostnames, addresses, identifiers, filesystem paths, and generated configs.
+5. Replace operational specifics with placeholders and rotate any credential that was ever committed.
+6. Re-run the checks from a fresh clone of the exact candidate history.
+7. Change visibility only as its own reviewed action, not as a side effect of deploying the website.
+
+<Aside type="caution" title="Public documentation describes boundaries, not your inventory">
+  Use placeholders for domains, addresses, platform identifiers, paths, and credentials. Keep the
+  exact production topology in the operator's private system. A successful current-tree scan does
+  not prove that older commits or external build artifacts are clean.
+</Aside>
+
+## Verify the production origin
+
+Set `ORIGIN` to the final trusted HTTPS origin. These commands inspect status and header names without
+printing deployment configuration or credentials:
+
+```bash
+ORIGIN=https://your-cynario.example
+
+curl -s -o /dev/null -w '%{http_code}\n' "$ORIGIN/"
+curl -s -o /dev/null -w '%{http_code}\n' "$ORIGIN/builder/"
+curl -s -o /dev/null -w '%{http_code}\n' "$ORIGIN/marketplace/"
+curl -sI "$ORIGIN/" | grep -iE \
+  'content-security-policy|strict-transport|x-frame-options|referrer-policy|permissions-policy|cross-origin-opener'
+```
+
+For the nginx app container, also require its dedicated health endpoint:
+
+```bash
+curl -fsS "$ORIGIN/health"
+```
+
+A generic static host does not receive nginx's synthetic `/health` response; use its provider health
+check plus the real page/status checks above instead.
+
+Then verify in an ordinary browser:
+
+- the certificate is trusted without an exception;
+- `/`, Builder, Player, Marketplace, native Docs, Protect & share, and Results load without console or
+  CSP errors;
+- there is no document-level horizontal overflow at desktop and `375px`;
+- `/config.json` returns the intended public configuration, or a real `404` when none is mounted;
+- fonts and application assets come from the intended origin;
+- if you publish a separate source, its exact bytes, hashes, signatures, covers, CORS, and protected
+  password-leak boundaries pass their dedicated checks;
+- the deployed revision matches the commit you recorded.
+
+<VerifyBlock title="The deployment is ready when...">
+  The final HTTPS origin, not merely the control panel: is healthy, serves the reviewed revision,
+  emits the expected security headers, passes desktop and 375px use without console errors, and
+  exposes no configuration or service you did not deliberately add.
+</VerifyBlock>
+
+## Related guides
+
+- [Deployment map](/cynario/guides/self-hosting/deployment-map/): choose optional infrastructure by need.
+- [Docker & Compose](/cynario/guides/self-hosting/docker/): run and configure the app container.
+- [Org content distribution](/cynario/guides/enterprise/content-distribution/): pin signed or protected sources.
+- [SSO gate](/cynario/guides/enterprise/sso-gate/): put organization sign-in in front of the origin.
+- [Marketplace, Sources & Trust](/cynario/guides/marketplace/): publish and verify static content sources.

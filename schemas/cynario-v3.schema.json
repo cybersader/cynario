@@ -1,0 +1,1049 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/CynarioFile",
+  "$id": "https://cynar.io/schemas/cynario-v3.schema.json",
+  "$defs": {
+    "CynarioFile": {
+      "type": "object",
+      "properties": {
+        "cynario": { "$ref": "#/$defs/CurrentSchemaVersion" },
+        "exported": { "type": "string" },
+        "scenario": { "$ref": "#/$defs/CurrentScenario" }
+      },
+      "required": ["cynario", "exported", "scenario"],
+      "additionalProperties": false,
+      "description": "Export file format wrapper for the current normative Scenario contract."
+    },
+    "CurrentSchemaVersion": { "type": "string", "const": "3.0" },
+    "CurrentScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": { "$ref": "#/$defs/CurrentSchemaVersion" },
+        "id": { "type": "string" },
+        "meta": { "$ref": "#/$defs/ScenarioMeta" },
+        "nodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ScenarioNode" }
+        },
+        "edges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ScenarioEdge" }
+        },
+        "startNodeId": { "type": "string" },
+        "settings": { "$ref": "#/$defs/ScenarioSettings" },
+        "facilitation": { "$ref": "#/$defs/ScenarioFacilitationV1" },
+        "variables": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ScenarioVariable" }
+        },
+        "computed": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ComputedValue" }
+        },
+        "segments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NamedCondition" },
+          "deprecated": true,
+          "description": "Frozen for authoring. A boolean `ComputedValue` (in `computed[]`)\nsupersedes NamedCondition as the way to author a reusable condition. Existing\nsegments still evaluate at runtime. Treat this field as read/migrate-only;\ndo not add new authoring UI for it. No behavior change: kept for back-compat."
+        },
+        "outcomeRules": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/OutcomeRule" }
+        },
+        "statuses": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EndingStatus" }
+        }
+      },
+      "required": ["edges", "id", "meta", "nodes", "version"],
+      "description": "The exact Scenario shape emitted by current writers. Legacy receipts still use `Scenario`."
+    },
+    "ScenarioMeta": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "author": { "type": "string" },
+        "contentVersion": {
+          "type": "string",
+          "description": "Optional author-set version of this Scenario's content, for example \"1.2\" or \"Spring 2027\". Plain text, one line, at most 40 characters. Run reports and run exports show it. Named `contentVersion` because the top-level `Scenario.version` is the file format version."
+        },
+        "created": { "type": "string" },
+        "modified": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "cover": {
+          "$ref": "#/$defs/ScenarioCover",
+          "description": "Optional portable cover image. Coordinates are normalized to the 0..1 image plane."
+        }
+      },
+      "required": ["title", "created", "modified"],
+      "additionalProperties": false
+    },
+    "ScenarioCover": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "$ref": "#/$defs/AssetRef",
+          "description": "Canonical content-addressed reference; cover rendering never accepts remote or data URLs."
+        },
+        "focalPoint": {
+          "$ref": "#/$defs/CoverFocalPoint",
+          "description": "Optional crop focus, normalized from top-left (0,0) to bottom-right (1,1)."
+        }
+      },
+      "required": ["image"],
+      "additionalProperties": false
+    },
+    "AssetRef": {
+      "type": "string",
+      "description": "Canonical content-addressed reference stored in scenario JSON.",
+      "pattern": "^asset:sha256-[0-9a-f]{64}$"
+    },
+    "CoverFocalPoint": {
+      "type": "object",
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["x", "y"],
+      "additionalProperties": false
+    },
+    "ScenarioNode": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "$ref": "#/$defs/NodeType" },
+        "position": { "$ref": "#/$defs/Position" },
+        "data": { "$ref": "#/$defs/NodeData" },
+        "style": { "$ref": "#/$defs/NodeStyle" }
+      },
+      "required": ["id", "type", "position", "data"],
+      "additionalProperties": false
+    },
+    "NodeType": {
+      "type": "string",
+      "enum": ["node", "start", "decision", "outcome", "info", "custom"],
+      "description": "Node types are now template presets, not behavioral constraints.\n- 'node': Generic node (default), with visuals auto-inferred from structure\n- 'start': Purple styling, typically first node\n- 'decision': Blue styling, multiple outputs\n- 'outcome': Green/red styling, typically terminal (0 outputs)\n- 'info': Gray styling, typically single output\n- 'custom': User-defined styling"
+    },
+    "Position": {
+      "type": "object",
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" } },
+      "required": ["x", "y"],
+      "additionalProperties": false
+    },
+    "NodeData": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "perspectiveContext": {
+          "type": "string",
+          "description": "Presenter-only framing for how this Scene should be understood.",
+          "maxLength": 16384
+        },
+        "presenterNotes": {
+          "type": "string",
+          "description": "Presenter-only notes for facilitating this Scene.",
+          "maxLength": 65536
+        },
+        "aiGuidance": {
+          "type": "string",
+          "description": "Presenter-only guidance for future facilitation assistance.",
+          "maxLength": 32768
+        },
+        "contentType": { "$ref": "#/$defs/ContentType" },
+        "sceneMode": {
+          "type": "string",
+          "enum": ["decision", "slides", "quiz", "video", "image", "custom"],
+          "description": "Airy-editor authoring Mode (Decision/Slides/Quiz/Video/Image/Custom). Persisted so it survives leaving + returning to the Scene; falls back to inference if unset. (Legacy 'basic' is coerced to 'decision' on load. See storage migration.)"
+        },
+        "presentation": {
+          "$ref": "#/$defs/ScenarioPresentationByMode",
+          "description": "Per-Mode Scene presentation overrides. Absent fields inherit."
+        },
+        "image": {
+          "$ref": "#/$defs/ImageSceneConfig",
+          "description": "Passive still-image Scene config. Additive, local-only, and versioned."
+        },
+        "video": {
+          "type": "object",
+          "properties": {
+            "src": { "type": "string" },
+            "poster": { "type": "string" },
+            "startAt": { "type": "number" },
+            "endAt": { "type": "number" },
+            "requireWatch": { "$ref": "#/$defs/VideoWatchRequirementV1" }
+          },
+          "required": ["src"],
+          "additionalProperties": false,
+          "description": "`startAt`/`endAt` are a NON-DESTRUCTIVE trim window on the source. The file is never cut. Both are absolute seconds in the file's own timeline, so the provider's scrubber and Cynario's track stay aligned. `endAt` is additive and optional: a Scene without one plays to the end of the file exactly as before. `requireWatch` is an OPTIONAL completion gate: while it is present and the authored trim window has not actually been played, every forward path and automatic completion for this Scene is refused. Absent ⇒ exactly the pre-gate behaviour. It carries no threshold, no tolerance and no fail-open switch. The endpoint tolerance is a product constant in `src/lib/video/watchCoverage.ts`, so there is no authored shortcut for a learner or an importer to set.",
+          "minimum": 0
+        },
+        "backPolicy": {
+          "$ref": "#/$defs/BackPolicy",
+          "description": "Governs backward exit FROM this Scene. `'inherit'` (or absent) falls through to `settings.allowBackNavigation`, which itself defaults to allowed so every scenario authored before this field existed behaves exactly as before."
+        },
+        "outputs": { "type": "array", "items": { "$ref": "#/$defs/Output" } },
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/Choice" } },
+        "outcome": { "$ref": "#/$defs/OutcomeData" },
+        "visualPreset": { "$ref": "#/$defs/VisualPreset" },
+        "logic": { "$ref": "#/$defs/NodeLogic" }
+      },
+      "required": ["title", "content"],
+      "additionalProperties": false
+    },
+    "ContentType": {
+      "type": "string",
+      "enum": ["markdown", "mdx", "html", "slides"],
+      "description": "Content types for different rendering modes\n- 'markdown': Standard markdown (default)\n- 'mdx':\n\nDeprecated: Never rendered or written. Retained in the union only so\nold data type-checks; coerced → 'markdown' on load (storage.coerceSceneModes).\nDo not produce it.\n- 'html': Raw HTML (Advanced mode, use with caution)",
+      "deprecated": true
+    },
+    "ScenarioPresentationByMode": {
+      "type": "object",
+      "properties": {
+        "decision": { "$ref": "#/$defs/DecisionPresentationV1" },
+        "reading": { "$ref": "#/$defs/ReadingPresentationV1" },
+        "media": { "$ref": "#/$defs/MediaPresentationV1" }
+      },
+      "additionalProperties": false,
+      "description": "Authored presentation data, keyed by presentation ASPECT. The container began as \"one key per Mode\" (Decision only) and widens here to carry cross-Mode aspect keys alongside it: `decision` stays Mode-scoped, while `reading` and `media` apply to every Mode.\n\nPrecedence where both could describe the same rendered property (track width): in Decision Mode the existing `decision` key WINS, so no scenario authored before `reading` existed is restyled by it. Absent keys mean today's behaviour everywhere."
+    },
+    "DecisionPresentationV1": {
+      "type": "object",
+      "properties": {
+        "v": { "type": "number", "const": 1 },
+        "width": { "$ref": "#/$defs/DecisionPresentationWidth" },
+        "density": { "$ref": "#/$defs/DecisionPresentationDensity" },
+        "placement": { "$ref": "#/$defs/DecisionPresentationPlacement" }
+      },
+      "required": ["v"],
+      "additionalProperties": false
+    },
+    "DecisionPresentationWidth": {
+      "type": "string",
+      "enum": ["narrow", "comfortable", "wide"],
+      "description": "Decision Mode presentation vocabulary, version 1. Absent fields inherit."
+    },
+    "DecisionPresentationDensity": {
+      "type": "string",
+      "enum": ["compact", "relaxed"]
+    },
+    "DecisionPresentationPlacement": {
+      "type": "string",
+      "enum": ["docked", "after-content"]
+    },
+    "ReadingPresentationV1": {
+      "type": "object",
+      "properties": {
+        "v": { "type": "number", "const": 1 },
+        "width": { "$ref": "#/$defs/ReadingPresentationWidth" },
+        "textSize": { "$ref": "#/$defs/ReadingPresentationTextSize" },
+        "spacing": { "$ref": "#/$defs/ReadingPresentationSpacing" }
+      },
+      "required": ["v"],
+      "additionalProperties": false
+    },
+    "ReadingPresentationWidth": {
+      "type": "string",
+      "enum": ["narrow", "comfortable", "wide", "full"],
+      "description": "Cross-Mode PROSE vocabulary, version 1. Applies to every Mode's reading track, so one vocabulary covers Decision, Slides, Quiz, Video and Image instead of four near-identical Mode-scoped ones.\n\n`textSize` scales the reading track's own type only. It is deliberately NOT page zoom: no `zoom`, no `transform: scale`, and no root font-size reset, so the learner's browser zoom and OS accessibility sizing continue to compose on top of it, and nothing here claims to control an LMS-owned outer frame."
+    },
+    "ReadingPresentationTextSize": {
+      "type": "string",
+      "enum": ["compact", "default", "large", "x-large"]
+    },
+    "ReadingPresentationSpacing": {
+      "type": "string",
+      "enum": ["tight", "default", "loose"]
+    },
+    "MediaPresentationV1": {
+      "type": "object",
+      "properties": {
+        "v": { "type": "number", "const": 1 },
+        "fit": { "$ref": "#/$defs/MediaPresentationFit" },
+        "aspect": { "$ref": "#/$defs/MediaPresentationAspect" },
+        "height": { "$ref": "#/$defs/MediaPresentationHeight" }
+      },
+      "required": ["v"],
+      "additionalProperties": false
+    },
+    "MediaPresentationFit": {
+      "type": "string",
+      "enum": ["contain", "cover"],
+      "description": "Cross-Mode MEDIA vocabulary, version 1. Applies to the Video and Image stages. `fit` defaults to `contain`, so media is never cropped unless the author asks for it. `height` is a share of the MEASURED available space, not a viewport unit, so a SCORM iframe of any size fits correctly."
+    },
+    "MediaPresentationAspect": {
+      "type": "string",
+      "enum": ["auto", "16:9", "4:3", "1:1"]
+    },
+    "MediaPresentationHeight": {
+      "type": "string",
+      "enum": ["short", "default", "tall", "fill"]
+    },
+    "ImageSceneConfig": {
+      "type": "object",
+      "properties": {
+        "v": { "type": "number", "const": 1 },
+        "src": { "$ref": "#/$defs/AssetRef" },
+        "accessibility": {
+          "anyOf": [
+            { "$ref": "#/$defs/ImageAccessibilityDescribed" },
+            { "$ref": "#/$defs/ImageAccessibilityDecorative" }
+          ]
+        }
+      },
+      "required": ["v", "src", "accessibility"],
+      "additionalProperties": false
+    },
+    "ImageAccessibilityDescribed": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "described" },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": ["kind", "description"],
+      "additionalProperties": false
+    },
+    "ImageAccessibilityDecorative": {
+      "type": "object",
+      "properties": { "kind": { "type": "string", "const": "decorative" } },
+      "required": ["kind"],
+      "additionalProperties": false
+    },
+    "VideoWatchRequirementV1": {
+      "type": "object",
+      "properties": { "v": { "type": "number", "const": 1 } },
+      "required": ["v"],
+      "additionalProperties": false,
+      "description": "Optional whole-video playback requirement on a Video Scene.\n\nDeliberately empty beyond its version. There is no `minCoverage`, no configurable partial percentage, no `onUnavailable`, and no authored tolerance: whole-window satisfaction and the fixed endpoint sampling tolerance are product behaviour, defined once in `src/lib/video/watchCoverage.ts`. Adding a knob here would be adding an authored way to weaken a completion gate."
+    },
+    "BackPolicy": {
+      "type": "string",
+      "enum": ["inherit", "allow", "deny"],
+      "description": "Per-Scene backward-exit policy. Absent/`'inherit'` defers to the Scenario."
+    },
+    "Output": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "$ref": "#/$defs/OutputType" },
+        "label": { "type": "string" },
+        "order": { "type": "number" },
+        "presentations": {
+          "$ref": "#/$defs/OutputPresentations",
+          "description": "Mode-keyed presentation data. Inactive presentations remain persisted but inert."
+        },
+        "area": {
+          "type": "object",
+          "properties": {
+            "shape": { "type": "string", "enum": ["rect", "circle", "poly"] },
+            "coords": { "type": "array", "items": { "type": "number" } }
+          },
+          "required": ["shape", "coords"],
+          "additionalProperties": false
+        },
+        "selector": { "type": "string" },
+        "input": { "$ref": "#/$defs/InputConfig" },
+        "source": { "$ref": "#/$defs/OutputSource" },
+        "metadata": { "type": "object", "additionalProperties": {} }
+      },
+      "required": ["id"],
+      "additionalProperties": false
+    },
+    "OutputType": {
+      "type": "string",
+      "enum": [
+        "button",
+        "link",
+        "area",
+        "custom",
+        "text",
+        "number",
+        "enum",
+        "boolean",
+        "multi",
+        "submit"
+      ],
+      "description": "Output presentation kinds.\n- 'button' | 'link' | 'area' | 'custom': activate-to-route affordances.\n- 'text' | 'number' | 'enum' | 'boolean' | 'multi': player-input fields   (capture into `input.var` on submit). enum = one-of `input.options`;   multi = a fail-closed SUBSET of `input.options` captured into a `list` var;   boolean = checkbox.\n- 'submit': the submit affordance for an input element (routes on exit)."
+    },
+    "OutputPresentations": {
+      "type": "object",
+      "properties": {
+        "image": { "$ref": "#/$defs/ImageRegionV2" },
+        "video": { "$ref": "#/$defs/VideoRegionV1" }
+      },
+      "additionalProperties": false
+    },
+    "ImageRegionV2": {
+      "type": "object",
+      "properties": {
+        "v": { "type": "number", "const": 2 },
+        "geometry": { "$ref": "#/$defs/SpatialGeometryV1" }
+      },
+      "required": ["v", "geometry"],
+      "additionalProperties": false
+    },
+    "SpatialGeometryV1": {
+      "anyOf": [
+        { "$ref": "#/$defs/SpatialRectGeometryV1" },
+        { "$ref": "#/$defs/SpatialPolygonGeometryV1" }
+      ],
+      "description": "Canonical normalized geometry shared by Image and Video presentations in Scenario 3.0."
+    },
+    "SpatialRectGeometryV1": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "rect" },
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 },
+        "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+      },
+      "required": ["kind", "x", "y", "width", "height"],
+      "additionalProperties": false
+    },
+    "SpatialPolygonGeometryV1": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "polygon" },
+        "points": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SpatialPointV1" },
+          "minItems": 3,
+          "maxItems": 64
+        }
+      },
+      "required": ["kind", "points"],
+      "additionalProperties": false
+    },
+    "SpatialPointV1": {
+      "type": "object",
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "description": "Unified output model - replaces choices Supports buttons, inline links, image map areas, and custom handlers"
+    },
+    "VideoRegionV1": {
+      "type": "object",
+      "properties": {
+        "v": { "type": "number", "const": 1 },
+        "geometry": { "$ref": "#/$defs/SpatialGeometryV1" },
+        "start": {
+          "type": "number",
+          "description": "Live from `start` seconds.",
+          "minimum": 0
+        },
+        "end": {
+          "type": ["number", "null"],
+          "description": "Live until `end`; null means the rest of the video."
+        },
+        "pause": { "type": "boolean" },
+        "color": {
+          "type": "number",
+          "description": "Palette index; validated against the runtime palette.",
+          "minimum": 0
+        },
+        "reveal": { "type": "string", "enum": ["always", "hover", "hidden"] },
+        "showLabel": { "type": "boolean" }
+      },
+      "required": ["v", "geometry", "start", "end"],
+      "additionalProperties": false
+    },
+    "InputConfig": {
+      "type": "object",
+      "properties": {
+        "var": {
+          "type": "string",
+          "description": "Declared variable the captured value is written into."
+        },
+        "placeholder": {
+          "type": "string",
+          "description": "Pre-filled prompt / field label."
+        },
+        "min": {
+          "type": "number",
+          "description": "Inclusive bounds for `type='number'` (validation, fail-closed)."
+        },
+        "max": { "type": "number" },
+        "options": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Allowed values for `type='enum'` / `type='multi'`; capture is fail-closed to this set."
+        },
+        "minSelected": {
+          "type": "number",
+          "description": "Inclusive count bounds for `type='multi'` (how many options may be picked)."
+        },
+        "maxSelected": { "type": "number" },
+        "default": {
+          "type": "boolean",
+          "description": "Default checked state for `type='boolean'` (defaults to false/unchecked)."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "When true, the submit is blocked until the player provides a value."
+        }
+      },
+      "required": ["var"],
+      "additionalProperties": false,
+      "description": "Config for a player-input Output (`type:'text' | 'number' | 'enum' | 'boolean'`). On submit, the entered value is validated/coerced at the sink, then `capture`d into the named variable. Invalid input (e.g. a non-number in a number field, or an enum value outside `options`) BLOCKS the submit with a message. Fail closed, never coerce-and-continue."
+    },
+    "OutputSource": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["manual", "wikilink", "hotspot", "toolbar"]
+        },
+        "contentRef": {
+          "type": "object",
+          "properties": {
+            "blockId": { "type": "string" },
+            "charStart": { "type": "number" },
+            "charEnd": { "type": "number" },
+            "time": { "type": "number" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind"],
+      "additionalProperties": false
+    },
+    "Choice": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" }
+      },
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "deprecated": true,
+      "description": "Use Output instead\nKept for backward compatibility with v1 scenarios"
+    },
+    "OutcomeData": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["success", "failure", "neutral"] },
+        "statusId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+        },
+        "score": { "type": "number" },
+        "feedback": { "type": "string" }
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
+    "VisualPreset": {
+      "type": "string",
+      "enum": [
+        "start",
+        "decision",
+        "passthrough",
+        "terminal",
+        "success",
+        "failure",
+        "neutral",
+        "generic"
+      ],
+      "description": "Visual presets are color/icon themes a node can render with. Auto-inferred from structure; explicit non-generic `type` overrides."
+    },
+    "NodeLogic": {
+      "type": "object",
+      "properties": {
+        "enter": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/LogicRule" },
+          "description": "COMPOSE: ordered WHEN-arrive rules. Supersedes legacy `enterIf`+`onEnter`."
+        },
+        "exit": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/LogicRule" },
+          "description": "COMPOSE: ordered WHEN-leave rules. Supersedes legacy `exitIf`+`onExit`."
+        },
+        "enterIf": {
+          "$ref": "#/$defs/LogicNode",
+          "description": "Legacy single arrive rule: WHEN you arrive IF `enterIf` DO `onEnter`. Read-only fail-closed guard: absent = unconditional; malformed or false = the `onEnter` actions are skipped (the visit is still recorded). Superseded by `enter` for authoring; coerced into `enter[0]` on read (`getEnterRules`)."
+        },
+        "onEnter": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Action" },
+          "description": "Legacy arrive actions, coerced into `enter[0].do` on read."
+        },
+        "exitIf": {
+          "$ref": "#/$defs/LogicNode",
+          "description": "Legacy single leave rule: WHEN you leave IF `exitIf` DO `onExit`. Same fail-closed semantics as `enterIf`; routing is never blocked by it (only the actions are skipped). Superseded by `exit`; coerced into `exit[0]` on read."
+        },
+        "onExit": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Action" },
+          "description": "Legacy leave actions, coerced into `exit[0].do` on read."
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/LogicNode" },
+          "description": "conditional-text bindings (ties to templating; shape TBD)"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Per-node lifecycle logic. Uniform WHEN/IF/DO grammar: each lifecycle rule is WHEN (arrive/leave), IF (optional guard), DO (actions). COMPOSE lets a trigger carry an ORDERED LIST of independent rules. Every rule whose IF passes runs, in order. The `enter`/`exit` lists supersede the legacy single `enterIf+onEnter` / `exitIf+onExit` rule for authoring; the legacy fields are coerced on read (see `getEnterRules`/`getExitRules`) so old scenarios and exported files stay valid and unconditional. The guards are additive."
+    },
+    "LogicRule": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "if": { "$ref": "#/$defs/LogicNode" },
+        "do": { "type": "array", "items": { "$ref": "#/$defs/Action" } },
+        "branches": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/LogicBranch" }
+        }
+      },
+      "required": ["id"],
+      "additionalProperties": false,
+      "description": "One WHEN/IF/DO rule in a COMPOSE stack. `if` omitted = always (a plain WHEN-only rule); `do` is the flat action list. `branches` is the Phase-2 capped group (first-match; last branch without `if` = \"otherwise\") and is mutually exclusive with `do`. The Phase-1 runtime folds `do` only."
+    },
+    "LogicNode": {
+      "$ref": "#/$defs/Json",
+      "description": "An AST node (alias for clarity at call sites)."
+    },
+    "Json": {
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array", "items": { "$ref": "#/$defs/Json" } },
+        { "type": "object", "additionalProperties": { "$ref": "#/$defs/Json" } }
+      ],
+      "description": "Any JSON value. An AST node is JSON; operators are single-key objects."
+    },
+    "Action": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "const": "set" },
+            "var": { "type": "string" },
+            "value": { "$ref": "#/$defs/LogicNode" }
+          },
+          "required": ["type", "var", "value"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "const": "inc" },
+            "var": { "type": "string" },
+            "value": { "$ref": "#/$defs/LogicNode" }
+          },
+          "required": ["type", "var"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "const": "dec" },
+            "var": { "type": "string" },
+            "value": { "$ref": "#/$defs/LogicNode" }
+          },
+          "required": ["type", "var"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "const": "toggle" },
+            "var": { "type": "string" }
+          },
+          "required": ["type", "var"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "const": "setFlag" },
+            "var": { "type": "string" }
+          },
+          "required": ["type", "var"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "const": "clearFlag" },
+            "var": { "type": "string" }
+          },
+          "required": ["type", "var"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "const": "add" },
+            "var": { "type": "string" },
+            "value": { "$ref": "#/$defs/LogicNode" }
+          },
+          "required": ["type", "var", "value"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "const": "remove" },
+            "var": { "type": "string" },
+            "value": { "$ref": "#/$defs/LogicNode" }
+          },
+          "required": ["type", "var", "value"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "const": "clamp" },
+            "var": { "type": "string" },
+            "min": { "$ref": "#/$defs/LogicNode" },
+            "max": { "$ref": "#/$defs/LogicNode" }
+          },
+          "required": ["type", "var", "min", "max"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "const": "capture" },
+            "var": { "type": "string" },
+            "from": { "type": "string", "const": "eventValue" }
+          },
+          "required": ["type", "var", "from"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "const": "roll" },
+            "var": { "type": "string" },
+            "min": { "$ref": "#/$defs/LogicNode" },
+            "max": { "$ref": "#/$defs/LogicNode" },
+            "id": { "type": "string" }
+          },
+          "required": ["type", "var"],
+          "additionalProperties": false
+        }
+      ],
+      "description": "Mutations (\"the do\"). Value sides are themselves expression ASTs."
+    },
+    "LogicBranch": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "if": { "$ref": "#/$defs/LogicNode" },
+        "do": { "type": "array", "items": { "$ref": "#/$defs/Action" } }
+      },
+      "required": ["id", "do"],
+      "additionalProperties": false,
+      "description": "A leaf branch inside a Phase-2 `LogicRule.branches` group, with no branches of its own (the cap)."
+    },
+    "NodeStyle": {
+      "type": "object",
+      "properties": {
+        "color": { "type": "string" },
+        "icon": { "type": "string" },
+        "backgroundColor": { "type": "string" },
+        "borderColor": { "type": "string" }
+      },
+      "additionalProperties": false,
+      "description": "Visual styling for nodes Templates provide defaults, but all can be overridden"
+    },
+    "ScenarioEdge": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "source": { "type": "string" },
+        "target": { "type": "string" },
+        "sourceHandle": { "type": "string" },
+        "data": { "$ref": "#/$defs/EdgeData" }
+      },
+      "required": ["id", "source", "target"],
+      "additionalProperties": false
+    },
+    "EdgeData": {
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "condition": { "type": "string" },
+        "style": { "$ref": "#/$defs/EdgeStyle" },
+        "logic": { "$ref": "#/$defs/EdgeLogic" }
+      },
+      "additionalProperties": false
+    },
+    "EdgeStyle": {
+      "type": "object",
+      "properties": {
+        "color": { "type": "string" },
+        "animated": { "type": "boolean" },
+        "strokeWidth": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "EdgeLogic": {
+      "type": "object",
+      "properties": {
+        "visibility": {
+          "type": "object",
+          "properties": {
+            "condition": { "$ref": "#/$defs/LogicNode" },
+            "gate": {
+              "type": "string",
+              "enum": ["show", "disable", "require"]
+            },
+            "reason": { "type": "string" }
+          },
+          "required": ["condition", "gate"],
+          "additionalProperties": false
+        },
+        "rules": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/LogicRule" },
+          "description": "COMPOSE: ordered effect rules run when this edge is chosen. Supersedes the legacy single `onChoice` action list (coerced into `rules[0]` on read; see `getEdgeRules`). Decoupled from the routing `guard`. A rule's `if` gates only its effects, never where the edge routes."
+        },
+        "onChoice": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Action" },
+          "description": "Legacy single choice-effect list, coerced into `rules[0].do` on read (`getEdgeRules`)."
+        },
+        "once": { "type": "boolean" },
+        "guard": {
+          "$ref": "#/$defs/LogicNode",
+          "description": "Routing guard (a boolean Formula) evaluated on the SOURCE node's exit. Outgoing edges are tried in author order, first-passing-guard wins; an edge with no guard is the default/fallback. Powers eventless auto-routing and scored mid-graph branches (see runtime `selectAutoEdge`)."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Per-edge/choice logic."
+    },
+    "ScenarioSettings": {
+      "type": "object",
+      "properties": {
+        "allowReplay": { "type": "boolean" },
+        "showProgress": { "type": "boolean" },
+        "theme": {
+          "$ref": "#/$defs/ScenarioTheme",
+          "description": "Per-scenario theme spec (Slice 1 of the styled-content pipeline). Overrides a constrained subset of the app's semantic tokens, scoped to the render root. Was a bare `string` (a preset id, unused); widened to the structured, versioned spec. Legacy strings coerce via `coerceScenarioTheme` on load."
+        },
+        "presentation": {
+          "$ref": "#/$defs/ScenarioPresentationByMode",
+          "description": "Per-Mode Scenario presentation defaults. Absent fields inherit."
+        },
+        "markup": {
+          "$ref": "#/$defs/ScenarioMarkup",
+          "description": "Markup contract used to author scenario content. Absent means pre-field content."
+        },
+        "tracking": { "$ref": "#/$defs/TrackingSettings" },
+        "mode": { "type": "string", "enum": ["basic", "advanced"] },
+        "allowBackNavigation": { "type": "boolean" },
+        "undoModel": {
+          "$ref": "#/$defs/UndoModel",
+          "description": "Back/undo model for the playthrough log; defaults to 'linear'."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ScenarioTheme": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "description": "Contract version this spec was authored against."
+        },
+        "preset": {
+          "type": "string",
+          "description": "Named preset id (from THEME_PRESETS); explicit fields layer on top."
+        },
+        "font": { "$ref": "#/$defs/FontChoice" },
+        "radius": { "$ref": "#/$defs/RadiusChoice" },
+        "density": { "$ref": "#/$defs/DensityChoice" },
+        "light": {
+          "$ref": "#/$defs/PaletteOverrides",
+          "description": "Palette overrides, per resolved mode."
+        },
+        "dark": { "$ref": "#/$defs/PaletteOverrides" }
+      },
+      "additionalProperties": false,
+      "description": "The scenario theme spec (persisted under `settings.theme`). All optional."
+    },
+    "FontChoice": { "type": "string", "enum": ["sans", "serif", "mono"] },
+    "RadiusChoice": { "type": "string", "enum": ["none", "sm", "md", "lg"] },
+    "DensityChoice": {
+      "type": "string",
+      "enum": ["compact", "cozy", "comfortable"]
+    },
+    "PaletteOverrides": {
+      "type": "object",
+      "properties": {
+        "canvas": { "type": "string" },
+        "surface": { "type": "string" },
+        "surface2": { "type": "string" },
+        "inset": { "type": "string" },
+        "border": { "type": "string" },
+        "borderStrong": { "type": "string" },
+        "fg": { "type": "string" },
+        "fgMuted": { "type": "string" },
+        "fgFaint": { "type": "string" },
+        "accent": { "type": "string" },
+        "accentStrong": { "type": "string" },
+        "accentFg": { "type": "string" }
+      },
+      "additionalProperties": false,
+      "description": "Palette overrides for a single light/dark mode (channel triples \"r g b\")."
+    },
+    "ScenarioMarkup": {
+      "type": "object",
+      "properties": {
+        "v": { "type": "number", "const": 1 },
+        "engine": { "type": "string", "enum": ["legacy", "markdoc", "remark"] }
+      },
+      "required": ["v", "engine"],
+      "additionalProperties": false
+    },
+    "TrackingSettings": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "metrics": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["enabled", "metrics"],
+      "additionalProperties": false
+    },
+    "UndoModel": {
+      "type": "string",
+      "enum": ["linear", "tree"],
+      "description": "Per-scenario back/undo model for the playthrough log (the log is the source of truth for state).\n- 'linear' (default): going back TRUNCATES the log tail; state rewinds by   rebuilding from the shortened log. Implemented now.\n- 'tree': back-edges branch and the full history is retained. The log   structure is designed to be tree-capable; the behavior is reserved (not yet   implemented) so it can be added without reshaping the persisted log."
+    },
+    "ScenarioFacilitationV1": {
+      "type": "object",
+      "properties": {
+        "v": { "type": "number", "const": 1 },
+        "supportDocuments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FacilitationSupportDocument" },
+          "maxItems": 32
+        },
+        "runtimeSharingDefault": {
+          "$ref": "#/$defs/FacilitationRuntimeSharingDefault"
+        }
+      },
+      "required": ["v"],
+      "additionalProperties": false
+    },
+    "FacilitationSupportDocument": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^(?=[\\s\\S]*\\S)[\\s\\S]+$"
+        },
+        "content": {
+          "type": "string",
+          "description": "One body can use the entire shared budget.",
+          "maxLength": 1048576
+        }
+      },
+      "required": ["id", "title", "content"],
+      "additionalProperties": false
+    },
+    "FacilitationRuntimeSharingDefault": {
+      "type": "string",
+      "enum": ["none", "participant-visible", "full"]
+    },
+    "ScenarioVariable": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "type": { "$ref": "#/$defs/VarType" },
+        "initial": { "$ref": "#/$defs/LogicNode" },
+        "scope": { "$ref": "#/$defs/VarScope" },
+        "description": { "type": "string" },
+        "enumValues": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "label", "type"],
+      "additionalProperties": false
+    },
+    "VarType": {
+      "type": "string",
+      "enum": ["number", "boolean", "string", "enum", "list"]
+    },
+    "VarScope": { "type": "string", "enum": ["scenario", "node-local"] },
+    "ComputedValue": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "type": { "$ref": "#/$defs/VarType" },
+        "expr": { "$ref": "#/$defs/LogicNode" }
+      },
+      "required": ["id", "label", "type", "expr"],
+      "additionalProperties": false
+    },
+    "NamedCondition": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "ast": { "$ref": "#/$defs/LogicNode" }
+      },
+      "required": ["id", "label", "ast"],
+      "additionalProperties": false,
+      "deprecated": true,
+      "description": "Authoring frozen and superseded by a boolean `ComputedValue`. Runtime\nstill evaluates existing `segments`; read/migrate-only, no new authoring UI."
+    },
+    "OutcomeRule": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "when": { "$ref": "#/$defs/LogicNode" },
+        "ending": { "type": "string" },
+        "scoreBand": { "type": "string" },
+        "feedback": { "type": "string" }
+      },
+      "required": ["id", "ending"],
+      "additionalProperties": false
+    },
+    "EndingStatus": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "semanticType": {
+          "type": "string",
+          "enum": ["success", "failure", "neutral"]
+        },
+        "colour": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+      },
+      "required": ["id", "name", "semanticType"],
+      "additionalProperties": false
+    }
+  }
+}

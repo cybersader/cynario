@@ -1,0 +1,86 @@
+---
+title: Build a Video Scene
+description: "A hands-on walkthrough: place the video stage, draw a clickable region, tune it in the Regions lens, and test it, all in Video Mode."
+sidebar:
+  label: Video
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Walkthrough from '../../../../components/Walkthrough.astro';
+import WalkStep from '../../../../components/WalkStep.astro';
+import videoAuthoring from '../../../../assets/modes/video-authoring.png';
+import videoPlay from '../../../../assets/modes/video-play.png';
+
+**Video** plays a recording and turns timed, clickable regions on it into
+branches ([in practice
+→](../../../architecture/authoring-modes/#video)). It's the one Mode where the
+spatial editor (the stage itself) is where a block gets placed, not a
+toolbar menu. This walks through "Walk the Recording," a two-region email
+walkthrough.
+
+<Walkthrough>
+
+<WalkStep title="Give the Scene a video source">
+
+A Video Scene needs a video before there's anything to draw on. Today that's
+the Scene's `video` data (`src`, and optionally a `poster`). There isn't a
+polished URL picker in the workspace yet, so for now it's set on the Scene's
+data directly rather than through a dedicated field. If you'd rather place the
+stage somewhere specific in your prose instead of at the top, **Insert block
+▸ For this mode ▸ Video stage** drops a `[Video](video:stage)` marker at the
+cursor; leave it out and the stage simply leads the Scene.
+
+</WalkStep>
+
+<WalkStep
+  title="Draw a region on the stage"
+  img={videoAuthoring.src}
+  alt="Video Mode authoring workspace: the video stage with two drawn regions, and the Regions lens on the right listing each one"
+  caption="Regions are drawn <b>on the stage itself</b>, not inserted from a menu: the stage is the spatial editor. Each one lands as a row in the <b>Regions</b> lens.">
+
+Drag a rectangle directly on the video frame: here, one box over the spoofed
+sender header, another over the credential-harvest link. Video is the only
+Mode that contributes an extra lens for this: **Regions**, appended after
+Paths, Rules, Reads, and the one Video opens on by default.
+
+</WalkStep>
+
+<WalkStep title="Tune when it's live">
+
+In the Regions lens, each region has a **from / to** time window (in
+seconds: `end` means "stays live to the end"), a **Reveal** timing (`always`
+or gated), a **show label** toggle, and a **pause here** option that halts
+playback when the region is showing. The Scene-wide **Starts at** field sets
+where this Scene's video begins.
+
+</WalkStep>
+
+<WalkStep title="Wire what it does">
+
+A region is an `area` output underneath: it routes like any choice. If a
+region's window is ever invalid, it degrades safely to an ordinary button
+rather than disappearing; the mode bar's `⇄` on Decision/Slides/Quiz reflects
+this: switching a Video Scene to one of them turns its regions into plain
+buttons and keeps the prompt, so the round trip isn't a dead end.
+
+</WalkStep>
+
+<WalkStep
+  title="See it played"
+  img={videoPlay.src}
+  alt="The player render: the video stage with two highlighted, labelled regions overlaid on the frame"
+  caption="The learner sees the frame with both regions outlined and labelled; clicking one branches, same as a choice button.">
+
+Use **Test this scene** to click through it: the video, both regions, and
+wherever each one routes.
+
+</WalkStep>
+
+</Walkthrough>
+
+## See also
+
+- [Authoring Modes: Video](../../../architecture/authoring-modes/#video): the row-by-row comparison.
+- [Mode ⊥ Render Pipeline: Lenses](../../../architecture/mode-render-pipeline/#lenses): how Regions fits the base Paths/Rules/Reads strip.
+- [The authoring model](../../../architecture/authoring-model/): the one loop every Mode shares.

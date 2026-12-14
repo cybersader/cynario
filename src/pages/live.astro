@@ -1,0 +1,17 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import LiveSessionReceiver from '@/components/LiveSessionReceiver.svelte';
+---
+
+<SiteLayout
+  title="Join live session"
+  description="Join an end-to-end encrypted Cynario collaboration session from a compact room invite."
+>
+  <script is:inline>
+    // Capture and strip the bearer fragment before the Svelte island downloads.
+    // The value stays in memory for this page only; it is never persisted.
+    window.__cynarioLiveFragment = window.location.hash;
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  </script>
+  <LiveSessionReceiver client:only="svelte" />
+</SiteLayout>

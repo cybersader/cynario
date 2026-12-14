@@ -1,0 +1,15 @@
+{
+  "name": "cynario-room-relay-cloudflare",
+  "private": true,
+  "type": "module",
+  "description": "Cynario room relay as a Cloudflare Worker with one Durable Object per room. Same wire protocol as relays/room-relay/server.mjs.",
+  "scripts": {
+    "dev": "wrangler dev --config wrangler.template.jsonc",
+    "test": "bun test conformance.test.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251125.0",
+    "miniflare": "^4.20251125.0",
+    "wrangler": "^4.50.0"
+  }
+}

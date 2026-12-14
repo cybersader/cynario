@@ -1,0 +1,130 @@
+.docs-prose .sharing-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.sharing-flow > div {
+  position: relative;
+}
+
+.sharing-flow > div:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset: 0.94rem 0 auto 2.7rem;
+  border-top: 1px solid rgb(var(--border-strong));
+}
+
+.sharing-flow svg {
+  width: 1.875rem;
+  height: 1.875rem;
+  color: rgb(var(--fg));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sharing-flow strong {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.docs-prose .sharing-flow > div > p {
+  margin: 0.125rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.docs-prose figure.sharing-flow + h2 {
+  margin-top: 1.25rem;
+}
+
+.docs-prose .sharing-flow + h2 + ol {
+  padding-left: 1.7rem;
+  list-style: decimal-leading-zero;
+}
+
+.docs-prose .sharing-flow + h2 + ol > li {
+  margin: 0;
+  padding: 0.5rem 0 0.5rem 0.25rem;
+  border-bottom: 1px solid rgb(var(--border));
+}
+
+.docs-prose .sharing-flow + h2 + ol > li::marker {
+  color: rgb(var(--fg-muted));
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sharing-reference {
+  border-bottom: 1px solid rgb(var(--border));
+}
+
+.sharing-reference > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.75rem 0.125rem;
+  cursor: pointer;
+  color: rgb(var(--fg));
+  font-weight: 500;
+  list-style: none;
+}
+
+.sharing-reference > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sharing-reference > summary::before {
+  content: '';
+  align-self: center;
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: none;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
+.sharing-reference[open] > summary::before {
+  transform: rotate(135deg);
+}
+
+.sharing-reference > summary:focus-visible {
+  outline: 2px solid rgb(var(--accent-strong));
+  outline-offset: 2px;
+}
+
+.sharing-reference [id],
+.sharing-flow,
+#publish-and-verify-the-static-directory {
+  scroll-margin-top: 6rem;
+}
+
+@media (max-width: 600px) {
+  .docs-prose .sharing-flow {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  .sharing-flow > div {
+    padding-left: 2.75rem;
+  }
+
+  .sharing-flow > div::after {
+    display: none;
+  }
+
+  .sharing-flow svg {
+    position: absolute;
+    top: 0.125rem;
+    left: 0;
+  }
+
+  .sharing-flow strong {
+    margin-top: 0;
+  }
+}

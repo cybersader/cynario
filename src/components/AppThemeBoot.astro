@@ -1,0 +1,27 @@
+---
+import {
+  APP_THEME_KEY,
+  APP_THEME_OPTIONS,
+  SYSTEM_DARK_QUERY,
+  SYSTEM_THEME,
+  isDarkAppTheme,
+} from '@/lib/theme/appTheme';
+
+const themes = APP_THEME_OPTIONS.flatMap(({ value }) =>
+  value === 'system' ? [] : [[value, isDarkAppTheme(value)]]
+);
+const boot = `(() => {
+  const themes = new Map(${JSON.stringify(themes)});
+  const system = ${JSON.stringify(SYSTEM_THEME)};
+  let theme;
+  try { theme = localStorage.getItem(${JSON.stringify(APP_THEME_KEY)}); } catch {}
+  if (!themes.has(theme)) {
+    theme = window.matchMedia?.(${JSON.stringify(SYSTEM_DARK_QUERY)}).matches ? system.dark : system.light;
+  }
+  const root = document.documentElement;
+  root.dataset.appTheme = theme;
+  root.classList.toggle('dark', themes.get(theme));
+})();`;
+---
+
+<script is:inline set:html={boot} />

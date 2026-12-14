@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Build output (we build inside container)
+dist/
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment and generated operator outputs
+.env*
+cynario.config.json
+turnserver.conf
+docker-compose.room-relay.yml
+*.federation-key.json
+*password*.txt
+
+# Private/transient working material (never needed by the application build)
+knowledge-base/
+task_plan.md
+cynario.portagenty.toml
+*.portagenty.toml.bak*
+
+# Astro
+.astro/
+
+# Documentation (not needed in container)
+docs/
+
+# Claude Code (development only)
+.claude/
+CLAUDE.md
+
+# TypeScript build info
+*.tsbuildinfo

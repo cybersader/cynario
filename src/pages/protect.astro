@@ -1,0 +1,38 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import ProtectShareWorkspace from '@/components/protect/ProtectShareWorkspace.svelte';
+---
+
+<SiteLayout
+  title="Protect & share"
+  description="Package Scenarios and uploaded media as a password-protected, signed static source."
+  active="scenarios"
+>
+  <div class="border-b border-border bg-surface/40">
+    <div class="mx-auto flex max-w-5xl flex-col gap-1 px-5 py-3.5 sm:py-4">
+      <a
+        href="/scenarios"
+        class="inline-flex w-fit items-center gap-1 text-[12px] font-medium text-fg-muted transition-colors hover:text-fg coarse:min-h-[44px]"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          class="h-3.5 w-3.5"
+          ><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"></path></svg
+        >
+        My scenarios
+      </a>
+      <h1 class="text-lg font-bold leading-tight text-fg sm:text-xl">Protect &amp; share</h1>
+      <p class="max-w-3xl text-[12.5px] leading-snug text-fg-muted sm:text-[13px]">
+        Encrypt your scenarios and media here. Upload the encrypted files to your site, then use
+        Cynario to check the hosted copy before you share the link.
+      </p>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-5xl px-5 py-6 sm:py-8">
+    <ProtectShareWorkspace client:only="svelte" />
+  </div>
+</SiteLayout>

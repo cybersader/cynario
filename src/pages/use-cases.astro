@@ -1,0 +1,76 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import UseCaseCard from '@/components/usecase/UseCaseCard.astro';
+import { cases } from '@/components/usecase/cases';
+
+const leadCase = cases.find((useCase) => useCase.prominence === 'lead')!;
+---
+
+<SiteLayout
+  title="Use cases"
+  description="Build and play branching workplace decision Scenarios, from tabletop exercises to onboarding, teaching, policy practice, demos, and more."
+  active="use-cases"
+>
+  <div data-use-case-hub>
+    <section class="relative overflow-hidden border-b border-border">
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background: radial-gradient(720px 360px at 50% -16%, rgb(var(--accent) / 0.12), transparent 60%);"
+      >
+      </div>
+      <div class="relative mx-auto max-w-6xl px-5 py-16 text-center sm:py-20">
+        <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">Use cases</p>
+        <h1 class="mt-3 text-4xl font-bold leading-[1.06] tracking-tight text-fg sm:text-5xl">
+          Build workplace decisions people can <span class="text-accent-strong">play through.</span>
+        </h1>
+        <p class="mx-auto mt-5 max-w-[66ch] text-lg leading-relaxed text-fg-muted">
+          Cynario is a general Scenario builder and player for situations with choices,
+          consequences, and more than one possible path. Start with a tabletop shape such as a
+          vendor breach, then use the same canvas for training, onboarding, teaching, policy
+          practice, guided demos, or another decision-shaped story.
+        </p>
+        <a
+          href={`/use-cases/${leadCase.slug}`}
+          class="mt-7 inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-5 py-2.5 font-semibold text-accent-fg transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          data-use-case-lead-link
+        >
+          Start with {leadCase.title.toLowerCase()}
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <section aria-labelledby="use-case-catalog-heading">
+      <div class="mx-auto max-w-6xl px-5 py-16">
+        <h2 id="use-case-catalog-heading" class="sr-only">Use-case catalog</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-use-case-grid>
+          {cases.map((useCase) => <UseCaseCard {useCase} variant="hub" />)}
+        </div>
+        <p class="mx-auto mt-8 max-w-[68ch] text-center text-sm text-fg-muted">
+          These are Scenario shapes the current Builder and Player can support. They are not claims
+          of specialist workflow integrations, and a named Scenario idea is not necessarily an
+          existing file or Marketplace entry.
+        </p>
+      </div>
+    </section>
+
+    <section
+      class="border-t border-border px-5 py-16 text-center"
+      style="background: radial-gradient(640px 300px at 50% -40%, rgb(var(--accent) / 0.12), transparent 70%);"
+    >
+      <h2 class="mx-auto max-w-[28ch] text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+        Different situation, same Scenario canvas.
+      </h2>
+      <p class="mx-auto mt-3.5 max-w-[58ch] text-[15px] leading-relaxed text-fg-muted">
+        Choose a use-case shape for context, then build the branching situation that fits your own
+        audience, policy, story, or exercise.
+      </p>
+      <a
+        href="/builder"
+        class="mt-7 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 py-2.5 font-semibold text-accent-fg transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+      >
+        Open the builder
+      </a>
+    </section>
+  </div>
+</SiteLayout>

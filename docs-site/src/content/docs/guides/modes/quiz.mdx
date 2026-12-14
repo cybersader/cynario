@@ -1,0 +1,88 @@
+---
+title: Build a Quiz Scene
+description: A hands-on walkthrough. Write a question, mark one choice correct and one wrong, and test the graded scene, all in Quiz Mode.
+sidebar:
+  label: Quiz
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Walkthrough from '../../../../components/Walkthrough.astro';
+import WalkStep from '../../../../components/WalkStep.astro';
+import quizAuthoring from '../../../../assets/modes/quiz-authoring.png';
+import quizInsert from '../../../../assets/modes/quiz-insert-block.png';
+import quizPlay from '../../../../assets/modes/quiz-play.png';
+
+**Quiz = Decision + grading.** Same substrate, same render pipeline, choices
+placed exactly the same way: Quiz just pre-wires a mark (correct/wrong) per
+choice and a score add ([in practice
+→](../../../architecture/authoring-modes/#quiz)). This walks through "Spot the
+Tell," a one-question knowledge check.
+
+<Walkthrough>
+
+<WalkStep title="Write the question">
+
+Quiz opens on the **Paths** lens, same as Decision. Type the question in the
+center markup: here, a mismatched sender domain, then the question itself.
+
+</WalkStep>
+
+<WalkStep
+  title="Add the answers"
+  img={quizInsert.src}
+  alt="The Insert block menu open on a Quiz Scene: For this mode: Multiple choice, identical to Decision's menu"
+  caption="Quiz headlines <b>Multiple choice</b> under <b>For this mode</b> too: the exact same block Decision uses.">
+
+Add each answer with **+ Add path** in Paths, or drop several at once from
+**Insert block ▸ For this mode ▸ Multiple choice**: the identical menu
+Decision uses. Nothing about *adding* an answer differs from adding a
+Decision choice yet.
+
+</WalkStep>
+
+<WalkStep
+  title="Mark correct and wrong"
+  img={quizAuthoring.src}
+  alt="The Paths lens with two choice rows, each carrying a DOES: mark correct / mark wrong chip"
+  caption="The only thing that makes this a Quiz Scene: each row carries a <b>DOES: mark correct</b> or <b>mark wrong</b> chip beside the usual connect… target.">
+
+This is the one difference from Decision. Each choice row in Paths grows a
+grading chip (**mark correct** or **mark wrong**) alongside its normal
+routing. A score-add effect is pre-wired to the correct choice, so a right
+answer counts without you writing an effect by hand.
+
+</WalkStep>
+
+<WalkStep
+  title="See it played"
+  img={quizPlay.src}
+  alt="The player render: the question and its two answer buttons, unmarked to the learner"
+  caption="The learner sees a plain question and two buttons: the grading is invisible until they answer; nothing telegraphs which one is correct.">
+
+The rendered Scene reads exactly like a Decision prompt. The grading is
+authoring-time metadata, not a visual cue: a learner can't tell which button
+is "correct" by looking at it.
+
+</WalkStep>
+
+<WalkStep title="Test the scene">
+
+**Test this scene** plays the question and lets you pick an answer to confirm
+the score effect fires the way you expect.
+
+</WalkStep>
+
+</Walkthrough>
+
+<Aside type="tip" title="Converting an existing Decision Scene">
+A Decision Scene that already fits Quiz's shape (a prompt with plain
+button/enum choices, no input fields) converts with the mode pill's `⇄`:
+marking answers afterward is the only manual step.
+</Aside>
+
+## See also
+
+- [Authoring Modes: Quiz](../../../architecture/authoring-modes/#quiz): the row-by-row comparison.
+- [Build a Decision Scene](../decision/): the same choice mechanics without grading.
+- [Logic & Effects](../../../architecture/logic-and-effects/): the score-add effect behind "mark correct."

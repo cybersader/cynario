@@ -1,0 +1,82 @@
+# Build output
+dist/
+dist-scorm12/
+.output/
+
+# Dependencies (including a root symlink in isolated worktrees)
+node_modules/
+/node_modules
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor directories
+.idea/
+.vscode/
+.obsidian/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Env files
+.env
+.env.local
+.env.*.local
+
+# Generated self-host/operator outputs — may contain deployment capabilities or credentials
+/cynario.config.json
+/turnserver.conf
+/docker-compose.room-relay.yml
+/*.federation-key.json
+/*password*.txt
+
+# Astro
+.astro/
+
+# TypeScript
+*.tsbuildinfo
+
+# Testing
+coverage/
+test-logs.txt
+# Mobile smoke-test screenshots (regenerated each run)
+.mobile-smoke/
+
+# Docs site build
+docs-site/node_modules/
+docs-site/dist/
+docs-site/.astro/
+
+# Agent worktrees (isolated checkouts; their commits live on their own branches)
+.claude/worktrees/
+.claude/tmp/
+
+# Defang — private-by-nature: kept on disk, never committed or published
+cynario.portagenty.toml
+knowledge-base/00-inbox/
+*.bak
+*.bak[0-9]
+task_plan.md
+# Generated docs-site vault mirror — CI regenerates it from the vault on deploy,
+# so committing it is a stale artifact that bypasses the publish-ignore rules.
+docs-site/src/content/docs/notes/
+
+# Corrupt binaries from Obsidian export imports (lossy JSON-string encoding, re-export from vault if needed)
+knowledge-base/00-inbox/*/assets/
+src/lib/slides/revealAssets.generated.ts
+/public/runtime/slides-*
+design-catalog/index.html
+*.portagenty.toml.bak*
+.desktop-smoke/
+.canvas-layout-frames/
+.share-gateway-proof/
+.protected-sharing-browser/
+.scorm12-proof/

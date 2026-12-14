@@ -1,0 +1,74 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import MarketplaceBrowse from '@/components/marketplace/MarketplaceBrowse.svelte';
+import SubmissionTrigger from '@/components/marketplace/SubmissionTrigger.svelte';
+import { ICON } from '@/components/marketplace/icons';
+import { getExamplesCatalog } from '@/lib/marketplace';
+
+// Bundled Examples remain the SSR first paint. The hydrated island merges every
+// trusted source into the same catalog without widening the content trust gate.
+const entries = getExamplesCatalog();
+const actionClass =
+  'inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border-strong bg-surface px-3 text-[12.5px] font-medium text-fg transition-colors hover:bg-surface-2 focus-visible:outline-accent-mark max-[459px]:grow max-[459px]:flex-col max-[459px]:px-1.5 max-[459px]:py-2';
+---
+
+<SiteLayout
+  title="Discover scenarios"
+  description="Browse ready-made scenarios. Play one or remix it."
+  active="marketplace"
+>
+  <header class="border-b border-border bg-surface">
+    <div
+      class="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 sm:py-8 lg:flex-row lg:items-end lg:justify-between"
+    >
+      <div class="max-w-2xl">
+        <div class="mb-2 flex items-center gap-2">
+          <span
+            class="rounded-md bg-accent-tint/15 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-accent"
+          >
+            Marketplace
+          </span>
+          <span class="text-[10.5px] text-fg-faint">Private by default. Runs in your browser.</span>
+        </div>
+        <h1 class="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+          Find your next scenario
+        </h1>
+        <p class="mt-1.5 text-[12.5px] leading-relaxed text-fg-muted sm:text-[13px]">
+          Explore practical exercises from Cynario, your organization, and sources you choose to
+          trust.
+        </p>
+      </div>
+      <nav class="flex shrink-0 flex-wrap items-center gap-2" aria-label="Marketplace destinations">
+        <a href="/scenarios" class={actionClass}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="h-3.5 w-3.5"
+          >
+            <Fragment set:html={ICON.list} />
+          </svg>
+          My scenarios
+        </a>
+        <a href="/marketplace/sources" class={actionClass}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="h-3.5 w-3.5"
+          >
+            <Fragment set:html={ICON.plus} />
+          </svg>
+          Add source
+        </a>
+        <SubmissionTrigger {actionClass} client:load />
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-5 py-5 sm:py-7">
+    <MarketplaceBrowse entries={entries} client:load />
+  </main>
+</SiteLayout>

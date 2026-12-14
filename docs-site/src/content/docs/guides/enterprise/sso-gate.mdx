@@ -1,0 +1,350 @@
+---
+title: "SSO gate: Okta & generic OIDC"
+description: 'Put the Cynario app and same-origin static sources behind a TLS/OIDC reverse proxy, with Okta and generic examples and explicit boundaries: origin access, not in-app identity, per-scenario ACLs, completion tracking, or DRM.'
+sidebar:
+  label: SSO gate (origin gate)
+  order: 2
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import StatusPill from '../../../../components/StatusPill.astro';
+import Walkthrough from '../../../../components/Walkthrough.astro';
+import WalkStep from '../../../../components/WalkStep.astro';
+import GuideGoal from '../../../../components/GuideGoal.astro';
+import WhatYouNeed from '../../../../components/WhatYouNeed.astro';
+import VerifyBlock from '../../../../components/VerifyBlock.astro';
+
+<GuideGoal goal="Everyone who reaches your self-hosted Cynario has already signed in with your org's IdP: zero application code changed." />
+
+<WhatYouNeed>
+
+- Admin access to an OIDC identity provider (Okta, or any OIDC-compliant IdP)
+- Docker and Docker Compose, and the self-hosted container already built:
+  see [self-hosting](/cynario/guides/self-hosting/)
+- A public hostname pointed at your server, with TLS for production use
+
+</WhatYouNeed>
+
+**Status:** <StatusPill status="shipped" />. This is the pattern the
+self-hosting guides already document, walked start-to-finish for two IdPs.
+Zero Cynario application code changes; the whole gate lives in your compose
+file.
+
+Cynario has no login of its own, by design: the static app has no built-in
+account store or application session service. When an org needs "everyone
+signs in with our IdP," the answer is an **external origin gate** that
+authenticates the request before it reaches the static origin. This is the
+shipped first rung of the [two-rung identity model](/cynario/guides/enterprise/overview/#the-two-rung-identity-model).
+
+## What this does and doesn't give you
+
+<Aside type="caution" title="Read this before you build it">
+**Access control: yes.** Only people who can authenticate against your IdP
+reach the app at all: the proxy bounces unauthenticated requests straight to
+your IdP's login page.
+
+**In-app identity: no.** The Svelte app behind the proxy **never learns who
+you are**. There is no name, email, or group claim inside Cynario. The local
+PlayLog remains unattributed, and a portable result can contain only an optional
+self-asserted label. A static app served by nginx has no application code to
+read a forwarded identity header even if the proxy injects one; it would reach
+nginx, not the browser. Person and group identity would belong to the proposed
+[optional LMS service](/cynario/guides/enterprise/overview/#rung-b-optional-lms-service),
+not to the static client.
+
+**No per-user anything.** No personalized results, group-scoped org sources,
+per-scenario ACLs, "welcome back," completion attribution, or server-enforced
+disable-download policy. If your ask is genuinely "just put it behind SSO,"
+this page is the whole answer. If your ask is "know who completed what," keep
+reading the [enterprise overview](/cynario/guides/enterprise/overview/) for what's next.
+
+**Protect the content origin too.** An SSO proxy around Cynario does not make a
+source hosted on some other public domain private. For the strongest current
+posture, serve the app and organization source files behind the same protected
+origin, then deploy-pin the source's publisher key and
+`integrityPolicy: "signature-required"`. The proxy controls who can fetch the
+bytes; Cynario separately checks provenance and safety. Once plaintext reaches
+an authorized browser it can still be copied, inspected, screenshotted, or
+forwarded. This is access control, not DRM.
+
+</Aside>
+
+## The shape
+
+```
+Browser ──HTTPS──▶ TLS edge ──HTTP, internal──▶ oauth2-proxy ──HTTP, internal──▶ Cynario
+                    80/443 only                 no host port                    no host port
+```
+
+The executable repository example uses [Caddy](https://caddyserver.com/) as the
+TLS/ACME edge and [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/)
+as the OIDC gate. Caddy alone owns host ports `80` and `443`. Both oauth2-proxy
+and Cynario are reachable only by service name on Docker networks.
+
+Start from `docs-site/examples/enterprise/tier-2/`: copy `.env.example` to
+`.env`, replace every defanged value, and keep `compose.yaml` beside the
+`Caddyfile`. The example pins oauth2-proxy `v7.15.3` and the Caddy
+`2.11.4-alpine` image, confirmed from the projects' official
+[oauth2-proxy release](https://github.com/oauth2-proxy/oauth2-proxy/releases/tag/v7.15.3),
+[Quay tags](https://quay.io/repository/oauth2-proxy/oauth2-proxy?tab=tags),
+[Caddy release](https://github.com/caddyserver/caddy/releases/tag/v2.11.4), and
+[Docker Official Image](https://hub.docker.com/_/caddy) sources.
+
+<Tabs>
+<TabItem label="Okta">
+
+## Okta walkthrough
+
+<Walkthrough>
+
+<WalkStep title="Create an app integration in Okta">
+
+In the Okta Admin Console: **Applications → Applications → Create App
+Integration**. Choose **OIDC: OpenID Connect**, then **Web Application** as
+the sign-in method (oauth2-proxy runs the Authorization Code flow on the
+proxy's behalf, so it's a confidential web client, not a SPA).
+
+</WalkStep>
+
+<WalkStep title="Set the sign-in redirect URI">
+
+Under **Sign-in redirect URIs**, add:
+
+```
+https://cynario.your-org.example/oauth2/callback
+```
+
+This must exactly match the proxy's public hostname + `/oauth2/callback`:
+oauth2-proxy's default callback path. Under **Assignments**, assign the
+people or groups who should reach Cynario at all. Okta's group assignment is
+the whole-origin access-control decision here; future per-user or per-content
+authorization belongs to the optional LMS service.
+
+</WalkStep>
+
+<WalkStep title="Copy the issuer, client ID, and secret">
+
+From the app integration's **General** tab: the **Client ID**, the **Client
+secret**, and your org's **issuer**: normally
+`https://your-org.okta.com/oauth2/default` for the default Authorization
+Server, or a custom Authorization Server's issuer if you've set one up.
+
+</WalkStep>
+
+<WalkStep title="Fill in the compose environment">
+
+Create a `.env` file next to your compose file (never commit it):
+
+```bash
+CYNARIO_HOSTNAME=cynario.your-org.example
+ACME_EMAIL=platform-team@your-org.example
+OIDC_ISSUER_URL=https://your-org.okta.com/oauth2/default
+OIDC_CLIENT_ID=0oaXXXXXXXXXXXXXXXXX
+OIDC_CLIENT_SECRET=change-me
+COOKIE_SECRET=change-me-32-bytes-base64
+OIDC_EMAIL_DOMAIN=your-org.example
+```
+
+Generate `COOKIE_SECRET`: it must be a 32-byte value, base64-encoded:
+
+```bash
+python3 -c "import secrets,base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
+```
+
+</WalkStep>
+
+<WalkStep title="Bring it up">
+
+```bash
+docker compose --env-file .env -f compose.yaml up -d --build
+```
+
+Visiting `https://cynario.your-org.example` now redirects to Okta; after
+login, oauth2-proxy sets its session cookie and proxies through to Cynario.
+Sign out at `https://cynario.your-org.example/oauth2/sign_out`.
+
+</WalkStep>
+
+</Walkthrough>
+
+**The compose file** (verified with `docker compose config`: see the
+[gate's honesty note](#what-was-verified) below):
+
+```yaml title="compose.yaml"
+services:
+  tls-edge:
+    image: caddy:2.11.4-alpine
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+      CYNARIO_HOSTNAME: ${CYNARIO_HOSTNAME}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on: [auth-proxy]
+
+  auth-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.3
+    command:
+      - --provider=oidc
+      - --oidc-issuer-url=${OIDC_ISSUER_URL}
+      - --upstream=http://cynario:80/
+      - --http-address=0.0.0.0:4180
+      - --redirect-url=https://${CYNARIO_HOSTNAME}/oauth2/callback
+      - --email-domain=${OIDC_EMAIL_DOMAIN:-*}
+      - --cookie-secure=true
+      - --reverse-proxy=true
+    environment:
+      OAUTH2_PROXY_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OAUTH2_PROXY_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      OAUTH2_PROXY_COOKIE_SECRET: ${COOKIE_SECRET}
+    expose: ['4180']
+    networks: [edge, app]
+    depends_on: [cynario]
+
+  cynario:
+    build:
+      context: ../../../..
+      dockerfile: Dockerfile
+    expose: ['80']
+    networks: [app]
+
+networks:
+  edge:
+  app:
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:
+```
+
+</TabItem>
+<TabItem label="Generic OIDC">
+
+## Generic OIDC variant
+
+Any OIDC-compliant IdP works identically: Keycloak, Azure AD / Entra ID,
+Auth0, Google Workspace. The only differences are the issuer URL and where
+you register the redirect URI.
+
+<Steps>
+
+1. **Register a confidential client / application** in your IdP for
+   "Cynario" (or your deployment's name). Use the **Authorization Code**
+   grant type (oauth2-proxy handles the flow server-side, not the browser).
+
+2. **Set the redirect URI** to `https://cynario.your-org.example/oauth2/callback`
+   exactly matching your proxy's public hostname.
+
+3. **Note the issuer URL.** Most IdPs publish OIDC discovery at
+   `<issuer>/.well-known/openid-configuration`: oauth2-proxy reads it
+   automatically from `--oidc-issuer-url`. Common shapes:
+   - Keycloak: `https://idp.example/realms/<realm>`
+   - Auth0: `https://your-tenant.auth0.com/`
+   - Azure AD / Entra ID: `https://login.microsoftonline.com/<tenant-id>/v2.0`
+
+4. **Fill in the `.env`:**
+
+   ```bash
+   CYNARIO_HOSTNAME=cynario.your-org.example
+   ACME_EMAIL=platform-team@your-org.example
+   OIDC_ISSUER_URL=https://idp.your-org.example/realms/cynario
+   OIDC_CLIENT_ID=cynario-gate
+   OIDC_CLIENT_SECRET=change-me
+   COOKIE_SECRET=change-me-32-bytes-base64
+   OIDC_EMAIL_DOMAIN=your-org.example
+   ```
+
+5. **Bring it up:**
+
+   ```bash
+   docker compose --env-file .env -f compose.yaml up -d --build
+   ```
+
+</Steps>
+
+Use the same checked-in `compose.yaml`; only the IdP registration and `.env`
+values change. The adjacent TLS-edge config is:
+
+```text title="Caddyfile"
+{
+  email {$ACME_EMAIL}
+}
+
+{$CYNARIO_HOSTNAME} {
+  encode zstd gzip
+  reverse_proxy auth-proxy:4180
+}
+```
+
+Caddy obtains and renews the public certificate for `CYNARIO_HOSTNAME`, then
+forwards accepted HTTPS requests to oauth2-proxy on the internal `edge` network.
+The `app` network is marked internal and carries only oauth2-proxy → Cynario
+traffic.
+
+<Aside type="tip" title="Azure AD / Entra ID needs one more flag">
+  Entra ID's default scopes don't always include a stable `email` claim for guest accounts: add
+  `--scope="openid profile email"` explicitly and confirm your app registration exposes an email
+  claim under **Token configuration**.
+</Aside>
+
+</TabItem>
+</Tabs>
+
+<VerifyBlock>
+  Visit your hostname: you land on your IdP's login page, not Cynario. After signing in, you land
+  back on Cynario itself. Signing out at `/oauth2/sign_out` returns you to the login page on the
+  next visit. If any of that isn't true, check [Troubleshooting](#troubleshooting) below before
+  assuming the IdP side is wrong.
+</VerifyBlock>
+
+## TLS notes
+
+- **Terminate TLS at the edge, not at oauth2-proxy or the app.** Caddy owns the
+  host's `80`/`443` bindings and forwards over the Docker network. Neither
+  `auth-proxy` nor `cynario` declares `ports`.
+- **Keep secure-cookie and forwarded-scheme handling aligned.** oauth2-proxy uses
+  `--cookie-secure=true` and `--reverse-proxy=true`; Caddy supplies the forwarded
+  HTTPS scheme. The public redirect URI stays
+  `https://<hostname>/oauth2/callback`.
+- **A managed load balancer or another TLS edge can replace Caddy.** Preserve the
+  same boundary: external TLS edge → internal oauth2-proxy → internal Cynario.
+- **Bare HTTP-only intranet (no TLS anywhere)?** The self-hosting guide's
+  [Docker & Compose page](/cynario/guides/self-hosting/docker/#sso--tls-in-front)
+  covers dropping `upgrade-insecure-requests` and HSTS from the container's
+  headers to match.
+
+## What was verified
+
+The checked-in fixture was validated with Docker Compose v5 using
+`docker compose config`, confirming environment interpolation, both internal
+service hops, the app build context, volumes, and the rule that only `tls-edge`
+owns host ports. The pinned Caddy image also parsed and adapted the checked-in
+`Caddyfile` with `caddy validate`. Repository docs checks render and inspect this
+configuration.
+
+**Not executed:** a real Okta or other IdP tenant, ACME issuance for a live
+hostname, or a browser login round trip. Those require an operator-controlled
+tenant, DNS name, and reachable server. The repository proof is configuration
+and publication validation, not a claim that a live identity-provider flow ran
+here.
+
+## Troubleshooting
+
+| Symptom                                                | Likely cause                                                                                                                             | Fix                                                                                           |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Redirect loop / "invalid state"                        | Redirect URI in the IdP doesn't exactly match the configured `https://${CYNARIO_HOSTNAME}/oauth2/callback`                               | Match the scheme, host, and path exactly: no trailing slash mismatch.                        |
+| `403` after login                                      | The user isn't in an assigned group (Okta) or `--email-domain` rejects their address                                                     | Check Okta app assignments, or widen `--email-domain`.                                        |
+| Cookie not persisting                                  | `--cookie-secure=true` but you're testing over plain HTTP                                                                                | Use HTTPS end-to-end, or drop `--cookie-secure` for local-only testing (never in production). |
+| Works for the proxy, Cynario still has no user profile | Expected. See [what this doesn't give you](#what-this-does-and-doesnt-give-you). The origin gate sends no person identity into Cynario. | Nothing to fix; this is the external gate's honest ceiling.                                   |
+
+## See also
+
+- [Enterprise & SSO overview](/cynario/guides/enterprise/overview/): the two-rung model and the boundary between today's origin gate and the future optional LMS service.
+- [Org content distribution](/cynario/guides/enterprise/content-distribution/): pin your marketplace alongside the gate.
+- [Self-hosting → Docker & Compose](/cynario/guides/self-hosting/docker/): the base image, config mount, and header verification.

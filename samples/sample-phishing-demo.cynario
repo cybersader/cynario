@@ -1,0 +1,166 @@
+{
+  "cynario": "2.0",
+  "exported": "2026-06-25T19:48:42.998Z",
+  "scenario": {
+    "id": "sample-phishing-demo",
+    "version": "2.0",
+    "startNodeId": "n-start",
+    "meta": {
+      "title": "Sample: The Suspicious Email",
+      "description": "A short phishing-awareness demo scenario. Safe to edit or delete — reload it anytime from the home page.",
+      "author": "Cynario",
+      "created": "2026-06-25T19:48:42.998Z",
+      "modified": "2026-06-25T19:48:42.998Z",
+      "tags": [
+        "sample",
+        "phishing",
+        "demo"
+      ]
+    },
+    "nodes": [
+      {
+        "id": "n-start",
+        "type": "node",
+        "position": {
+          "x": 250,
+          "y": 40
+        },
+        "data": {
+          "title": "Monday Morning",
+          "content": "You arrive at work and check your email. There's a message from **IT Support** asking you to verify your credentials due to a 'security update.'\n\nThe email looks official but something feels off...",
+          "outputs": [
+            {
+              "id": "o-click",
+              "type": "button",
+              "label": "Click the link",
+              "order": 0
+            },
+            {
+              "id": "o-check",
+              "type": "button",
+              "label": "Check the sender",
+              "order": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-link",
+        "type": "node",
+        "position": {
+          "x": 60,
+          "y": 260
+        },
+        "data": {
+          "title": "The Link",
+          "content": "You click the link. It opens a login page that looks like your company's portal.\n\nThe URL bar shows: `secure-update-portal.com/login`",
+          "outputs": [
+            {
+              "id": "o-creds",
+              "type": "button",
+              "label": "Enter your credentials",
+              "order": 0
+            },
+            {
+              "id": "o-wait",
+              "type": "button",
+              "label": "Wait — check the URL first",
+              "order": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-sender",
+        "type": "node",
+        "position": {
+          "x": 440,
+          "y": 260
+        },
+        "data": {
+          "title": "Checking the Sender",
+          "content": "You hover over the sender's email address.\n\nIt shows: `it-support@company-security.net`\n\nYour company's actual domain is `@yourcompany.com`",
+          "outputs": [
+            {
+              "id": "o-report",
+              "type": "button",
+              "label": "Report as phishing",
+              "order": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-compromised",
+        "type": "node",
+        "position": {
+          "x": 60,
+          "y": 500
+        },
+        "data": {
+          "title": "Compromised!",
+          "content": "You entered your credentials on a fake site. The attacker now has access to your account.\n\n**Lesson:** Always verify URLs before entering credentials.",
+          "outputs": [],
+          "outcome": {
+            "type": "failure",
+            "score": 10
+          }
+        }
+      },
+      {
+        "id": "n-reported",
+        "type": "node",
+        "position": {
+          "x": 440,
+          "y": 500
+        },
+        "data": {
+          "title": "Great Catch!",
+          "content": "You reported the phishing attempt. The security team blocked the domain and warned others.\n\n**You earned:** Human Firewall Badge 🛡️",
+          "outputs": [],
+          "outcome": {
+            "type": "success",
+            "score": 95
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-start-link",
+        "source": "n-start",
+        "target": "n-link",
+        "sourceHandle": "o-click"
+      },
+      {
+        "id": "e-start-sender",
+        "source": "n-start",
+        "target": "n-sender",
+        "sourceHandle": "o-check"
+      },
+      {
+        "id": "e-link-creds",
+        "source": "n-link",
+        "target": "n-compromised",
+        "sourceHandle": "o-creds"
+      },
+      {
+        "id": "e-link-sender",
+        "source": "n-link",
+        "target": "n-sender",
+        "sourceHandle": "o-wait"
+      },
+      {
+        "id": "e-sender-report",
+        "source": "n-sender",
+        "target": "n-reported",
+        "sourceHandle": "o-report"
+      }
+    ],
+    "settings": {
+      "allowReplay": true,
+      "showProgress": true,
+      "mode": "basic"
+    }
+  }
+}

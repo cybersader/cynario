@@ -1,0 +1,16 @@
+# Excalidraw diagrams are NOT markdown — prettier reflows them and corrupts the
+# Obsidian Excalidraw format (mangles the Text Elements mirror + JSON). Never format them.
+*.excalidraw.md
+*.excalidraw
+
+# Generated artifact — `bun run gen:schema` owns its formatting. Prettier would
+# reflow it and desync the `check:schema` drift guard (byte-for-byte diff).
+schemas/cynario-v2.schema.json
+
+# Generated SCORM runtime — `bun run build:scorm12-runtime` owns these exact
+# bytes. Formatting staged members independently breaks source-build parity.
+public/scorm12-runtime/
+
+# Vendored byte-for-byte from the pinned Slides NG commit.
+src/lib/slides/vendor/slides-ng/
+src/lib/runExport/__golden__/

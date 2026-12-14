@@ -1,0 +1,71 @@
+{
+  "//": "Cynario deploy config — mount this (as cynario.config.json) read-only at /config.json. Everything is OPTIONAL; an empty {} is valid and equals the public app. See the self-hosting guides for the full reference.",
+
+  "telemetry": {
+    "//": "OPTIONAL. Omit this section for zero telemetry. Off here until the operator selects opt-in and each visitor explicitly consents. Keys are public ingest keys, never server secrets. Endpoints must use HTTPS. Replay is a controller seam only, with no automatic recorder or script injection.",
+    "mode": "off",
+    "privacyUrl": "/privacy",
+    "issueUrl": null,
+    "usage": { "provider": "none" },
+    "feedback": { "provider": "none", "microPrompts": false },
+    "replay": { "provider": "none", "masking": "strict", "optInOnly": true },
+    "errors": { "provider": "none" },
+    "//posthog": "Set usage.provider to posthog, key to a public project key, endpoint to https://us.i.posthog.com or https://eu.i.posthog.com.",
+    "//other-sinks": "Umami uses siteId for website ID; Plausible uses siteId for domain. Webhook endpoints receive JSON. Feedback supports Web3Forms (public key), Formspree (endpoint), PostHog, Umami or webhook. Errors support PostHog (project key via usage.key) or sentry-envelope (public dsn)."
+  },
+
+  "branding": {
+    "productName": "Acme SecOps Trainer",
+    "logoUrl": "/brand/logo.svg",
+    "accent": "13 150 233"
+  },
+
+  "sources": [
+    {
+      "type": "url",
+      "id": "acme-internal",
+      "url": "https://intranet.acme.example/marketplace/index.json",
+      "name": "Acme Internal",
+      "trust": "org",
+      "note": "Reviewed scenarios pinned by IT"
+    },
+    {
+      "type": "file",
+      "id": "acme-starter-pack",
+      "name": "Acme Starter Pack",
+      "trust": "org",
+      "bundle": {
+        "cynario": "marketplace/1",
+        "source": { "name": "Acme Starter Pack", "trust": "org" },
+        "entries": [
+          {
+            "id": "acme-phish-101",
+            "title": "Acme Phishing 101",
+            "description": "An inline, offline-ready pinned scenario.",
+            "tags": ["phishing", "awareness"],
+            "content": { "//": "a full Cynario scenario object goes here" }
+          }
+        ]
+      }
+    }
+  ],
+
+  "defaults": {
+    "officialSourceEnabled": false,
+    "theme": "dark"
+  },
+
+  "vocabulary": {
+    "cynarioCuratedTags": true
+  },
+
+  "collab": {
+    "//": "Both fields optional, both off by default — the public Trystero trackers + no TURN are the zero-infra default. See docs-site guides/self-hosting/signaling-tracker + turn-server.",
+    "trackerUrls": ["wss://tracker.acme.example"],
+    "turn": {
+      "urls": ["turn:turn.acme.example:3478"],
+      "username": "cynario",
+      "credential": "CHANGE-ME-a-strong-password"
+    }
+  }
+}

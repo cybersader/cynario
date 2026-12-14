@@ -1,0 +1,241 @@
+---
+title: Sharing & Live Collaboration
+description: Two shipped encrypted flows (hand someone a finished scenario by capability link, or co-edit live over direct WebRTC or a configured relay) with honest bearer-capability, metadata, and no-identity boundaries.
+sidebar:
+  label: Overview
+  order: 1
+---
+
+import { Aside, CardGrid, Card, Steps } from '@astrojs/starlight/components';
+import StatusPill from '../../../../components/StatusPill.astro';
+import Walkthrough from '../../../../components/Walkthrough.astro';
+import WalkStep from '../../../../components/WalkStep.astro';
+import GuideGoal from '../../../../components/GuideGoal.astro';
+import WhatYouNeed from '../../../../components/WhatYouNeed.astro';
+import VerifyBlock from '../../../../components/VerifyBlock.astro';
+
+<GuideGoal goal="A finished scenario in someone else's hands, or a live co-editing session: application content encrypted in the browser before transport." />
+
+<WhatYouNeed>
+
+- Nothing extra: just Cynario open in a modern browser
+- Any channel to send a link over (chat, email, a ticket)
+
+</WhatYouNeed>
+
+Cynario does not require an account or a Cynario-operated content backend for
+these flows. Scenario content is encrypted in the browser before transport.
+Static hosts, signaling services, and relays may still observe ordinary network
+metadata, and a relay may carry ciphertext. "Sharing" is really **two different
+things**, and keeping them separate is the whole point of this page:
+
+<CardGrid>
+  <Card title="Share a link" icon="approve-check">
+    Hand someone a finished scenario. One capability link, no scenario upload, works over
+    email/Slack/USB/anything. <StatusPill status="shipped" />
+  </Card>
+  <Card title="Start a live session" icon="rocket">
+    Co-edit the same scenario together, in real time, avatars and all.
+    <StatusPill status="shipped" />
+  </Card>
+</CardGrid>
+
+Encrypted capability links and live sessions protect application content **in your browser** before transport. A downloaded `.cynario` file is intentionally readable JSON; its confidentiality depends on the file-transfer and storage channel you choose.
+
+## Share a scenario <StatusPill status="shipped" />
+
+<Walkthrough>
+
+<WalkStep title="Open Share">
+
+Click the **Share** icon in the builder toolbar (or the mobile **More**
+sheet, or the command palette's `Share scenario`, or press
+**Ctrl/⌘+Shift+S**). Cynario encrypts the _current_ scenario fresh, every
+time: never a stale copy.
+
+</WalkStep>
+
+<WalkStep title="Send the link">
+
+You get a URL shaped like:
+
+```
+https://cynar.io/shared#<encrypted-scenario>.<key>
+```
+
+Copy the encrypted link or scan its QR code. You can also download the same Scenario as a readable `.cynario` file, but that file is a separate plaintext transport: protect it through the email, chat, drive, USB, or other channel you choose. The link requires no additional host or account.
+
+</WalkStep>
+
+<WalkStep title="They open it">
+
+The recipient's browser decrypts the link locally and shows a plain-language
+pass/fail summary: **"Decrypted & verified safe"** with **Save & play** /
+**Save & open in builder** buttons, or a clear failure message if the link
+was cut off or altered. Nothing is ever partially loaded.
+
+</WalkStep>
+
+</Walkthrough>
+
+<VerifyBlock>
+  The recipient's screen says **"Decrypted & verified safe"** with clear next-step buttons. If they
+  instead see a plain failure message, the link was cut off somewhere in transit: see
+  [Troubleshooting](#troubleshooting) below.
+</VerifyBlock>
+
+<Aside type="tip" title="Big scenario? The QR code says so honestly">
+  Past roughly 1,400 characters a QR code stops being reliably scannable on a phone camera. Cynario
+  checks the link's length and swaps the QR for a plain message: *"too large for a reliable QR:
+  use Copy Link or the file download instead"*, rather than rendering a code nobody's phone can
+  actually read.
+</Aside>
+
+## Start a live session <StatusPill status="shipped" />
+
+<Aside type="note" title="Shipped, with bounded claims">
+  Desktop live collaboration is implemented and E2E-proven: compact room invitations, validated
+  peer-supplied Scenario bootstrap, multi-peer presence, graph synchronization, bounded hostile-peer
+  handling, resilient custody/rejoin, and optional Yjs prose convergence. Mobile authoring remains
+  experimental and incomplete rather than a finished collaborative-authoring claim.
+</Aside>
+
+The current flow:
+
+<Steps>
+
+1. **Start a session** from the builder: Cynario creates a short
+   `/live#<capability>` invitation containing no Scenario bytes, then chooses
+   the configured transport: direct Trystero/WebRTC by default, or the
+   organization-run encrypted room relay when set. Room credentials are
+   derived locally; the capability is never sent to signaling or relay infrastructure.
+2. **Send the live invitation** to whoever you're working with.
+3. **They open it and choose Join live session.** Cynario strips the fragment
+   before connecting. A ready participant sends the current Scenario through
+   the normal validation gate; after it is saved locally, Builder opens and
+   their avatar appears.
+4. **Edit together.** Graph operations sync in both directions, and deployments
+   may enable Yjs-backed prose convergence for concurrent text edits.
+
+</Steps>
+
+The compact invitation is not an offline copy. If nobody with complete session state is online, send
+the separate encrypted snapshot link or `.cynario` file instead.
+
+| Piece                                                                                      | Status                          |
+| ------------------------------------------------------------------------------------------ | ------------------------------- |
+| Your own presence avatar (name + color, set in Settings)                                   | <StatusPill status="shipped" /> |
+| A compact room invitation whose capability never reaches signaling or relay infrastructure | <StatusPill status="shipped" /> |
+| Peers' avatars appearing as they join                                                      | <StatusPill status="shipped" /> |
+| Graph edits syncing between everyone in the session                                        | <StatusPill status="shipped" /> |
+| Resilient snapshot custody and rejoin after the starter leaves                             | <StatusPill status="shipped" /> |
+| Optional Yjs convergence for concurrent prose edits                                        | <StatusPill status="shipped" /> |
+| Per-user cursors (seeing exactly where a collaborator is looking)                          | <StatusPill status="next" />    |
+| Turn-taking / soft-lock for conflicting edits                                              | <StatusPill status="next" />    |
+
+<Aside type="note" title="Why 'edit together', not 'edit a server-side record'">
+  Cynario doesn't store the authoritative document in a shared application database. Peers exchange
+  encrypted operations directly or through an opaque room relay, and each browser retains its own
+  local copy. The transport can help peers reconnect; it does not become the scenario's owner.
+</Aside>
+
+## How sharing connects
+
+You never have to think about any of this to use Cynario. It's explained
+here for anyone who's curious, or whose IT team asks "wait, how does this
+actually work?"
+
+By default, Cynario uses Trystero's public Nostr signaling and ordinary STUN
+discovery, then tries to connect **two browsers directly** (peer-to-peer, the
+same technology video calls use). You do not need to configure a tracker,
+TURN server, or relay for this default path. It works on most home and
+personal networks, but can fail on a **corporate network** whose firewall or
+router blocks direct peer connections. That is a later transport failure, not
+a failure to open or decrypt a snapshot link.
+
+**The fix, when an organization self-hosts Cynario, is a tiny "boring
+relay"**: one small server that every participant's browser connects to
+over a completely ordinary web connection (the same kind used to load any
+HTTPS website). Instead of trying to connect two browsers directly, everyone
+just talks to this one relay, which passes messages along. If that sounds
+familiar, it's the same idea [Excalidraw](https://excalidraw.com): the
+popular collaborative whiteboard: uses for its own live collaboration, and
+for the same reason: it's boring, small, and it works through virtually any
+corporate network because it doesn't ask for anything unusual.
+
+**You never have to choose this yourself.** If your organization has set one
+up, Cynario just uses it automatically the moment you start a live
+session. There's no toggle, no networking decision, nothing to configure
+as a user. If nobody's set one up, Cynario tries the direct peer-to-peer
+connection instead, which is all most people ever need.
+
+<Aside type="caution" title="The one honest tradeoff, stated plainly">
+  Whether Cynario connects directly or through a relay, the *content* of your scenario is always
+  encrypted end-to-end: nothing in between ever reads it. But **a relay does see some metadata**:
+  which rooms exist, roughly when people connected and for how long, and how much data moved. It
+  sees random routing ids, not scenario names, and it never sees your scenario's content or the key
+  that unlocks it, but it isn't blind to *that a session happened*. This is the same honest
+  tradeoff any relay-based tool makes (Excalidraw included), and it's why the relay stays **opt-in
+  infrastructure an organization turns on deliberately** for the networks that need it, rather than
+  something every user is routed through by default.
+</Aside>
+
+## The encrypted-link promise, in plain language
+
+Capability links and live sessions make the same content-confidentiality promise; ordinary `.cynario` file export does not use this link-key scheme.
+
+- Cynario encrypts application content **on your device** before encrypted-link or live-session transport.
+- For a snapshot link, the decryption capability travels in the URL fragment (the part after `#`), which browsers omit from HTTP requests.
+- Signaling and relay services can observe routing and connection metadata, but they receive encrypted application payloads and do not receive the content key from Cynario's protocol.
+- Anyone who has the complete capability link can open or forward it. Losing the link means losing access because there is no account-based key recovery.
+
+<Aside type="caution" title="What this doesn't protect against">
+  Whoever has the full link can open it: treat a share link like you'd treat a document itself. And
+  a connection broker (for live sessions) can see *that* two people connected and roughly *when*,
+  even though it can't see *what* they shared. The [deployment
+  map](/cynario/guides/self-hosting/deployment-map/) separates the direct, room-relay, signaling,
+  and TURN options and states what metadata each operator can observe.
+</Aside>
+
+## Troubleshooting
+
+| Symptom                                           | Likely cause                                                                                                 | What to do                                                                                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| No ready participant supplied the Scenario        | The compact invitation contains room access only; nobody with complete session state is currently online     | Ask a participant to keep their session open and try again, or use the separate encrypted snapshot link / `.cynario` file.                     |
+| A live session never connects                     | You or your collaborator are behind a strict corporate firewall or symmetric NAT: common on office networks | Fall back to the snapshot link/file. For regular use on this network, configure Cynario's encrypted **room relay**.                            |
+| The connection is slow to start, then works       | Direct peer-to-peer discovery took a few seconds                                                             | Normal: give it a moment before assuming it's stuck.                                                                                          |
+| "This link couldn't be decrypted"                 | A self-contained snapshot link was cut off when copied/pasted or edited in transit                           | Ask for the snapshot link again: copy the whole thing, including everything after the `#`.                                                    |
+| A live session "works at home, not at the office" | The default public signaling path is reachable, but the office network blocks the later peer connection      | Use the independent snapshot-link fallback. A configured encrypted **room relay** is the reliable live-collaboration fix: see the note below. |
+
+<Aside type="note" title="When would a relay matter?">
+  On networks that block direct peer-to-peer traffic outright (many corporate networks do this on
+  purpose), a live session needs a **relay** to get through at all. See [How sharing
+  connects](#how-sharing-connects) above for what that actually is (a tiny boring relay, the same
+  model [Excalidraw](https://excalidraw.com) uses, not a fancier kind of P2P). It's infrastructure
+  someone runs on purpose, self-hosted by an organization that needs it. Cynario never depends on a
+  relay for the default path; it's opt-in for hard networks, never a silent requirement. Nothing
+  here ever routes through a relay you didn't ask for.
+</Aside>
+
+## See also
+
+- [Determinism & security](/cynario/architecture/determinism-and-security/): the sandbox and
+  import-gate every decrypted or received scenario goes through, no exceptions.
+- [The boring relay](/cynario/guides/self-hosting/room-relay/): the recommended relay to
+  self-host for hard corporate networks, and exactly what it can/can't see.
+- [Self-hosting](/cynario/guides/self-hosting/): running your own copy of Cynario, including
+  where a self-hosted relay would live for an organization with hard-network needs.
+- [The deployment map](/cynario/guides/self-hosting/deployment-map/): choose among direct WebRTC,
+  the room relay, a self-hosted signaling tracker, and TURN without deploying all of them.
+
+<Aside type="caution" title="No-overclaim rule">
+  Status pills on this page mean exactly what they say: **shipped** = running in the app today,
+  **next** = designed but not yet shipped. If a claim here ever drifts from what's actually in the
+  app, [the roadmap](/cynario/roadmap/) is the source of truth.
+</Aside>
+
+## Sending a protected participant link
+
+New participant links put the bootstrap address and optional Scenario target after `#` (`/campaign#source=…&entry=…`). The app host receives neither in the campaign request. Older `?source=` links still open, but the app host and its access gate receive their query **before** the browser clears it. Reissue old links if the address is sensitive; clearing the URL cannot retract an earlier request or log entry. The source host serves the bootstrap file and still receives its path and query. Send the password independently of the participant link.
+
+Cynario clears the visible address only after the page responds and its JavaScript runs. With JavaScript disabled the fragment stays visible. Chromium can retain the originally opened URL in its own session history even when Back shows a clean address; Cynario cannot erase browser history or history sync. The source host receives the bootstrap path and query (including any tokens), and cross-origin fetches disclose the app’s Origin. Managed source IDs can be operator-chosen labels. Duplicated or opener-created tabs may inherit pending browser-session data.

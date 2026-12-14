@@ -1,0 +1,84 @@
+---
+title: Testing
+description: Unit tests, browser gates, and debug workflows
+sidebar:
+  order: 2
+---
+
+## Unit and component tests (Vitest)
+
+```bash
+bun run test                                  # the full Vitest suite
+bunx vitest run src/lib/storage.test.ts      # one targeted file
+```
+
+`bun run test` runs `vitest run` after a `pretest` step that regenerates the reveal.js assets and
+checks the generated Scenario validators for drift. Tests live beside the code as `*.test.ts`.
+Prefer targeted files while iterating and the full suite before a merge.
+
+## Browser gates (Playwright)
+
+Each `test:*` script drives a real Chromium through one product journey. A selection:
+
+| Command                                                                             | Covers                                                      |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `bun run test:smoke` / `test:mobile`                                                | Desktop and mobile smoke across the main routes             |
+| `bun run test:image` / `test:video`                                                 | Image and Video Mode authoring                              |
+| `bun run test:presenter`                                                            | Presenter two-window flow (see below)                       |
+| `bun run test:presentation-events` / `test:slides-navigation` / `test:preview-zoom` | Presentation recording, Slides navigation, and Preview zoom |
+| `bun run test:collab` / `test:resilience` / `test:adversary`                        | Encrypted live collaboration                                |
+| `bun run test:federation` / `test:protected-media`                                  | Federated sources and protected media                       |
+| `bun run test:ai-context` / `test:ai-edit-kit` / `test:results`                     | Create with AI, AI edit kits, and result files              |
+| `bun run test:scorm12`                                                              | SCORM 1.2 package conformance                               |
+| `bun run test:production-csp`                                                       | The production build under its strict CSP                   |
+
+`bun run help` lists every command with a description.
+
+## Debug Panel
+
+Press `Ctrl+Shift+D` in the builder to toggle the debug panel. Shows undo/redo history with a "Copy State" button.
+
+## Manual and interactive testing
+
+### 1. Manual + Debug Panel
+
+```bash
+bun run dev
+```
+
+Open the builder at `http://localhost:4321/builder`, test manually, inspect state with the debug panel.
+
+### 2. Interactive Playwright
+
+```bash
+bun scripts/test-browser.ts
+```
+
+Opens a visible Chromium window. Type commands like `click("text")`, `snapshot()`, `quit()`.
+
+The session log is written to `test-logs.txt` in the directory you run it from (normally the repository root).
+
+### 3. Docker Browser (automated)
+
+Automated testing through a Docker-hosted browser. Good for button clicks and layout checks. Limited for canvas interactions (drag, connect nodes).
+
+## Presenter two-window verification
+
+```bash
+bun run test:presenter
+bun run test:presenter -- --headed
+```
+
+The permanent gate opens the presenter and participant surfaces together and checks confirmed commands,
+participant locking, popup recovery, named-window reuse, reconnects, prior-run preservation, timer/event
+history, and desktop/mobile layout.
+
+Before release, repeat the visible flow in a normal browser. Confirm the browser's actual
+popup policy, separate-window treatment, focus/reuse behavior, blocked-popup Retry and manual fallback,
+presenter and participant reloads, participant close/reopen, and Start new. Cynario cannot guarantee
+window placement, focus, fullscreen, or a particular popup-versus-tab choice.
+
+## Related testing guidance
+
+Use the repository's test commands for automated verification and the Debug Panel or interactive
+browser flow when canvas behavior needs hands-on inspection.

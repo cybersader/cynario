@@ -1,0 +1,171 @@
+---
+title: Build a Slides Scene
+description: "A hands-on walkthrough: split one markup source into a stepped deck with `---`, wire the deck's single Continue, and test it, all in Slides Mode."
+sidebar:
+  label: Slides
+  order: 2
+---
+
+import { BUILD_GUIDANCE, BUILD_EXAMPLE, SVG_BUILD_EXAMPLE } from '../../../../../../src/lib/slides/marks';
+import { Aside, Code } from '@astrojs/starlight/components';
+import Walkthrough from '../../../../components/Walkthrough.astro';
+import WalkStep from '../../../../components/WalkStep.astro';
+import slidesAuthoring from '../../../../assets/modes/slides-authoring.png';
+import slidesPlay from '../../../../assets/modes/slides-play.png';
+
+**Slides** is a stepped deck over the _same_ Scene: the only Mode that
+targets a different rendering ([in practice
+→](../../../architecture/authoring-modes/#slides)). There's no separate deck
+format to learn: you write ordinary markup and cut it into slides with a
+plain `---`. This walks through "Containment Briefing," a three-step deck.
+
+<Walkthrough>
+
+<WalkStep title="Switch to Slides">
+
+Switching a Scene to Slides doesn't change its markup: only how it renders.
+The workspace opens on the **Rules** lens rather than Paths, because Slides
+has no per-slide choices to route; what there is to wire is lifecycle logic
+(arrive/leave), not branching.
+
+</WalkStep>
+
+<WalkStep
+  title="Write the deck"
+  img={slidesAuthoring.src}
+  alt="Slides Mode authoring workspace: markup split into slides by --- separators, with the deck preview on the right"
+  caption="Every <code>---</code> on its own line is a slide break. Headings and bullets inside each slide are ordinary markup.">
+
+Type the deck as plain markdown: a title slide, then `---`, then `## 1.
+Detect` with its bullets, `---` again for the next step, and so on. The
+**slides** pipeline renders it as a reveal.js deck: nothing about the source
+looks different from a Decision Scene until the separators appear.
+
+</WalkStep>
+
+<WalkStep title="The Insert-block menu, minus one group">
+
+Open **Insert block** on a Slides Scene and _For this mode_ is gone: Slides
+doesn't pre-wire a headline block the way Decision/Quiz do with Multiple
+choice. You still get _Everywhere_ (Capture field, Callout, Card, Logic) if a
+slide needs one, but a deck's job is usually just prose and bullets.
+
+</WalkStep>
+
+<WalkStep
+  title="The deck advances on one Continue"
+  img={slidesPlay.src}
+  alt="The player render: a reveal.js slide with a chevron to advance and a Continue button at the bottom"
+  caption="One <b>Continue →</b> output is pre-wired for the whole deck, not one per slide. It's a choice like any other: wire its target in Paths.">
+
+However many slides you write, the deck exposes a single _Continue_
+affordance to move past it: the chevron inside the deck advances slide to
+slide, and _Continue_ is the one edge the rest of the scenario connects to.
+Wire it the same way you'd wire any Decision choice.
+
+</WalkStep>
+
+<WalkStep title="Test the scene">
+
+**Test this scene** plays the deck exactly as a learner would step through
+it: chevron by chevron, then Continue.
+
+</WalkStep>
+
+</Walkthrough>
+
+## What slides accept
+
+Handing slide work to an AI agent? Give it [Slide rules for AI agents](../slides-for-ai/): colors, fit, build steps, and what gets stripped, with small examples.
+
+- **Markdown:** headings, lists, tables, links, and code. Use `---` on its own line for a new horizontal slide and `--` for a vertical subslide. An initial `---` pair can enclose `theme` and `transition`; supported transitions are `none`, `fade`, `slide`, `convex`, `concave`, and `zoom`. Keep separator lines out of code and HTML examples, since the deck splits before rendering Markdown.
+- **HTML:** use structural tags such as `div`, `p`, `span`, `figure`, and `table`. Authored `section` wrappers are removed because the deck owns slide boundaries. Put speaker notes in `<!-- notes: ... -->`; the Presenter shows them separately.
+- **Inline SVG:** paste a complete `svg` block with a `viewBox`, outside code fences. For ordinary Scenes too, keep the opening tag on one line and put blank lines around the block, not inside it. Use static shapes, paths, text, groups, transforms, gradients, and presentation attributes such as `fill` and `stroke`. Paint and gradient references must point to a gradient in the same SVG. Give gradient IDs distinct names. Keep the graphic small and shallow; overly large, deep, or crowded graphics are omitted.
+- **Stripped for safety:** scripts, event handlers, inline CSS and style blocks, form controls, and remote auto-loading media. SVG also excludes embedded HTML (`foreignObject`), images, animation, filters, and `use` clones. External SVG links and paint URLs are removed. Regular HTTPS links in slide prose can still be clicked.
+
+```html
+<svg viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Blue circle">
+  <circle cx="24" cy="24" r="20" fill="#2563eb" />
+</svg>
+```
+
+### Build a diagram or list in steps
+
+{BUILD_GUIDANCE} In an SVG, group each label with its shapes using `g`. Leave the diagram title and any gradient definitions outside the groups that enter. In HTML, mark a list or a container of blocks. Keep the finished slide in reading order and give diagrams meaningful text labels.
+
+<Code code={BUILD_EXAMPLE} lang="html" />
+
+For example, ask for “a survey route that draws one segment per click.” Each group below pairs the stroke with its destination label.
+
+<Code code={SVG_BUILD_EXAMPLE} lang="html" />
+
+Next or Space reveals a step. Previous or Shift+Space hides it again. Future elements are absent from the displayed slide until their click. These controls also work with reduced motion.
+
+## Choose a layout while playing
+
+The standalone Player opens in **Wide** by default. Choose **View > Layout > Standard** to save a narrower layout in this browser, or choose **Wide** again to return to the default. Layout does not change your slide colors.
+
+Under **View > All slides > Slide size**, choose **Keep shape** to keep a 16:9 frame or **Fill page** to use the page width and more of a tall window. Phones size the frame automatically. A diagram that almost fits can shrink by up to a quarter. If it needs more than that, scroll inside the slide to see the rest.
+
+For a dense slide, such as a large diagram with a few paragraphs under it, choose **Fit all**. The slide takes the largest frame the window allows without page scrolling. Inside it, the largest diagram shrinks first, down to about a third of its height. If the slide still does not fit, the whole slide shrinks evenly, down to 60 percent of its size. Only a slide that still does not fit after that scrolls inside the frame. Fit all applies on computers; phones keep their automatic frame.
+
+Click or tap the slide to close **View** without advancing it.
+
+## Facilitate the deck from Presenter
+
+On an owned Scenario, **Present** keeps one locked participant Player as the
+runtime authority and gives the presenter a complete authored collection:
+
+- **Slide grid** shows bounded scriptless thumbnails; **Slide list** shows a
+  title index;
+- every horizontal slide and vertical subslide appears once in authored order;
+- selecting any collection item may request that exact authored H/V coordinate;
+- **Previous slide** and **Next slide** continue through immediate authored
+  neighbors;
+- **Back** remains gameplay navigation and appears only at the first slide;
+- one visible button exit appears only on the final slide;
+- resolved current/next semantic previews and current subslide speaker notes
+  remain separate from the authored unresolved collection, whole-Scene Presenter
+  notes, and Perspective.
+
+The participant owns the confirmed H/V position. The Presenter retains the
+prior Current marker while a command is pending; an acknowledgement alone does
+not advance it. Reload restores the exact valid position without adding a
+duplicate `slide.shown` history item.
+
+Authored frontmatter and separator lines define the deck once, including files
+with leading blank lines or LF/CRLF line endings. Legacy and remark conditionals
+may span slide breaks, but their result stays in the fixed authored slides;
+malformed conditional-looking syntax shows no later slide or note. Markdoc
+conditionals are not supported in Slides. Runtime values appear as literal text,
+so Markdown-looking bindings cannot create links, images, headings, scripts, or
+extra Reveal sections; Markdown written directly by the author still works. The
+ordinary Player uses the same fixed-topology rule.
+
+<Aside type="caution" title="Current facilitated Slides limits">
+  Presenter Next and Previous step through reveals. The console previews diagram text from each step. The audience receives the current step only.
+  Unsupported audience content stays unavailable; media stays in the participant window. A Scene with multiple
+  visible exits, or a visible non-button Output, remains playable normally but its Slides Presenter
+  adapter is unavailable.
+</Aside>
+
+The participant deck remains inside an opaque `sandbox="allow-scripts"` frame
+without `allow-same-origin`. Presenter playback renders only the requested
+runtime-materialized target slide; it never trusts slide messages as position
+authority. Reveal transitions use a small supported allowlist, and slide data is
+serialized so authored or runtime text cannot escape into scripts or extra deck
+sections. Collection thumbnails use separate `sandbox=""` scriptless frames,
+omit active media, and mount no more than 12 at once.
+
+<Aside type="note" title="If it stops fitting Slides">
+  A Scene that grows a per-slide choice or an input field no longer fits Slides' shape: its pill
+  disables with an honest reason, and **Custom** is where that Scene lands. See [Build a Custom
+  Scene](../custom/).
+</Aside>
+
+## See also
+
+- [Slide rules for AI agents](../slides-for-ai/): the rules to hand an AI agent before it writes slides.
+- [Authoring Modes: Slides](../../../architecture/authoring-modes/#slides): the row-by-row comparison.
+- [Mode ⊥ Render Pipeline](../../../architecture/mode-render-pipeline/): why Slides is the one Mode with its own render pipeline.
+- [The authoring model](../../../architecture/authoring-model/): the one loop every Mode shares.

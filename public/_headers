@@ -1,0 +1,71 @@
+# Security headers — served by Cloudflare Pages (static deploy).
+# These are the transport/origin backstop the security model assumes
+# (knowledge-base/01-working/dd-2026-06-25-transport-network-security.md).
+#
+# PARITY: the container/self-hosted image ports THIS SAME header set into nginx
+# (nginx-security-headers.conf, included by nginx.conf) so a non-Cloudflare deploy
+# is not headerless. Keep the two in sync — if you edit the CSP here, mirror it
+# in nginx-security-headers.conf (there is a parity check in the docker guide).
+# Fonts are self-hosted (public/fonts + @font-face in Layout.astro); ordinary opaque
+# Slides surfaces embed those same files as data: fonts so package/offline playback
+# avoids cross-origin requests. No remote font host is allowed.
+#
+# The CSP script-src uses HASHES for the inline scripts the build emits plus one
+# canonical controlled Presenter Reveal runtime, avoiding script 'unsafe-inline'.
+# These hashes are tied to Astro, the early-capability/theme scripts, Reveal, and
+# the controlled initializer — REGENERATE after any of those bytes change:
+#     bun run build && bun run csp:hashes
+# then paste the printed script-src here. CSP applies on Cloudflare Pages
+# only (not `astro dev`/`preview`); verify on a preview deploy.
+#
+# img-src is deliberately 'self' data: blob: (NO remote https:). Untrusted
+# scenario content is rendered via {@html}, and a remote <img src> auto-loads
+# with zero clicks — a beacon/exfiltration channel. Locking images to local +
+# inline data/blob kills that vector at the browser layer; sanitize.ts enforces
+# the same at the sink. Do NOT re-add https: here without revisiting that risk.
+# (connect-src keeps https: for Marketplace fetches and wss: for configured/public
+# collaboration signaling/relay sockets; imported content still crosses the safety gate.)
+#
+# YOUTUBE (owner decision 2026-08-16). Video Mode's remote provider needs two
+# origins, and they were deliberately weighed rather than waved through:
+#   • frame-src https://www.youtube-nocookie.com — the player, in a CROSS-ORIGIN
+#     frame. It cannot read this document or its storage. Low risk.
+#     www.youtube.com is listed too because the API redirects some embeds there.
+#   • script-src https://www.youtube.com — the IFrame API, which runs IN this
+#     origin. Timed hotspots need getCurrentTime(), and only the API provides it,
+#     so the frame alone cannot carry the feature.
+# What this does NOT grant: a Scenario author cannot run their own code. They
+# control only the video URL, which videoScene.ts validates against the YouTube
+# host allow-list; the API script URL is hardcoded. The trust being extended is
+# in GOOGLE's script, not in whoever sent you the Scenario.
+# Isolating the script in a sandboxed same-site document was spiked and does NOT
+# work: without allow-same-origin the API loads but the player never becomes
+# ready (opaque origin, no storage), and with allow-same-origin the frame can
+# reach parent storage anyway. A genuinely sealed version needs a separate
+# hostname; revisit that if this origin ever holds more than local Scenarios.
+# Nothing is requested before the existing "Load video" consent gate.
+#
+# The sandboxed Slides <iframe srcdoc> inherits this CSP. Only the byte-exact,
+# target-only controlled Presenter Reveal runtime is hash-authorized; ordinary
+# dynamic full-deck initialization and arbitrary authored scripts remain blocked.
+# The frame stays opaque (`allow-scripts` without `allow-same-origin`).
+
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com 'sha256-4D/qWRz7hmynAmNk2ZtD8em9y/Uav55PwY3v/CX9S6Q=' 'sha256-6A1oY1HpwIWD6QvIsr6RJnkiqyH8kn+WIRp+VmR/M6Q=' 'sha256-eIXWvAmxkr251LJZkjniEK5LcPF3NkapbJepohwYRIc=' 'sha256-i4/WFeyhgWPS1jKIucivj/q9sMfztszxyaKTr+0mAxc=' 'sha256-Q2BPg90ZMplYY+FSdApNErhpWafg2hcRRbndmvxuL/Q=' 'sha256-QzWFZi+FLIx23tnm9SBU4aEgx4x8DsuASP07mfqol/c=' 'sha256-U7a72oKuFFz8D7GUHLA1NZ0ciymHmDOc9T9aVDg2rWU=' 'sha256-S06ZRjTDEKzYsu9Vs56y70xZPHl/g9w78Vzjgn92ZYQ=' 'sha256-Wh6p+JJxIbnN556pLUuFKzAv1KSYxgIKrtetF2W30Ko=' 'sha256-zuFYLkMF1ufXkqkyWE9P8IKW2Wtxh2WoXbsZMrOfB04='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https: wss:; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+
+/build-info.json
+  Cache-Control: no-store
+
+/LICENSE.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache
+
+/THIRD-PARTY-NOTICES.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache

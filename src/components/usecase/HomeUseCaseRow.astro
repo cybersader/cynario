@@ -1,0 +1,65 @@
+---
+import { getStarterCoordinate, type UseCase } from './cases';
+import SiteNavIcon from '@/components/SiteNavIcon.astro';
+
+interface Props {
+  useCase: UseCase;
+}
+
+const { useCase } = Astro.props;
+const starter = getStarterCoordinate(useCase.example.availability);
+const starterHref = starter
+  ? `/scenario?${new URLSearchParams({ source: starter.sourceId, id: starter.entryId })}`
+  : undefined;
+---
+
+<article
+  class="group relative flex min-h-16 items-center gap-3 border-t border-border-strong pl-0.5 pr-1 sm:gap-4"
+  data-use-case-card="home"
+  data-use-case-slug={useCase.slug}
+>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="h-[22px] w-[22px] shrink-0 text-accent-mark"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <Fragment set:html={useCase.icon} />
+  </svg>
+  <!-- The example owns the bottom padding so its hit area never covers the title. -->
+  <div class="flex min-w-0 flex-col items-start gap-0.5 pt-6">
+    <h3 class="text-base font-semibold leading-tight tracking-[-0.02em]">
+      <a
+        href={`/use-cases/${useCase.slug}`}
+        class="absolute inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-mark"
+        data-home-case-detail
+      >
+        <span class="sr-only">{useCase.title}</span>
+      </a>
+      <span
+        class="underline decoration-border-strong underline-offset-4 group-hover:text-accent-strong"
+        aria-hidden="true">{useCase.title}</span
+      >
+    </h3>
+    {
+      starterHref ? (
+        <a
+          href={starterHref}
+          class="relative z-[1] flex min-h-11 min-w-11 items-start gap-1.5 rounded pb-6 text-[13px] leading-5 font-semibold text-accent-strong hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-mark"
+          data-home-case-starter
+          aria-label={`Marketplace: ${useCase.example.title}`}
+        >
+          <SiteNavIcon name="marketplace" class="mt-0.5 size-4 shrink-0 stroke-[1.65]" />
+          <span>{useCase.example.title}</span>
+        </a>
+      ) : (
+        <p class="pb-6 text-[13px] leading-5 text-fg-muted">{useCase.example.title}</p>
+      )
+    }
+  </div>
+</article>

@@ -1,0 +1,21 @@
+step,scene_id,scene,mode,entered_at,duration_seconds,row_type,item_id,label,value,previous_value
+,,,,,,scenario,contentVersion,Scenario version,1.2,
+,,,,,,scenario,title,Scenario title,Synthetic clinic outage drill,
+,,,,,,run,id,Run id,40000000-0000-4000-8000-000000000004,
+,,,,,,run,kind,Run kind,presented,
+,,,,,,run,startedAt,Run started,2026-10-05T14:00:00.000Z,
+,,,,,,run,audience,Audience,observer-safe,
+1,alert,Overnight alert,decision,2026-10-05T14:00:00.000Z,840,step,alert,Scene shown,"The imaging server is locked.
+- 6 patients booked
+What first?",
+1,alert,Overnight alert,decision,2026-10-05T14:00:00.000Z,840,choice,isolate,Choice made,Isolate the server now,
+2,scope,Scope the damage,slides,2026-10-05T14:14:00.000Z,660,step,scope,Scene shown,,
+2,scope,Scope the damage,slides,2026-10-05T14:14:00.000Z,660,slide,1,Slide 1 of 3,What we know,
+2,scope,Scope the damage,slides,2026-10-05T14:14:00.000Z,660,slide,2.1,Slide 2.1 of 3,Unknowns part one,
+2,scope,Scope the damage,slides,2026-10-05T14:14:00.000Z,660,slide,2.2,Slide 2.2 of 3,Unknowns part two,
+2,scope,Scope the damage,slides,2026-10-05T14:14:00.000Z,660,slide,3,Slide 3 of 3,Who needs to hear,
+2,scope,Scope the damage,slides,2026-10-05T14:14:00.000Z,660,choice,next,Choice made,(label not included: not recorded as shown),
+3,owner,Who owns the call,decision,2026-10-05T14:25:00.000Z,960,step,owner,Scene shown,Type who owns the call.,
+3,owner,Who owns the call,decision,2026-10-05T14:25:00.000Z,960,choice,typed,Choice made,Answer,
+4,reopen,Clinic reopens on paper,decision,2026-10-05T14:41:00.000Z,360,step,reopen,Ending Scene,Imaging restarts at 11:40.,
+,reopen,Clinic reopens on paper,,2026-10-05T14:47:00.000Z,2820,outcome,outcome,Contained with paper fallback,"Successful outcome, score 80, Ready",

@@ -1,0 +1,101 @@
+---
+title: Portainer
+description: Deploy Cynario as a Portainer stack, with the org config mounted from a file on the host.
+sidebar:
+  label: Portainer
+  order: 7
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Portainer deploys Cynario as a **stack**: the same Compose file as the
+[Docker guide](/cynario/guides/self-hosting/docker/), pasted into Portainer's web
+editor. This is the easiest route on a Docker host you manage through a UI (a NAS
+add-on, a home server, a small VM).
+
+## Deploy the stack
+
+<Steps>
+
+1. In Portainer: **Stacks → Add stack**. Name it `cynario`.
+
+2. Paste this into the **Web editor**:
+
+   ```yaml
+   services:
+     cynario:
+       image: ghcr.io/cybersader/cynario:0.9.0-alpha.1
+       ports:
+         - '8080:80'
+       restart: unless-stopped
+       # Uncomment to pin your org config (see step 3):
+       # volumes:
+       #   - /opt/cynario/config.json:/usr/share/nginx/html/config.json:ro
+   ```
+
+   <Aside type="note" title="Private image? Add a registry first">
+     While the image is pre-launch, add your GHCR credential under **Registries → Add registry →
+     Custom** (`ghcr.io`, your GitHub username, a **classic** token with `read:packages`), then
+     select it when deploying.
+   </Aside>
+
+3. **To pin an org config:** put `config.json` on the host first (Portainer's editor
+   can't create host files), then uncomment the `volumes` block:
+
+   ```bash
+   # on the Docker host
+   sudo mkdir -p /opt/cynario
+   sudo tee /opt/cynario/config.json >/dev/null <<'JSON'
+   {
+     "sources": [
+       { "type": "url", "url": "https://intranet.example/marketplace/index.json", "name": "Acme Internal", "trust": "org" }
+     ],
+     "defaults": { "officialSourceEnabled": false }
+   }
+   JSON
+   ```
+
+4. **Deploy the stack.** When the container is _running_, open
+   `http://YOUR-HOST-IP:8080`.
+
+</Steps>
+
+<Aside type="caution" title="Create the file before you mount it">
+  A bind-mount to a non-existent host path makes Docker create a **directory** there, which shadows
+  `config.json`. Always create `/opt/cynario/config.json` before deploying the stack with the volume
+  enabled.
+</Aside>
+
+## Verify
+
+Use Portainer's **Console** (or SSH to the host):
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/       # → 200
+curl -sI http://localhost:8080/ | grep -i content-security-policy     # → the CSP
+curl -s http://localhost:8080/config.json | head                      # → your JSON, or 404
+```
+
+The pinned source appears in the marketplace, badged _Pinned by your org_. Before attaching or
+replacing an internet-facing route, run the [production-origin
+checklist](/cynario/guides/self-hosting/production-deployment/#verify-the-production-origin).
+
+## Notes
+
+- **Updating the image:** change the tag in the stack editor and **Update the stack**
+  (Portainer re-pulls). Pin an exact version (`0.9.0-alpha.1`) rather than a moving
+  tag for reproducible deploys.
+- **TLS / SSO:** add an authenticating reverse proxy (Nginx Proxy Manager, Traefik,
+  oauth2-proxy) in front: the app stays on the internal Docker network. See the
+  [SSO & TLS section](/cynario/guides/self-hosting/docker/#sso--tls-in-front).
+- **Config changes:** edit the host `config.json` and reload the browser: no restart
+  needed (served `no-store`).
+
+## Troubleshooting
+
+| Symptom                              | Fix                                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| Pull fails on a private image        | Add the GHCR registry credential and select it on deploy.                            |
+| Config not applied                   | Verify the container path is exactly `/usr/share/nginx/html/config.json`, read-only. |
+| Directory where the config should be | Create the host file first, then redeploy.                                           |
+| Headers missing                      | If you added a proxy, make sure it passes response headers through.                  |

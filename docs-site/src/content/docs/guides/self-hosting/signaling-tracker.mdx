@@ -1,0 +1,213 @@
+---
+title: Signaling tracker
+description: "Self-host a WebSocket BitTorrent-tracker relay for Trystero's P2P signaling: the exact compose file this was tested with, and the commands that verified it."
+sidebar:
+  label: Signaling tracker
+  order: 4
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import StatusPill from '../../../../components/StatusPill.astro';
+
+**Status:** <StatusPill status="shipped" />: this container is built and
+verified (see [what was tested](#what-was-tested) below). Read the
+[deployment map](/cynario/guides/self-hosting/deployment-map/) first if you
+haven't: most deployments need none of this.
+
+<Aside type="tip" title="Do you actually need this?">
+  Cynario's P2P layer ([Trystero](https://github.com/dmotz/trystero)) rendezvous-es peers through a
+  small set of **public** signaling trackers by default: the zero-infra option, and it already
+  works on most networks. Self-host your own only if you want signaling metadata (room ids, peer
+  IPs, connection timing: never scenario content, which is always end-to-end encrypted) to stay on
+  infrastructure you control, or the public trackers are blocked on your network. "Hopefully never"
+  is a completely reasonable answer here.
+</Aside>
+
+## What this actually is
+
+Trystero's default strategy rendezvous-es peers over the **BitTorrent
+tracker protocol**: specifically the WebSocket variant browsers can speak
+directly (the same mechanism [WebTorrent](https://webtorrent.io) uses). A
+tracker never sees scenario content and never joins the WebRTC data channel
+itself; it only helps two browsers find each other, the same way a
+BitTorrent tracker helps two clients find each other for a torrent swarm.
+
+The container here runs [`bittorrent-tracker`](https://www.npmjs.com/package/bittorrent-tracker):
+the exact npm package the WebTorrent ecosystem is built on: with its
+WebSocket listener enabled.
+
+## Run it
+
+Start at the root of the [public repository](https://github.com/cybersader/cynario).
+The Compose file is in `relays/signaling-tracker/`.
+
+<Steps>
+
+1. **Open the service directory:**
+
+   ```bash
+   cd cynario/relays/signaling-tracker
+   ```
+
+2. **Bring it up:**
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. **Point Cynario at it**: add a `collab.trackerUrls` entry to your mounted
+   `cynario.config.json` (see [the config.json reference](/cynario/guides/self-hosting/#the-configjson-reference)):
+
+   ```json title="cynario.config.json"
+   {
+     "collab": {
+       "trackerUrls": ["ws://your-host:8000"]
+     }
+   }
+   ```
+
+   Use `wss://your-host` instead if this sits behind a TLS-terminating
+   proxy. This **replaces** Trystero's public tracker defaults entirely for
+   every live session on this deploy. It does not add alongside them.
+
+</Steps>
+
+## Verify Cynario is actually using it
+
+```bash
+curl -s http://localhost:8080/config.json | grep trackerUrls   # your deploy's origin
+```
+
+Then start a live session from that deploy (Share modal → "Start live
+session") and check your browser's devtools Network tab, filtered to WS: the
+only WebSocket connection should be to your tracker's host, not to any
+`nostr`/`relay.*` public host. That's the same check this page's own
+automated proof (below) makes with Playwright's WebSocket instrumentation
+instead of a human reading devtools.
+
+```yaml title="relays/signaling-tracker/docker-compose.yml"
+services:
+  cynario-tracker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '${TRACKER_PORT:-8000}:8000'
+    restart: unless-stopped
+    healthcheck:
+      test:
+        ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://localhost:8000/stats.json']
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+```
+
+<Aside type="note" title="Prefer the guided wizard?">
+
+```bash
+bun run setup:self-host -- --non-interactive --with-tracker --tracker-port=8000
+```
+
+Emits the same `Dockerfile.tracker` + `docker-compose.tracker.yml` alongside
+your app config, plus this page's verify commands as a printed checklist.
+
+</Aside>
+
+## What was tested
+
+Executed in this session, not just documented: the exact commands:
+
+```bash
+docker compose up -d --build
+```
+
+```bash
+# 1. Container reports healthy
+docker compose ps
+# → cynario-tracker ... Up ... (healthy)
+
+# 2. Stats endpoint responds
+curl -s http://localhost:8000/stats.json
+# → {"torrents":0,"activeTorrents":0,"peersAll":0, ...}
+
+# 3. An HTTP announce is accepted and answered (bencoded tracker response)
+curl -s "http://localhost:8000/announce?info_hash=%01%02%03%04%05%06%07%08%09%10%11%12%13%14%15%16%17%18%19%20&peer_id=%01%02%03%04%05%06%07%08%09%10%11%12%13%14%15%16%17%18%19%20&port=6881&uploaded=0&downloaded=0&left=0&compact=1&event=started"
+# → d8:completei1e10:incompletei0e8:intervali600e5:peers6:...6:peers60:e
+
+# 4. The WebSocket upgrade Trystero actually uses succeeds (raw handshake probe)
+python3 -c "
+import socket
+s = socket.create_connection(('localhost', 8000), timeout=3)
+s.sendall((
+  'GET / HTTP/1.1\r\nHost: localhost:8000\r\nUpgrade: websocket\r\n'
+  'Connection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n'
+  'Sec-WebSocket-Version: 13\r\n\r\n'
+).encode())
+print(s.recv(1024).decode())
+"
+# → HTTP/1.1 101 Switching Protocols
+#   Upgrade: websocket
+#   Connection: Upgrade
+#   Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
+```
+
+All four passed against the compose file above, built and run with
+`docker compose up -d --build` exactly as documented. The 101 response with
+a valid `Sec-WebSocket-Accept` (matching the RFC 6455 handshake for the
+given nonce) is the concrete proof this tracker accepts the same connection
+Trystero's browser code opens.
+
+### The app-side integration (closed this pass)
+
+The gap above: "wiring Cynario's own P2P layer to a custom tracker URL":
+is now closed. Two real Trystero clients (two independent Playwright
+browser contexts, `scripts/collab-e2e.ts --self-hosted-tracker`) completed a
+full live-collaboration session: join, bidirectional scenario sync,
+presence: through this exact container, no public infrastructure involved:
+
+```bash
+docker compose up -d --build   # this container
+bun scripts/collab-e2e.ts -- --self-hosted-tracker ws://localhost:8000
+```
+
+```
+✓ both sides connected (2 avatars, "Live" indicator up)
+✓ B's title updated live from A's edit
+✓ A's title updated live from B's edit
+→ verifying signaling went through the self-hosted tracker only…
+  [A] websocket connections observed: ["ws://localhost:8000/"]
+  [B] websocket connections observed: ["ws://localhost:8000/"]
+✓ both sides signaled exclusively through the self-hosted tracker (no public relay contacted)
+```
+
+That last assertion is the honest core of the proof: it comes from
+Playwright's own `page.on('websocket')` network instrumentation (real
+traffic observation), not an app-added log line: it fails the run if
+signaling ever reached a public Nostr relay host, proving the strategy
+switch in `src/lib/p2p/collabTransport.ts` (Nostr → `@trystero-p2p/torrent`,
+this container's actual protocol) really took effect rather than merely
+being reachable. Green three consecutive runs, per the project's collab E2E
+gate. The public-path E2E (no config, Trystero's default Nostr relays) was
+re-run alongside this and stayed green: self-hosting the tracker changes
+nothing about the zero-infra default.
+
+**Still not exercised:** signaling metadata across two genuinely separate
+networks (this proof runs both browser contexts on one host talking to a
+tracker also on that host): the tracker/WebRTC protocol pieces proven here
+don't change with network topology, but a cross-network run wasn't done in
+this pass.
+
+## Troubleshooting
+
+| Symptom                                               | Likely cause                                                      | Fix                                                                                                                                |
+| ----------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `stats.json` returns nothing / connection refused     | Container isn't healthy yet                                       | `docker compose logs -f`: it listens within a second or two of start.                                                             |
+| Clients behind a corporate proxy still can't reach it | The tracker needs a public or routable address, same as any relay | Put it behind the same TLS-terminating reverse proxy pattern as [SSO gate](/cynario/guides/enterprise/sso-gate/) and use `wss://`. |
+| Port 8000 already in use                              | Something else is bound to it                                     | Set `TRACKER_PORT=9000 docker compose up -d --build`.                                                                              |
+
+## See also
+
+- [The deployment map](/cynario/guides/self-hosting/deployment-map/), when you need this vs. any other piece.
+- [TURN server](/cynario/guides/self-hosting/turn-server/): the other optional relay, for hard-NAT WebRTC.
+- [Sharing & live collaboration](/cynario/guides/collaboration/): the participant-facing transport and metadata boundaries.

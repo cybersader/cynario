@@ -1,0 +1,229 @@
+---
+title: TURN server
+description: 'Self-host a coturn TURN relay for hard-NAT WebRTC with restricted peer destinations, allocation quotas and a pinned container image.'
+sidebar:
+  label: TURN server
+  order: 5
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import StatusPill from '../../../../components/StatusPill.astro';
+
+**Status:** <StatusPill status="shipped" />: the relay recipe has historical runtime
+verification (see [what was tested](#what-was-tested) below). Read the
+[deployment map](/cynario/guides/self-hosting/deployment-map/) first if you
+haven't: most deployments need none of this.
+
+<Aside type="tip" title="Do you actually need this?">
+  Most networks complete a direct or STUN-assisted WebRTC connection with no relay at all. TURN only
+  matters on **hard NATs**: symmetric NAT, or a corporate firewall that blocks unsolicited inbound
+  UDP, where a direct connection can't be established. "Hopefully never" is a fine answer. TURN sees
+  connection **metadata** (timing, volume, IP addresses) as it relays bytes: it never sees
+  plaintext; the WebRTC data channel stays end-to-end encrypted regardless of who relays it.
+</Aside>
+
+## Run it
+
+Start at the root of the [public repository](https://github.com/cybersader/cynario).
+The Compose file is in `relays/turn/`.
+
+<Steps>
+
+1. **Open the service directory and copy the config template:**
+
+   ```bash
+   cd cynario/relays/turn
+   cp turnserver.conf.example turnserver.conf
+   ```
+
+2. **Edit `turnserver.conf`**: at minimum, set a real password and (almost
+   always, since you're behind NAT) `external-ip`:
+
+   ```
+   external-ip=YOUR.PUBLIC.IP.ADDRESS
+   realm=your-org.example
+   user=cynario:CHANGE-ME-a-strong-password
+   ```
+
+   Without `external-ip`, coturn hands clients its container-internal
+   address and nothing outside the host can reach the relay. This is the
+   single most common "TURN doesn't work" cause.
+
+3. **Bring it up:**
+
+   ```bash
+   docker compose up -d
+   ```
+
+4. **Point Cynario at it**: add a `collab.turn` entry to your mounted
+   `cynario.config.json` (see [the config.json reference](/cynario/guides/self-hosting/#the-configjson-reference)),
+   matching the `user=`/`realm=` you just set in `turnserver.conf`:
+
+   ```json title="cynario.config.json"
+   {
+     "collab": {
+       "turn": {
+         "urls": ["turn:your-host:3478"],
+         "username": "cynario",
+         "credential": "CHANGE-ME-a-strong-password"
+       }
+     }
+   }
+   ```
+
+   Unlike `collab.trackerUrls`, this **adds** to Trystero's default STUN
+   servers rather than replacing anything: TURN is a fallback for hard NATs,
+   not a signaling channel, so it applies regardless of whether you've also
+   self-hosted the [signaling tracker](/cynario/guides/self-hosting/signaling-tracker/).
+
+</Steps>
+
+```yaml title="relays/turn/docker-compose.yml"
+services:
+  cynario-turn:
+    image: coturn/coturn:4.19.2-r0
+    restart: unless-stopped
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+    command: ['-c', '/etc/coturn/turnserver.conf']
+    ports:
+      - '3478:3478/udp'
+      - '3478:3478/tcp'
+      - '5349:5349/udp'
+      - '5349:5349/tcp'
+      - '49160-49200:49160-49200/udp'
+```
+
+<Aside type="note" title="Prefer the guided wizard?">
+
+```bash
+bun run setup:self-host -- --non-interactive --with-turn --turn-external-ip=YOUR.IP
+```
+
+Emits `docker-compose.turn.yml` + a filled-in `turnserver.conf` alongside your
+app config (generating a random password if you don't pass `--turn-password`),
+plus this page's verify commands as a printed checklist.
+
+</Aside>
+
+## Keep the peer restrictions
+
+The TURN credential is public to every browser that loads `config.json`, so keep
+`no-multicast-peers` and all `denied-peer-ip` entries: the server must refuse internal
+destinations even for authenticated clients. If a private peer is genuinely required,
+add a narrowly scoped `allowed-peer-ip` exception for that address rather than removing
+the deny ranges; explicit allowances override matching denials.
+
+The default caps simultaneous allocations at `total-quota=120` across the server. Every
+browser shares one TURN account, so no per-user quota is set: it would cap the whole site.
+Each relayed participant uses about one allocation, so raise the limit for larger sessions
+and widen the relay port range in both files if needed.
+The image is pinned to coturn's [4.19.2-r0 release](https://github.com/coturn/coturn/releases/tag/docker/4.19.2-r0).
+
+## Escape hatch: TURN REST API credentials
+
+The recipe above uses one static long-term-credential user: the simplest
+thing that works, fine for a single org's relay. Once one shared password
+stops fitting your operational model (rotating credentials, per-session
+scoping), swap to coturn's TURN REST API model instead: replace `user=` /
+`lt-cred-mech` with `use-auth-secret` + `static-auth-secret=`, and mint
+short-lived, per-session credentials from whatever mints them for your
+deployment. See [coturn's own docs](https://github.com/coturn/coturn/wiki/turnserver)
+for the exact directives, not needed to get a working relay, only once
+scale demands it.
+
+## What was tested
+
+The historical checks below predate the image pin, peer restrictions and allocation
+quotas above. They do not verify those new defaults; recheck your deployment with
+publicly routable peers, since private and loopback peer destinations are now denied.
+
+```bash
+docker compose up -d
+```
+
+```bash
+# 1. Container comes up and discovers the configured realm
+docker compose logs
+# → INFO: Default realm: cynario.test   (or whatever you set)
+
+# 2. A real STUN binding request gets a reflexive address back
+docker compose exec cynario-turn turnutils_stunclient -p 3478 127.0.0.1
+# → INFO: IPv4. UDP reflexive addr: 127.0.0.1:41901
+
+# 3. A full TURN allocation, authenticated against the configured
+#    long-term credential, succeeds end to end
+docker compose exec cynario-turn turnutils_uclient -v -y -n 1 -u cynario -w cynariotest 127.0.0.1
+# → allocate sent / allocate response received / success
+#   IPv4. Received relay addr: <ip>:<port>
+#   channel bind sent / cb response received / success
+```
+
+All three passed. `turnutils_stunclient` and `turnutils_uclient` ship
+inside the official `coturn/coturn` image: no separate tooling to install.
+The allocate + channel-bind success is the concrete proof this server
+authenticates and hands out a working relay address, which is the whole job
+of a TURN server.
+
+**Not fully tested:** end-to-end data relay between two independent peers
+across two real, separate networks (this environment's sandboxed networking
+loops the relay address back to itself rather than a genuinely external
+client, so the bandwidth/echo portion of `turnutils_uclient` reported no
+received bytes: the allocate/auth/bind path above is what actually proves
+the server works; a real cross-network test needs two genuinely separated
+network paths).
+
+### The app-side integration (partially closed this pass)
+
+Cynario's P2P layer now HAS a config path to this server:
+`collab.turn` in `cynario.config.json` flows straight into Trystero's
+`turnConfig` (`src/lib/p2p/collabTransport.ts`), which `@trystero-p2p/core`
+adds to its default STUN servers for every `RTCPeerConnection` it creates:
+verified by a unit test (`collabTransport.test.ts`) asserting the exact
+shape produced from a `collab.turn` config. Before the hardening above, the
+coturn container also authenticated and handed out a working relay address
+(the STUN + `turnutils_uclient` allocate/auth sequence above).
+
+**Was not proven at the time:** a live Cynario collaboration session's real
+`RTCPeerConnection` actually picking this TURN entry up mid-session and
+completing a **TURN-relayed** data channel between two peers. Two reasons
+this was stated as unprovable in that pass rather than silently skipped:
+(1) on one sandboxed host, both browser contexts can always reach each
+other directly or via STUN, so even a correctly-wired TURN server has no
+reason to be selected: proving relay _usage_ needs either two genuinely
+separate networks or forcing `iceTransportPolicy: 'relay'`, neither of
+which that pass did; (2) the config-shape plumbing (proven) and the server
+itself (proven) are the two pieces that can be verified independently on
+one host: the third piece (an actual relayed session) needs a cross-network
+setup or an explicit relay-only ICE policy.
+
+### Now proven: real cross-network relay (`test-rig/`)
+
+The gap above is closed. `test-rig/` (a self-contained sibling to
+`relays/`, not part of any production image) drives two independent
+Playwright browser sessions that can only reach each other through a real
+NAT hop, plus a second scenario that adds `testOnlyIceTransportPolicy:
+'relay'` (a test-only field on `collab`, default off everywhere else) to
+force every `RTCPeerConnection` to relay-only ICE candidates: a session
+can only complete under that policy if TURN relay genuinely works. Both
+scenarios pass, and the relay scenario's pass is cross-checked against
+coturn's own log showing ≥2 distinct sessions that completed a real
+`ALLOCATE`. Run it with `bun run test:nat`; see `test-rig/README.md` for
+the exact topology (and an honest note on the one adaptation this dev
+sandbox's rootless Docker networking forced on the container boundary:
+the NAT/TURN behavior being proven is unaffected).
+
+## Troubleshooting
+
+| Symptom                                                   | Likely cause                                                                              | Fix                                                                                                                        |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Clients can allocate locally but can't relay from outside | `external-ip` isn't set or is wrong                                                       | Set it to the address clients actually reach the host on (public IP, or your reverse-proxy's address).                     |
+| `403`/auth failures                                       | Username/password in your app's ICE config doesn't match `turnserver.conf`                | Confirm both sides use the exact same `user`/`realm`, or move to the TURN REST API model above.                            |
+| Works on your LAN, fails for remote users                 | The relay port range (`49160-49200` by default) isn't reachable through your firewall/NAT | Forward that UDP range (and 3478) to the host, or widen it: must match in both `docker-compose.yml` and `turnserver.conf`. |
+| High bandwidth bill                                       | TURN relays real bytes for every hard-NAT session                                         | Expected: TURN moves session ciphertext through infrastructure you operate. Scope who can use it if cost matters.          |
+
+## See also
+
+- [The deployment map](/cynario/guides/self-hosting/deployment-map/), when you need this vs. any other piece.
+- [Signaling tracker](/cynario/guides/self-hosting/signaling-tracker/): the other optional relay, for peer rendezvous.
+- [Sharing & live collaboration](/cynario/guides/collaboration/): the participant-facing transport and metadata boundaries.

@@ -1,0 +1,271 @@
+---
+import AppThemeBoot from '@/components/AppThemeBoot.astro';
+import '../styles/tokens.css';
+import { VISIT_PREFIX, VISIT_TTL_MS } from '@/lib/protectedNavigation';
+import protectedArrival from '@/lib/protectedArrival.js?raw';
+import { PUBLIC_OG_IMAGE, PUBLIC_SITE_NAME, homeStructuredData } from '@/lib/publicSeo';
+import { publicCanonical } from '@/lib/publicSeoPaths';
+
+interface Props {
+  title: string;
+  description?: string;
+  appendBrand?: boolean;
+  protectedPage?: 'campaign' | 'player';
+}
+
+const {
+  title,
+  description = 'Graph-based scenario creator and player for interactive learning',
+  appendBrand = true,
+  protectedPage,
+} = Astro.props;
+const pageTitle = appendBrand ? `${title} | Cynario` : title;
+// Allowlisted pages get canonical and social tags; every other page (app,
+// mockup, dev, 404) is kept out of search with noindex but stays crawlable.
+const canonical = publicCanonical(Astro.url);
+const structuredData = canonical ? homeStructuredData(canonical) : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    {protectedPage && <meta name="referrer" content="no-referrer" />}
+    {
+      protectedPage && (
+        <script
+          is:inline
+          data-protected-page={protectedPage}
+          data-visit-prefix={VISIT_PREFIX}
+          data-visit-ttl={VISIT_TTL_MS}
+          set:html={protectedArrival}
+        />
+      )
+    }
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    {
+      canonical && (
+        <>
+          <link rel="canonical" href={canonical} />
+          <meta property="og:title" content={pageTitle} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={PUBLIC_SITE_NAME} />
+          <meta property="og:image" content={PUBLIC_OG_IMAGE.url} />
+          <meta property="og:image:width" content={String(PUBLIC_OG_IMAGE.width)} />
+          <meta property="og:image:height" content={String(PUBLIC_OG_IMAGE.height)} />
+          <meta property="og:image:alt" content={PUBLIC_OG_IMAGE.alt} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
+    {!canonical && <meta name="robots" content="noindex" />}
+    {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
+
+    <!-- PWA -->
+    <meta name="theme-color" content="#0d96e9" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Fonts — self-hosted (public/fonts/*.woff2). No CDN: works air-gapped
+         and keeps the CSP free of external font hosts. @font-face is declared
+         in the global <style> block below. Inter/JetBrains Mono are variable
+         woff2s (one file per family per subset) covering the used weights. -->
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <AppThemeBoot />
+    <!-- Warm the deploy-config cache app-wide: boot-fetch the mounted, same-origin
+         /config.json (fail-safe → the public app on 404). Bundled module (served
+         'self', so no CSP inline hash). Consumers read the cache / await init.
+         Also applies the two page-agnostic branding/defaults effects here (title
+         brand + the --accent token via the CSSOM, never a raw <style> string;
+         theme default for a genuinely fresh visit only) — fail-safe: no config
+         or no matching key is a no-op, so an absent/invalid config leaves the
+         page byte-exactly as it renders today. Logo/product-name swap in the
+         shared header/footer lives in SiteLayout.astro (only pages that render
+         one have that markup). -->
+    <script>
+      import { initDeployConfig } from '@/lib/deployConfig';
+      import { deployPageTitle } from '@/lib/deployPageTitle';
+      import { applyDeployThemeDefault, initTheme } from '@/stores/themeStore';
+
+      import { pruneProtectedVisits } from '@/lib/protectedNavigation';
+      import { installSiteTelemetry } from '@/lib/telemetry/startup';
+
+      installSiteTelemetry();
+      initTheme();
+      pruneProtectedVisits();
+      void initDeployConfig().then((cfg) => {
+        applyDeployThemeDefault(cfg);
+
+        document.title = deployPageTitle(document.title, cfg?.branding?.productName);
+
+        const accent = cfg?.branding?.accent;
+        if (accent) {
+          // A validated "R G B" token string (deployConfig's cleanAccent) set via
+          // the CSSOM — one custom-property VALUE, never a parsed stylesheet, so
+          // this can't smuggle in extra declarations even if clamping regressed.
+          document.documentElement.style.setProperty('--accent', accent);
+        }
+      });
+    </script>
+  </head>
+  <body class="bg-canvas text-fg min-h-screen transition-colors">
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  /* Self-hosted fonts — Inter + JetBrains Mono (variable woff2, latin + latin-ext).
+     Bundled under public/fonts so a container / air-gapped deploy makes ZERO
+     external font requests and the CSP needs no Google Fonts hosts. Weight ranges
+     match the app's used weights (Inter 400–700, JetBrains Mono 400–500). */
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/inter-latin.woff2') format('woff2');
+    unicode-range:
+      U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+      U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/inter-latin-ext.woff2') format('woff2');
+    unicode-range:
+      U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+      U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+      U+A720-A7FF;
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+    unicode-range:
+      U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+      U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    src: url('/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+    unicode-range:
+      U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+      U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+      U+A720-A7FF;
+  }
+
+  /* Base styles */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  code,
+  pre {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Custom scrollbar — token-coloured; the tokens swap under .dark, so one
+     set of rules covers light and dark. Scoped to this document: the Slides
+     iframe is a separate document.
+
+     VIEWPORT: the standard properties on the root element are the ones the
+     CSS Scrollbars spec applies to the viewport scrollbar (Firefox, and
+     Chromium 121+, which then ignores ::-webkit-scrollbar for it).
+
+     INNER PANES: scrollbar-color inherits, and Chromium 121+ drops
+     ::-webkit-scrollbar styling on any element whose scrollbar-color or
+     scrollbar-width is not auto. body resets scrollbar-color to auto so every
+     pane inherits auto and keeps the 8px rounded ::-webkit-scrollbar below
+     (scrollbar-width does not inherit, so it needs no reset). */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--border-strong)) transparent;
+  }
+
+  body {
+    scrollbar-color: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--border-strong));
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--fg-faint));
+  }
+
+  /* Svelte Flow canvas follows the theme token (light = near-white, dark = zinc-950).
+     !important beats @xyflow's own .svelte-flow rule, which loads after this. */
+  .svelte-flow {
+    background-color: rgb(var(--canvas)) !important;
+  }
+
+  /* SvelteFlow zoom controls + minimap: themed on desktop, hidden on mobile
+     (pinch-zoom is native and they just clutter a small screen). */
+  .svelte-flow__controls-button {
+    background-color: rgb(var(--surface)) !important;
+    border-bottom-color: rgb(var(--border)) !important;
+    color: rgb(var(--fg)) !important;
+  }
+  .svelte-flow__controls-button:hover {
+    background-color: rgb(var(--surface-2)) !important;
+  }
+  .svelte-flow__controls-button svg {
+    fill: currentColor;
+  }
+  .svelte-flow__minimap {
+    background-color: rgb(var(--surface)) !important;
+    border: 1px solid rgb(var(--border));
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .svelte-flow__minimap-mask {
+    fill: rgb(var(--canvas));
+    fill-opacity: 0.55;
+  }
+  .svelte-flow__attribution {
+    display: none;
+  }
+  /* Hide the minimap on touch DEVICES (not narrow desktop windows) — mobile uses
+     pinch-zoom and a small screen has no room for it. */
+  @media (pointer: coarse) {
+    .svelte-flow__minimap {
+      display: none !important;
+    }
+  }
+</style>

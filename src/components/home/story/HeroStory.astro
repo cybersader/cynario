@@ -1,0 +1,30 @@
+---
+import StoryCanvas from './StoryCanvas.astro';
+import StoryPreview from './StoryPreview.astro';
+import StoryIcon from './StoryIcon.astro';
+import './story.css';
+import storyUrl from './playStory.js?url&no-inline';
+---
+
+<figure class="hero-story" data-hero-story aria-label="Ransomware drill in the Cynario Builder">
+  <figcaption class="sr-only">
+    The Preview plays a learner's choices while the Builder map highlights each Scene and path. In
+    the first run, the learner unplugs the laptop. The spread stops, IT takes over and the files are
+    restored. In the second run, the learner pays the ransom. The attackers ask for more and the
+    money is gone. A third ending, Office locked, is reached when IT takes over without the laptop
+    being unplugged.
+  </figcaption>
+  <div class="win">
+    <div class="tb" aria-hidden="true">
+      <StoryIcon name="menu" size={15} class="tb-menu" /><b>Ransomware drill</b><span class="saved"
+        ><i></i>Saved</span
+      ><span class="count">7 Scenes, 3 endings</span><span class="tb-r"
+        ><span class="ghost"><StoryIcon name="share" size={13} />Share</span><span class="test"
+          ><StoryIcon name="play" size={11} />Test</span
+        ></span
+      >
+    </div>
+    <div class="body"><StoryPreview /><StoryCanvas /></div>
+  </div>
+</figure>
+<script is:inline type="module" src={storyUrl}></script>

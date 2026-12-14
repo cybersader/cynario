@@ -1,0 +1,13 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import ScenarioDetail from '@/components/marketplace/ScenarioDetail.svelte';
+---
+
+<SiteLayout
+  title="Scenario"
+  description="Preview a scenario, then play it (no install) or fork it into the builder."
+>
+  <!-- Detail resolves a trusted source-qualified entry client-side. Every
+       Play/Fork action, including built-in Examples, passes the import gate. -->
+  <ScenarioDetail client:only="svelte" />
+</SiteLayout>

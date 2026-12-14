@@ -1,0 +1,32 @@
+---
+// DEV-ONLY route — the Player presentation model mockup (dd-2026-08-10).
+// Spin up the dev server and open /dev/style-mockup to EXPERIENCE the layered
+// cascade + wave-1 knobs before anything real gets built. Renders a plain
+// notice in a production build (same caller-side guard style as DevPicker):
+// nothing here touches stores, schema, or the real Player.
+import Layout from '@/layouts/Layout.astro';
+import StyleLensMockup from '@/components/dev/StyleLensMockup.svelte';
+const dev = import.meta.env.DEV;
+---
+
+<Layout title="Style mockup (dev)">
+  <div class="mx-auto flex h-[100dvh] max-w-6xl flex-col gap-3 px-4 py-4">
+    <header class="shrink-0">
+      <h1 class="text-lg font-semibold text-fg">Player presentation: interactive mockup</h1>
+      <p class="text-[12.5px] text-fg-muted">
+        dd-2026-08-10, left: a fake Player that reacts live, right: the Style-lens mock with two
+        provenance treatments (A badges / B accents) and the Scenario-defaults mock. Nothing here is
+        wired to real data.
+      </p>
+    </header>
+    {
+      dev ? (
+        <div class="min-h-0 flex-1">
+          <StyleLensMockup client:only="svelte" />
+        </div>
+      ) : (
+        <p class="text-sm text-fg-muted">This mockup only renders on the dev server.</p>
+      )
+    }
+  </div>
+</Layout>

@@ -1,0 +1,325 @@
+{
+  "format": "cynario-run-export/1",
+  "exportedAt": "2026-10-05T15:00:00.000Z",
+  "audience": "observer-safe",
+  "scenario": {
+    "id": "run-export-synthetic",
+    "title": "Synthetic clinic outage drill",
+    "version": "3.0",
+    "contentVersion": "1.2",
+    "modified": "2026-10-05T15:00:00.000Z",
+    "fingerprint": "sha256-dcf31a7120b00d5bddc0505e488ad1e44bbd054c7ecf3e0572bb63b2fef23769",
+    "description": null,
+    "author": null,
+    "tags": null,
+    "sceneCount": 5,
+    "missing": {
+      "description": "facilitator-only",
+      "author": "facilitator-only",
+      "tags": "facilitator-only"
+    }
+  },
+  "run": {
+    "id": "40000000-0000-4000-8000-000000000004",
+    "kind": "presented",
+    "startedAt": "2026-10-05T14:00:00.000Z",
+    "endedAt": "2026-10-05T14:47:00.000Z",
+    "durationSeconds": 2820,
+    "timerSeconds": 2700,
+    "facilitator": "Sample Facilitator",
+    "participants": {
+      "count": 3,
+      "roles": [
+        "Front desk lead",
+        "IT on call",
+        "Clinic manager"
+      ]
+    },
+    "typedByFacilitator": [
+      "facilitator",
+      "participants"
+    ]
+  },
+  "outcome": {
+    "reached": true,
+    "label": "Contained with paper fallback",
+    "status": "Successful outcome",
+    "statusType": "success",
+    "score": 80,
+    "scoreBand": "Ready",
+    "feedback": "The team isolated early.",
+    "endingScene": {
+      "id": "reopen",
+      "title": "Clinic reopens on paper"
+    },
+    "pathLength": 4,
+    "scenesVisited": 4
+  },
+  "steps": [
+    {
+      "number": 1,
+      "scene": {
+        "id": "alert",
+        "title": "Overnight alert",
+        "mode": "decision",
+        "visit": 1
+      },
+      "enteredAt": "2026-10-05T14:00:00.000Z",
+      "durationSeconds": 840,
+      "ending": false,
+      "shown": {
+        "text": "The imaging server is locked.\n- 6 patients booked\nWhat first?",
+        "basis": "reconstructed"
+      },
+      "slides": [],
+      "options": [
+        {
+          "id": "isolate",
+          "label": "Isolate the server now",
+          "enabled": true,
+          "chosen": true
+        }
+      ],
+      "choice": {
+        "id": "isolate",
+        "label": "Isolate the server now",
+        "onFinalRoute": true
+      },
+      "answers": null,
+      "variablesChanged": null,
+      "facilitator": null,
+      "missing": {
+        "answers": "facilitator-only",
+        "variablesChanged": "facilitator-only",
+        "facilitator": "facilitator-only"
+      }
+    },
+    {
+      "number": 2,
+      "scene": {
+        "id": "scope",
+        "title": "Scope the damage",
+        "mode": "slides",
+        "visit": 1
+      },
+      "enteredAt": "2026-10-05T14:14:00.000Z",
+      "durationSeconds": 660,
+      "ending": false,
+      "shown": {
+        "text": null,
+        "basis": null
+      },
+      "slides": [
+        {
+          "number": "1",
+          "slide": 1,
+          "stacked": null,
+          "buildStep": null,
+          "of": 3,
+          "title": "What we know",
+          "text": "What we know\nServer locked",
+          "basis": "reconstructed",
+          "shownAt": "2026-10-05T14:14:00.000Z"
+        },
+        {
+          "number": "2.1",
+          "slide": 2,
+          "stacked": 1,
+          "buildStep": null,
+          "of": 3,
+          "title": "Unknowns part one",
+          "text": "Unknowns part one",
+          "basis": "reconstructed",
+          "shownAt": "2026-10-05T14:18:00.000Z"
+        },
+        {
+          "number": "2.2",
+          "slide": 2,
+          "stacked": 2,
+          "buildStep": null,
+          "of": 3,
+          "title": "Unknowns part two",
+          "text": "Unknowns part two",
+          "basis": "reconstructed",
+          "shownAt": "2026-10-05T14:20:00.000Z"
+        },
+        {
+          "number": "3",
+          "slide": 3,
+          "stacked": null,
+          "buildStep": null,
+          "of": 3,
+          "title": "Who needs to hear",
+          "text": "Who needs to hear",
+          "basis": "reconstructed",
+          "shownAt": "2026-10-05T14:22:00.000Z"
+        }
+      ],
+      "options": null,
+      "choice": {
+        "id": "next",
+        "label": null,
+        "onFinalRoute": true
+      },
+      "answers": null,
+      "variablesChanged": null,
+      "facilitator": null,
+      "missing": {
+        "shown": "slides-listed-separately",
+        "options": "not-recorded",
+        "choice.label": "not-recorded-as-shown",
+        "answers": "facilitator-only",
+        "variablesChanged": "facilitator-only",
+        "facilitator": "facilitator-only"
+      }
+    },
+    {
+      "number": 3,
+      "scene": {
+        "id": "owner",
+        "title": "Who owns the call",
+        "mode": "decision",
+        "visit": 1
+      },
+      "enteredAt": "2026-10-05T14:25:00.000Z",
+      "durationSeconds": 960,
+      "ending": false,
+      "shown": {
+        "text": "Type who owns the call.",
+        "basis": "recorded-authored"
+      },
+      "slides": [],
+      "options": [
+        {
+          "id": "typed",
+          "label": "Answer",
+          "enabled": true,
+          "chosen": true
+        }
+      ],
+      "choice": {
+        "id": "typed",
+        "label": "Answer",
+        "onFinalRoute": true
+      },
+      "answers": null,
+      "variablesChanged": null,
+      "facilitator": null,
+      "missing": {
+        "answers": "facilitator-only",
+        "variablesChanged": "facilitator-only",
+        "facilitator": "facilitator-only"
+      }
+    },
+    {
+      "number": 4,
+      "scene": {
+        "id": "reopen",
+        "title": "Clinic reopens on paper",
+        "mode": "decision",
+        "visit": 1
+      },
+      "enteredAt": "2026-10-05T14:41:00.000Z",
+      "durationSeconds": 360,
+      "ending": true,
+      "shown": {
+        "text": "Imaging restarts at 11:40.",
+        "basis": "reconstructed"
+      },
+      "slides": [],
+      "options": [],
+      "choice": null,
+      "answers": null,
+      "variablesChanged": null,
+      "facilitator": null,
+      "missing": {
+        "answers": "facilitator-only",
+        "variablesChanged": "facilitator-only",
+        "facilitator": "facilitator-only"
+      }
+    }
+  ],
+  "variables": null,
+  "supportDocuments": null,
+  "scenesNotPresented": null,
+  "integrity": {
+    "evidenceFile": "synthetic-clinic-outage-drill-2026-10-05-presented-raw-evidence-000004.json",
+    "evidenceSha256": "sha256-ac2510b15c2f91b43b6a3a3ce2e9f92fe098aa5408101d582ff1531094a2e15e",
+    "evidenceFormat": "cynario-presentation-audit/1",
+    "scenarioMatch": "matching",
+    "withheldCount": 0,
+    "coverage": [
+      {
+        "record": "Selected presentation reference",
+        "status": "Included in bundle: validated evidence"
+      },
+      {
+        "record": "Recorded presentation events",
+        "status": "Included in bundle: validated evidence"
+      },
+      {
+        "record": "Facilitated saved PlayLog",
+        "status": "Included in bundle: validated evidence"
+      },
+      {
+        "record": "Saved Mode checkpoint",
+        "status": "Included in bundle: validated evidence"
+      },
+      {
+        "record": "Saved timer checkpoint",
+        "status": "Included in bundle: validated evidence"
+      },
+      {
+        "record": "Latest saved preparation/transfer metadata",
+        "status": "Omitted from bundle: missing"
+      },
+      {
+        "record": "Matching saved Scenario content",
+        "status": "Included in bundle: validated evidence"
+      }
+    ],
+    "limits": [
+      {
+        "id": "not-tamper-proof",
+        "text": "Not tamper-proof. The fingerprint identifies the exact JSON bundle bytes prepared at capture time; it does not prove the browser records are authentic or unaltered."
+      },
+      {
+        "id": "readable-summary",
+        "text": "This report is a readable summary. The JSON audit bundle identified above is the evidence; where they differ, the bundle governs."
+      },
+      {
+        "id": "spoken-discussion",
+        "text": "Spoken discussion, reasoning, facilitator actions outside Cynario and participant understanding are not recorded."
+      },
+      {
+        "id": "completeness-unproven",
+        "text": "Completeness is not established. Activity may have happened that was never recorded or did not survive."
+      },
+      {
+        "id": "historical-rendering-unavailable",
+        "text": "The exact historical rendering was not recorded. Wording in this report is the matching saved authored source or text reconstructed from saved state, not a capture of the screen."
+      },
+      {
+        "id": "coverage-lineage",
+        "text": "Latest saved preparation/transfer metadata: omitted from bundle: missing."
+      },
+      {
+        "id": "undo",
+        "text": "Choices are stated only where the recorded visit sequence cryptographically binds them, and are checked against the final saved route. A choice or ending that was later undone is marked as not on the final saved route; choices before a gap in the record are not established."
+      },
+      {
+        "id": "observer-exclusions",
+        "text": "Observer-safe: facilitator notes, perspective context, AI guidance, support documents, unshown slides, options and branches, option destinations, content inside conditions that were not met, saved answers and values, and any authored content not recorded as presented are excluded."
+      },
+      {
+        "id": "reconstructed-from-saved-state",
+        "text": "\"Reconstructed from saved state\" (6 item(s)) means the text was rebuilt from the saved run state and the current Scenario content with the same logic the presentation uses to display it, reduced to plain text. It is not a captured screenshot, and it may differ from what was shown if the Scenario content changed or the run state was captured incompletely."
+      }
+    ]
+  },
+  "missing": {
+    "variables": "facilitator-only",
+    "supportDocuments": "facilitator-only",
+    "scenesNotPresented": "facilitator-only"
+  }
+}

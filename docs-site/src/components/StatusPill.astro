@@ -1,0 +1,22 @@
+---
+/*
+ * StatusPill — the roadmap's one vocabulary for "how real is this?".
+ * status ∈ shipped | now | next | designed | exploring. `now` reads
+ * "In development" for work in progress.
+ */
+interface Props {
+  status: 'shipped' | 'now' | 'next' | 'designed' | 'exploring';
+  label?: string;
+}
+const labels: Record<string, string> = {
+  shipped: 'Shipped',
+  now: 'In development',
+  next: 'Next',
+  designed: 'Designed',
+  exploring: 'Exploring',
+};
+const { status, label } = Astro.props;
+const text = label ?? labels[status] ?? status;
+---
+
+<span class:list={['rm-pill', `rm-pill--${status}`]}>{text}</span>

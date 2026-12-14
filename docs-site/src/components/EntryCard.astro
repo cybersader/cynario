@@ -1,0 +1,45 @@
+---
+/*
+ * A designed entry card for the docs landing.
+ * Icon + kicker + title (with a nudging arrow) + one-line description.
+ * Icons are inline Lucide-style SVG paths (no external deps, air-gap safe).
+ */
+interface Props {
+  href: string;
+  kicker: string;
+  title: string;
+  desc: string;
+  icon: string; // inner <path> markup
+}
+const { href, kicker, title, desc, icon } = Astro.props;
+---
+
+<a class="cyn-card reveal not-content" href={href}>
+  <span class="cyn-card__icon">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      set:html={icon}
+    />
+  </span>
+  <span class="cyn-card__kicker">{kicker}</span>
+  <span class="cyn-card__title">
+    {title}
+    <svg
+      class="arrow"
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+    >
+  </span>
+  <p class="cyn-card__desc">{desc}</p>
+</a>

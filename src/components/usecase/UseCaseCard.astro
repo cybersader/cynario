@@ -1,0 +1,75 @@
+---
+import AvailabilityBadge from './AvailabilityBadge.astro';
+import HomeUseCaseRow from './HomeUseCaseRow.astro';
+import type { UseCase } from './cases';
+
+interface Props {
+  useCase: UseCase;
+  variant: 'home' | 'hub';
+}
+
+const { useCase, variant } = Astro.props;
+const href = `/use-cases/${useCase.slug}`;
+const examplePrefix =
+  useCase.example.availability.kind === 'playable-starter' ? 'Playable starter' : 'Scenario idea';
+---
+
+{
+  variant === 'home' ? (
+    <HomeUseCaseRow {useCase} />
+  ) : (
+    <a
+      href={href}
+      class:list={[
+        'group flex min-h-44 flex-col rounded-2xl border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
+        'p-5 sm:p-6',
+        useCase.prominence === 'lead'
+          ? 'border-accent/55 bg-accent/[0.07] hover:bg-accent/[0.1]'
+          : 'border-border bg-surface/50 hover:bg-surface',
+      ]}
+      data-use-case-card="hub"
+      data-use-case-slug={useCase.slug}
+    >
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <span
+          class="inline-grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white"
+          style={`background:${useCase.color}`}
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            class="h-6 w-6"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <Fragment set:html={useCase.icon} />
+          </svg>
+        </span>
+        <div class="flex flex-wrap justify-end gap-1.5">
+          {useCase.prominence === 'lead' && (
+            <span class="inline-flex min-h-7 items-center rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-[10px] font-semibold leading-none text-fg">
+              Start here
+            </span>
+          )}
+          <AvailabilityBadge availability={useCase.availability} compact />
+        </div>
+      </div>
+
+      <h2 class="mt-4 text-base font-semibold text-fg">{useCase.title}</h2>
+      <p class="mt-2 flex-1 text-[13px] leading-relaxed text-fg-muted">{useCase.line}</p>
+      <p class="mt-3 text-xs text-fg-muted">
+        <span class="font-semibold text-fg">{examplePrefix}:</span>
+        {useCase.example.title}
+      </p>
+      <span class="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent-strong">
+        Explore{' '}
+        <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">
+          →
+        </span>
+      </span>
+    </a>
+  )
+}

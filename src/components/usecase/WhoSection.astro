@@ -1,0 +1,30 @@
+---
+import type { UseCaseAudienceItem } from './cases';
+
+interface Props {
+  eyebrow: string;
+  heading: string;
+  items: UseCaseAudienceItem[];
+}
+
+const { eyebrow, heading, items } = Astro.props;
+---
+
+<section class="border-b border-border" data-use-case-audience>
+  <div class="mx-auto max-w-5xl px-5 py-14">
+    <div class="mx-auto mb-9 max-w-[60ch] text-center">
+      <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">{eyebrow}</p>
+      <h2 class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl">{heading}</h2>
+    </div>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {
+        items.map((item) => (
+          <article class="rounded-2xl border border-border bg-surface/50 p-6">
+            <h3 class="text-base font-semibold text-fg">{item.title}</h3>
+            <p class="mt-2 text-[13px] leading-relaxed text-fg-muted">{item.description}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

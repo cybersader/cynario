@@ -1,0 +1,142 @@
+---
+title: Quick Start
+description: Get Cynario running locally
+sidebar:
+  order: 2
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import GuideGoal from '../../../components/GuideGoal.astro';
+import WhatYouNeed from '../../../components/WhatYouNeed.astro';
+import VerifyBlock from '../../../components/VerifyBlock.astro';
+
+<GuideGoal goal="Cynario running on your machine, open in a browser, ready to build or play a scenario." />
+
+<WhatYouNeed>
+
+- [Bun](https://bun.sh): package manager and runtime
+- Node.js 22.12+: the docs site's Astro 6 toolchain requires it, and the app runs on it too
+- A terminal and about two minutes
+- Git to clone the public repository
+
+</WhatYouNeed>
+
+This page starts a **development server for local use**. It does not publish a production website.
+For a domain, TLS, static/CDN delivery, or a Dockerfile platform, use [Production
+deployment](/cynario/guides/self-hosting/production-deployment/).
+
+<span id="authenticated-collaborator-setup" />
+
+## Local development setup
+
+1. **Clone the public repository and open the checkout:**
+
+   ```bash
+   git clone https://github.com/cybersader/cynario.git
+   cd cynario
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   bun install
+   ```
+
+3. **Start the dev server:**
+
+   ```bash
+   bun run dev
+   ```
+
+4. **Open it:** [http://localhost:4321](http://localhost:4321)
+
+<VerifyBlock>
+  The home / scenario list loads at `localhost:4321` with no errors in the terminal. From here,
+  `/builder` opens the visual graph editor and `/player` opens the scenario player.
+</VerifyBlock>
+
+## Pages
+
+| Route      | Purpose              |
+| ---------- | -------------------- |
+| `/`        | Home / scenario list |
+| `/builder` | Visual graph editor  |
+| `/player`  | Scenario player      |
+
+## Share / preview remotely
+
+Expose your local dev server so someone else (or your phone) can reach it.
+
+```bash
+bun run share
+```
+
+This opens an interactive menu. To skip straight to a specific option:
+
+```bash
+bun run share:tailscale
+```
+
+```bash
+bun run share:mockups
+```
+
+See [the sharing guide](/cynario/development/sharing/) for every option.
+
+## Docs site (this site)
+
+Running these docs locally is the same shape, from `docs-site/`:
+
+```bash
+cd docs-site
+```
+
+```bash
+bun install
+```
+
+```bash
+bun run dev
+```
+
+## Where to go next
+
+> **Release status:** Core authoring, Scenario-owned covers, spoiler-safe Marketplace presentation, collaboration, self-hosting, **Create with AI**, in-app **Protect & share** catalog v3 with uploaded media/covers, and portable result return/review ship on `main`.
+
+<CardGrid>
+  <LinkCard
+    title="The authoring model"
+    href="/cynario/architecture/authoring-model/"
+    description="The one gesture every Mode shares. Write markup, place a block, wire what it does."
+  />
+  <LinkCard
+    title="Create with AI"
+    href="/cynario/guides/ai-context-pack/"
+    description="Prepare a provider-neutral context pack, use the external creation tool you choose, and import the result safely."
+  />
+  <LinkCard
+    title="Protect & share"
+    href="https://cynar.io/docs/protected-sharing"
+    description="Publish selected Scenarios and uploaded media as a password-protected static ciphertext package."
+  />
+  <LinkCard
+    title="Return and review results"
+    href="/cynario/guides/result-evidence/"
+    description="Create one privacy-minimized signed result file, then review several files locally."
+  />
+  <LinkCard
+    title="Production deployment"
+    href="/cynario/guides/self-hosting/production-deployment/"
+    description="Publish the static build or one app container from a private or public repository, then verify the real HTTPS origin."
+  />
+  <LinkCard
+    title="Dev setup"
+    href="/cynario/development/dev-setup/"
+    description="Editor setup, linting, and the rest of the day-to-day dev workflow."
+  />
+  <LinkCard
+    title="Testing"
+    href="/cynario/development/testing/"
+    description="Vitest unit tests, the Playwright gates, and the manual debug-panel and interactive-browser modes."
+  />
+</CardGrid>

@@ -1,0 +1,62 @@
+---
+title: Dev Setup
+description: Development environment and tooling
+sidebar:
+  order: 1
+---
+
+## Environment
+
+- **Checkout:** keep the repository on a native Linux or macOS filesystem. On WSL, use the Linux side
+  (for example `~/cynario`), not a `/mnt/c` Windows path; file watching and the test suite are far
+  slower across that boundary.
+- **Runtimes:** Bun for installs and scripts, plus Node.js 22.12+ (required by the docs site's Astro 6
+  toolchain; the app runs on it too).
+- **Git identity:** set `user.name` and `user.email` in your global Git config before committing.
+
+## Install
+
+```bash
+bun install
+```
+
+## Dev Loop
+
+```bash
+bun run dev          # Astro dev server (localhost:4321)
+bun run lint         # Check code quality
+bun run format       # Auto-format
+bun run build        # astro check + production build
+bun run test         # Vitest unit and component tests
+bun run help         # Described index of every command
+```
+
+`predev` and `prebuild` regenerate the reveal.js assets and fail if the generated Scenario schema or
+validators have drifted from the types; run `bun run gen:schema` to regenerate them.
+
+The pre-commit hook runs `node scripts/check-sensitive.mjs` on the staged files (the infrastructure
+and secrets guard, also available as `bun run check:sensitive`) and then `bunx lint-staged`.
+
+## Docs Site (This Site)
+
+```bash
+cd docs-site && bun run dev
+```
+
+## Docker
+
+```bash
+docker compose up    # Build and serve via nginx:alpine
+```
+
+Multi-stage Dockerfile: Bun builds the static site, nginx serves it.
+
+## Obsidian Vault
+
+Open the project root as an Obsidian vault. Plugins configured:
+
+- `explorer-hider`: Hide source/build folders from file tree
+- `folder-notes`: Folder-attached notes
+- `obsidian-hider`: Hide UI elements
+
+The vault configuration is contributor-local workflow state rather than part of the public product documentation.

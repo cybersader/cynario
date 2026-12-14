@@ -1,0 +1,784 @@
+/* Shared by the visible page and the sandbox's print document. No app chrome or remote assets. */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: white;
+  color: #172c39;
+  color-scheme: light;
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+body {
+  width: var(--w);
+  font-size: 17px;
+  line-height: 1.48;
+}
+.sheet {
+  position: relative;
+  width: var(--w);
+  min-height: var(--h);
+  padding: var(--pad, 48px);
+  background: white;
+  break-before: page;
+  display: flow-root;
+}
+.sheet:first-child {
+  break-before: auto;
+}
+.sheet > header {
+  border-bottom: 1px solid #bccbd0;
+  padding: 0 0 9px;
+  margin-bottom: 20px;
+  color: #355e69;
+  font-size: 14px;
+  font-weight: 650;
+}
+.sheet > main {
+  transform-origin: left top;
+  display: flow-root;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+p,
+ul,
+ol,
+dl,
+figure,
+pre {
+  margin: 0 0 0.55em;
+}
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.18;
+  break-after: avoid;
+}
+h1 {
+  font-size: 1.65em;
+}
+h2 {
+  font-size: 1.35em;
+}
+h3 {
+  font-size: 1.12em;
+}
+pre,
+code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+li + li,
+dd + dt {
+  margin-top: 0.25em;
+}
+dt,
+strong,
+b {
+  font-weight: 650;
+}
+dd {
+  margin: 0 0 0.5em;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td,
+th {
+  text-align: left;
+  border-bottom: 1px solid #c6d3d5;
+  padding: 0.25em;
+}
+.static-report-visual svg {
+  max-height: calc(var(--h) * 0.6);
+}
+.sheet .location,
+.sheet .scope,
+figcaption {
+  font-size: 0.83em;
+  color: #455d68;
+}
+@media print {
+  html,
+  body {
+    width: auto;
+    print-color-adjust: exact;
+  }
+  body:not(.authorized-print) {
+    display: none !important;
+  }
+  .readable .sheet {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    min-height: 0;
+  }
+}
+
+.sheet > footer:not(:empty) {
+  margin-top: 12px;
+  border-top: 1px solid #9aaeb5;
+  padding-top: 5px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.writing-lines {
+  height: 9em;
+  background: repeating-linear-gradient(
+    transparent 0,
+    transparent calc(1.8em - 1px),
+    #bdcad0 calc(1.8em - 1px),
+    #bdcad0 1.8em
+  );
+}
+body.no-decoration .sheet,
+body.no-decoration .sheet .briefing-flow-hub {
+  background: white;
+  color: #152635;
+}
+body.no-decoration .sheet :is(header, .scope, .location, figcaption) {
+  color: #354952;
+}
+/* Filtering a whole sheet makes Chromium rasterize the text and breaks searchable PDFs. */
+body.monochrome .sheet {
+  color: #222;
+  background: #fff;
+}
+body.monochrome .sheet :is(header, .scope, .location, figcaption) {
+  color: #484848;
+  border-color: #999;
+}
+body.monochrome .briefing-flow-hub {
+  background: #ececec;
+  border-color: #aaa;
+  color: #222;
+}
+body.monochrome .briefing-link,
+body.monochrome .briefing-callout {
+  border-color: #888;
+}
+body.monochrome .writing-lines {
+  background: repeating-linear-gradient(
+    transparent 0,
+    transparent calc(1.8em - 1px),
+    #bbb calc(1.8em - 1px),
+    #bbb 1.8em
+  );
+}
+
+/* Authored paper play uses readable prose, with a stable page-reference column. */
+.paper .run-main,
+.paper .paper-measure.run-main,
+.readable.paged .run-main {
+  font-size: 16px;
+  line-height: 1.48;
+}
+.paper-scene-head {
+  padding-bottom: 18px;
+}
+.paper-scene-head h1 {
+  font-size: 27px;
+  margin: 4px 0 0;
+}
+.paper-kicker,
+.paper-slide-caption {
+  color: #455d68;
+  font-size: 12px;
+  font-weight: 650;
+}
+.run-main > .paper-prose {
+  padding-bottom: 9px;
+  /* Include child heading margins in measured height instead of letting them collapse out. */
+  display: flow-root;
+}
+.paper-prose > :last-child {
+  margin-bottom: 0;
+}
+.paper-prose table {
+  table-layout: fixed;
+  font-size: 12px;
+}
+.paper-notice {
+  padding: 10px 0;
+  color: #455d68;
+  font-size: 13px;
+}
+.paper-choice-heading {
+  padding: 18px 0 8px;
+  margin: 0;
+  font-size: 18px;
+}
+.run-main .paper-choice,
+.measure .paper-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 142px;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #c6d3d5;
+  break-inside: avoid;
+}
+.paper-choice-label small {
+  display: block;
+  margin-top: 4px;
+  color: #455d68;
+  font-size: 13px;
+}
+.paper-destination {
+  text-align: right;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.paper-ending {
+  font-weight: 650;
+  padding-top: 16px;
+}
+
+/* ---- Fixed pages: Slide audit, One slide per page, Slides and notes ---- */
+.measure {
+  position: absolute;
+  left: -100000px;
+  top: 0;
+  visibility: hidden;
+}
+.measure > *,
+.run-main > * {
+  display: block;
+}
+.paged-sheet {
+  height: var(--h);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  line-height: 1.42;
+}
+.paged-sheet > .run-head,
+.paged-sheet > .run-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #3b5561;
+  font-size: 11px;
+  font-weight: 600;
+}
+.paged-sheet > .run-head {
+  border-bottom: 1px solid #b8c6cc;
+  padding-bottom: 7px;
+  margin-bottom: 14px;
+}
+.paged-sheet > .run-foot {
+  border-top: 1px solid #b8c6cc;
+  padding-top: 6px;
+  margin-top: 10px;
+  font-weight: 450;
+}
+.paged-sheet > .run-head > :last-child,
+.paged-sheet > .run-foot > :last-child {
+  text-align: right;
+  flex: none;
+}
+.run-main {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.measure.run-main {
+  flex: none;
+  overflow: visible;
+  /* Same type as .paged-sheet, so measured blocks match the printed page. */
+  font-size: 13px;
+  line-height: 1.42;
+}
+.run-main p {
+  margin: 0;
+}
+.sum-head {
+  padding-bottom: 14px;
+}
+.sum-head .kicker {
+  color: #4b616b;
+  font-size: 12px;
+}
+.sum-head h1 {
+  font-size: 30px;
+  letter-spacing: -0.025em;
+  margin: 2px 0 6px;
+}
+.sum-head .lede,
+.sum-head .outcome {
+  color: #3c5260;
+  font-size: 13.5px;
+}
+.sum-head .outcome {
+  margin-top: 4px;
+  color: #172c39;
+  font-weight: 600;
+}
+.stats {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  border-block: 1px solid #c8d3d7;
+}
+.stat {
+  padding: 10px 12px;
+}
+.stat + .stat {
+  border-left: 1px solid #c8d3d7;
+}
+.stat b {
+  display: block;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.stat span {
+  color: #4b616b;
+  font-size: 12px;
+}
+.sum-h2 {
+  font-size: 16px;
+  margin: 0;
+  padding: 20px 0 8px;
+}
+.sum-h2 small {
+  font-size: 12px;
+  font-weight: 450;
+  color: #4b616b;
+}
+.route-row {
+  display: grid !important;
+  grid-template-columns: 26px minmax(0, 1.25fr) minmax(0, 1fr) 62px 40px;
+  gap: 8px;
+  padding: 6px 4px;
+  border-bottom: 1px solid #d5dee1;
+  font-size: 12px;
+}
+.route-scene {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.route-title {
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+.route-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #5a6c75;
+  font-size: 10.5px;
+}
+.glyph {
+  flex: none;
+  color: #5b6b73;
+}
+.glyph-decision {
+  color: #1f5f99;
+}
+.glyph-start {
+  color: #215d82;
+}
+.glyph-ending {
+  color: #2f7a4c;
+}
+.glyph-failure {
+  color: #a23b33;
+}
+.line-icon {
+  flex: none;
+}
+.cap-time {
+  font-variant-numeric: tabular-nums;
+}
+.route-head {
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #445a64;
+  border-bottom-color: #8fa3ab;
+}
+.num-cell {
+  text-align: right;
+}
+.unvisited-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 3px 0;
+}
+.unvisited {
+  padding-left: 18px;
+  position: relative;
+}
+.unvisited::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  width: 11px;
+  border-top: 1px dashed #7d9099;
+}
+.muted,
+.continued {
+  color: #4b616b;
+}
+.continued {
+  font-size: 11px;
+  padding-bottom: 6px;
+}
+.scene-head {
+  border-top: 3px solid #172c39;
+  padding: 9px 0 9px;
+}
+.scene-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+.scene-line h2 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.scene-no {
+  font-size: 22px;
+  font-weight: 750;
+}
+.scene-meta {
+  flex: none;
+  color: #3c5260;
+  font-size: 11.5px;
+}
+.scene-sub {
+  color: #4b616b;
+  font-size: 11.5px;
+  margin-top: 2px !important;
+}
+.card-row {
+  display: grid !important;
+  gap: 0 14px;
+  padding-bottom: 10px;
+}
+.slide-card,
+.build-frame {
+  margin: 0;
+  break-inside: avoid;
+}
+.cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 3px;
+  font-size: 10.5px;
+  color: #3c5260;
+}
+.build-row {
+  padding-bottom: 10px;
+}
+.build-cap {
+  font-size: 11px;
+  color: #3c5260;
+  padding-bottom: 4px;
+}
+.build-frames {
+  display: flex;
+  gap: 10px;
+}
+.build-stack {
+  display: grid !important;
+  gap: 12px;
+  align-items: start;
+  padding-bottom: 10px;
+  font-size: 11.5px;
+}
+.build-meta p {
+  margin-bottom: 2px;
+}
+.choice-block {
+  padding: 2px 0 10px;
+}
+.chosen {
+  font-size: 13.5px;
+}
+.chosen-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #1c5a6b;
+  font-weight: 650;
+  font-size: 12px;
+  margin-right: 10px;
+  vertical-align: 1px;
+}
+.not-chosen {
+  color: #3c5260;
+  margin-top: 3px !important;
+}
+.passed {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  color: #3c5260;
+  font-size: 11.5px;
+  padding: 2px 0 10px;
+}
+.passed::before,
+.passed::after {
+  content: '';
+  border-top: 1px dashed #7d9099;
+}
+.passed::before {
+  width: 22px;
+  flex: none;
+}
+.passed::after {
+  flex: 1;
+}
+.notes-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #445a64;
+  padding: 6px 0 4px;
+}
+.note-line {
+  padding: 0 0 4px 14px;
+  position: relative;
+  white-space: pre-wrap;
+}
+.note-line::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.run-main .writing-lines {
+  height: 14em;
+}
+
+/* Slide stage: the slide's own shape. Each stage carries the player's own deck theme CSS, scoped
+   to it (stageThemeCss.ts), and the "Use app colors" palettes under data-room. These rules only
+   add the parts the player's slide document gets from reveal.js layout and the slide surface. */
+.stage {
+  position: relative;
+  overflow: hidden;
+  display: flex !important;
+  align-items: flex-start;
+  justify-content: center;
+  border: 1px solid #c3cbc8;
+  background: #191919;
+  print-color-adjust: exact;
+}
+.stage.stage-centered {
+  align-items: center;
+}
+.stage-surface {
+  flex: none;
+  box-sizing: border-box;
+}
+.stage [data-slide-scroll] {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.stage [data-slide-content] :is(img, svg) {
+  max-width: 100%;
+}
+.stage [data-slide-content] svg {
+  height: auto;
+}
+.stage [data-slide-content] pre,
+.stage [data-slide-content] table {
+  max-width: 100%;
+}
+/* The preview document renders in quirks mode, where tables reset font and colour; a slide
+   document inherits them, so restore that inside slide frames. The slide surface shows a
+   table as a block, as the player does. */
+.stage [data-slide-content] table {
+  display: block;
+  width: auto;
+  font-size: inherit;
+  font-weight: inherit;
+  font-style: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+.stage [data-slide-content] figure figcaption {
+  font-style: italic;
+  opacity: 0.8;
+}
+/* reveal.js themes: a 960 x 700 slide, centered text, content centered vertically. */
+.stage .stage-reveal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.stage .stage-reveal .slides {
+  text-align: center;
+}
+.stage .stage-reveal .slides section {
+  box-sizing: border-box;
+  padding: 0;
+}
+/* Briefing: the player's full-frame surface at a 1280 px frame. */
+.stage[data-stage-theme='briefing-v1'] .reveal .slides {
+  text-align: left;
+}
+.stage[data-stage-theme='briefing-v1'] .reveal .slides section {
+  box-sizing: border-box;
+  padding: 34px;
+  font-size: 22px;
+  line-height: 1.48;
+}
+/* Type, as the player sets it over each theme (revealAssets LOCAL_FONT_STYLE and renderDeck's
+   system stack): the stock themes play in Inter with JetBrains Mono for code; briefing slides,
+   and every slide in a Presenter participant window, play in the system stack. The theme rules
+   read these variables, so headings, body and code follow. */
+.stage.stage[data-stage-theme] {
+  --r-main-font: 'Inter', system-ui, sans-serif;
+  --r-heading-font: 'Inter', system-ui, sans-serif;
+  --r-code-font: 'JetBrains Mono', monospace;
+}
+.stage.stage[data-stage-theme='briefing-v1'],
+html[data-run-kind='presented'] .stage.stage[data-stage-theme]:not(.stage-page) {
+  --r-main-font: system-ui, sans-serif;
+  --r-heading-font: system-ui, sans-serif;
+  --r-code-font: ui-monospace, monospace;
+}
+.stage[data-stage-theme='briefing-v1'] .reveal h1 {
+  font-size: 42px;
+}
+.stage[data-stage-theme='briefing-v1'] .reveal h2 {
+  font-size: 36px;
+}
+.stage .stage-missing {
+  opacity: 0.75;
+}
+/* A prose page is not a black reveal.js deck. Keep its own colors and type. */
+.stage.stage-page {
+  background: white;
+  color: #172c39;
+}
+.stage.stage-page .stage-surface {
+  padding: 24px;
+  font-size: 24px;
+  line-height: 1.48;
+}
+.stage.stage-page .stage-reveal .slides {
+  text-align: left;
+}
+.slides .measure.run-main,
+.slides .slide-prose {
+  font-size: 17px;
+  line-height: 1.48;
+}
+
+.slide-sheet {
+  height: var(--h);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.slide-sheet > .strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 14px;
+  align-items: baseline;
+  padding: 12px max(var(--pad), 20px);
+  border-bottom: 1px solid #c8d3d7;
+  font-size: 14px;
+  color: #3c5260;
+  margin: 0;
+}
+.slide-sheet > .strip > :nth-child(2) {
+  text-align: center;
+}
+.slide-sheet > .strip > :last-child {
+  text-align: right;
+}
+.slide-sheet > .strip b {
+  color: #172c39;
+}
+.slide-body {
+  flex: 1;
+  min-height: 0;
+  padding: 14px var(--pad) var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.slide-body > .stage,
+.slide-body > .frame-grid {
+  flex: none;
+}
+.slide-body > .choice-block {
+  font-size: 18px;
+  padding: 0;
+}
+.slide-body .chosen {
+  font-size: 19px;
+}
+.slide-sheet > .strip-foot {
+  padding: 6px max(var(--pad), 20px) 10px;
+  font-size: 13px;
+  border-top: 1px solid #c8d3d7;
+}
+.frame-grid {
+  display: grid !important;
+  gap: 10px;
+  align-content: center;
+  justify-content: center;
+}
+
+body.monochrome .stage,
+body.no-decoration .stage,
+body.monochrome .stage .reveal,
+body.no-decoration .stage .reveal {
+  background: #fff;
+  color: #222;
+  border-color: #9a9a9a;
+}
+body:is(.monochrome, .no-decoration) .stage :is(h1, h2, h3, h4, .briefing-kicker) {
+  color: #222 !important;
+}
+body.monochrome .stage .reveal :is(.briefing-flow-hub, .briefing-callout, mark) {
+  background: #eee;
+}
+body.monochrome :is(.chosen-tag, .scene-meta, .cap, .glyph) {
+  color: #333;
+}
+body.monochrome .scene-head {
+  border-color: #222;
+}
+@media screen {
+  html:has(> body.paged),
+  body.paged {
+    background: transparent;
+  }
+  body.paged .sheet {
+    box-shadow: 0 1px 5px #50657140;
+  }
+  body.paged .sheet + .sheet {
+    margin-top: 28px;
+  }
+}

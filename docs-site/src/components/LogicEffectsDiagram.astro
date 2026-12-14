@@ -1,0 +1,105 @@
+---
+import DiagramFrame from './DiagramFrame.astro';
+import DiagramIcon from './DiagramIcon.astro';
+---
+
+<DiagramFrame
+  id="logic-effects-flow"
+  eyebrow="Logic & Effects"
+  title="Read state, evaluate logic, emit content"
+  summary="Memory and Context form the read-only input to Logic. Logic emits Content downstream. Effect writes return only to declared Memory variables; Context is derived and Content is never mutated in place."
+  caption="The direction is the contract: Memory and Context are read inputs, Content is downstream output, and the only return path is a declared write to Memory."
+>
+  <div class="logic-effects-map" role="group" aria-label="Logic and Effects directional flow">
+    <svg
+      class="logic-effects-map__lines"
+      viewBox="0 0 940 360"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <marker
+          id="logic-flow-arrow"
+          markerWidth="8"
+          markerHeight="8"
+          refX="7"
+          refY="4"
+          orient="auto"
+        >
+          <path d="M0 0 8 4 0 8z"></path>
+        </marker>
+      </defs>
+      <path class="logic-effects-map__read-line" d="M214 94 H342"></path>
+      <path class="logic-effects-map__read-line" d="M214 224 H342"></path>
+      <path class="logic-effects-map__read-line" d="M342 94 V224"></path>
+      <path
+        class="logic-effects-map__read-line"
+        d="M342 159 H410"
+        marker-end="url(#logic-flow-arrow)"></path>
+      <path
+        class="logic-effects-map__emit-line"
+        d="M590 159 H726"
+        marker-end="url(#logic-flow-arrow)"></path>
+      <path
+        class="logic-effects-map__write-line"
+        d="M500 250 V310 H106 V276"
+        marker-end="url(#logic-flow-arrow)"></path>
+    </svg>
+
+    <div class="logic-effects-map__inputs" aria-label="Read-only inputs">
+      <article class="logic-effect-node logic-effect-node--memory">
+        <DiagramIcon name="memory" tone="memory" />
+        <div>
+          <p class="logic-effect-node__kind">Durable state</p>
+          <h4>Memory</h4>
+          <p>Scores, counters, flags, captures</p>
+        </div>
+      </article>
+      <article class="logic-effect-node logic-effect-node--context">
+        <DiagramIcon name="context" tone="context" />
+        <div>
+          <p class="logic-effect-node__kind">Derived each step</p>
+          <h4>Context</h4>
+          <p>Visits, path, computeds, segments</p>
+        </div>
+      </article>
+    </div>
+
+    <div
+      class="logic-flow-label logic-flow-label--reads"
+      aria-label="Memory and Context are read by Logic"
+    >
+      <span>Reads</span>
+      <small>read-only namespace</small>
+    </div>
+
+    <article class="logic-effect-node logic-effect-node--logic">
+      <DiagramIcon name="logic" tone="logic" />
+      <div>
+        <p class="logic-effect-node__kind">WHEN / IF / DO</p>
+        <h4>Logic</h4>
+        <p>Evaluates conditions and applies declared effects</p>
+      </div>
+    </article>
+
+    <div class="logic-flow-label logic-flow-label--emits" aria-label="Logic emits Content">
+      <span>Emits</span>
+      <small>safe render path</small>
+    </div>
+
+    <article class="logic-effect-node logic-effect-node--content">
+      <DiagramIcon name="content" tone="content" />
+      <div>
+        <p class="logic-effect-node__kind">Downstream output</p>
+        <h4>Content</h4>
+        <p>Text, markdown, conditional blocks</p>
+      </div>
+    </article>
+
+    <div class="logic-effects-map__return">
+      <DiagramIcon name="return" tone="memory" />
+      <p><strong>Writes return only to Memory.</strong> Context is rebuilt; Content is emitted.</p>
+    </div>
+  </div>
+</DiagramFrame>

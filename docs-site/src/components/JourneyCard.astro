@@ -1,0 +1,50 @@
+---
+/*
+ * JourneyCard — the landing's task-first entry point.
+ * Not a category blurb: it previews the actual journey (goal → steps →
+ * verify) so a visitor knows what they're getting into before they click.
+ * Replaces the old "cards then a wall of text" pattern on the docs index.
+ */
+interface Props {
+  href: string;
+  icon: string; // inner <path> markup, Lucide-style
+  verb: string; // "play a scenario"
+  goal: string; // one line: what you'll have when you're done
+  steps: string[]; // 2-4 short phrases, not full sentences
+}
+const { href, icon, verb, goal, steps } = Astro.props;
+---
+
+<a class="cyn-journey reveal not-content" href={href}>
+  <div class="cyn-journey__head">
+    <span class="cyn-journey__icon">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        set:html={icon}
+      />
+    </span>
+    <span class="cyn-journey__verb">
+      I want to {verb}
+      <svg
+        class="arrow"
+        viewBox="0 0 24 24"
+        width="15"
+        height="15"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+      >
+    </span>
+  </div>
+  <p class="cyn-journey__goal">{goal}</p>
+  <ol class="cyn-journey__steps">
+    {steps.map((s) => <li>{s}</li>)}
+  </ol>
+</a>

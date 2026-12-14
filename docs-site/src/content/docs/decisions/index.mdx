@@ -1,0 +1,33 @@
+---
+title: Decisions Index
+description: Durable architecture and product decisions surfaced in the public Cynario documentation
+sidebar:
+  order: 1
+---
+
+This page summarizes decisions that have become stable enough to shape the public product model.
+Private design packages and raw working notes are not mirrored here.
+
+## Architecture decisions
+
+| Decision                              | Public consequence                                                                                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local-first browser runtime           | Authoring, play, saved Scenarios, and PlayLogs do not require a Cynario account or application backend.                                                               |
+| Astro + Svelte                        | Astro provides the static application shell; Svelte owns interactive UI.                                                                                              |
+| Svelte Flow graph editor              | The builder uses a maintained graph substrate rather than a custom canvas engine.                                                                                     |
+| Flexible Scene model                  | Visual type is a template hint; outputs and effects determine behavior.                                                                                               |
+| Mode and render pipeline are separate | Authoring projection can change without multiplying unrelated runtime paths.                                                                                          |
+| Log-as-truth runtime                  | The local PlayLog is the deterministic runtime source of truth.                                                                                                       |
+| Files are the portability floor       | `.cynario` carries Scenario content; `cynario-result/1` carries a separate privacy-minimized completion summary.                                                      |
+| Encrypt before transport              | Capability sharing, protected static sources, and live collaboration encrypt application content in the browser; infrastructure may still observe transport metadata. |
+| Fail closed at trust boundaries       | Imported content, expressions, markup, media, and result files are validated before use.                                                                              |
+| Styling is constrained data           | Themes and authored constructs use versioned tokens and registries rather than arbitrary imported CSS.                                                                |
+
+## Read the consequences
+
+- [Authoring model](/cynario/architecture/authoring-model/)
+- [Mode and render pipeline](/cynario/architecture/mode-render-pipeline/)
+- [Determinism and security](/cynario/architecture/determinism-and-security/)
+- [Sharing and live collaboration](/cynario/guides/collaboration/)
+- [Protect & share](https://cynar.io/docs/protected-sharing)
+- [Return and review results](/cynario/guides/result-evidence/)

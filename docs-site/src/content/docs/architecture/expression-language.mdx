@@ -1,0 +1,72 @@
+---
+title: Expression Language
+description: "Readable formulas compiled to a JSON AST and run in a sandbox: operators, the 13 functions, and the no-eval guarantees."
+draft: false
+sidebar:
+  order: 4
+---
+
+Conditions and the value-sides of effects (see [Logic & Effects](/cynario/architecture/logic-and-effects/))
+are written as **expressions**. Authors type readable formulas; the engine compiles them to a
+small JSON AST and runs them in a sandbox.
+
+## What authors type vs. what runs
+
+Authors write a **formula** in a text field (`score >= 30`, `min(hp, 10)`, `count(picked) >= 2`).
+That text is compiled, never evaluated:
+
+- `parseFormula` (`src/lib/logic/formula.ts`) tokenizes the text with **jsep** (a tokenizer only:
+  it never evaluates), then maps it to our AST through a **strict allow-list** (`mapNode`).
+  Anything not explicitly allowed: computed member access `a[b]`, assignment, `this`, unknown
+  operators, sequences, regex literals: throws `FormulaError` (fail closed).
+- The mapped AST is **always** re-checked by `validateAst` before it is returned.
+- `emitFormula` is the inverse: it renders a stored AST back to formula text so existing logic
+  round-trips into the field.
+
+The internal AST shape: single-key operator nodes like `{ ">=": [{var:"score"}, 30] }` and
+function nodes `{ fn:"min", args:[...] }`: is an **implementation detail**. Authors never
+hand-write it; they use the formula field (and a raw view as an escape hatch).
+
+## Operators
+
+The allow-listed operators (`ALLOWED_OPS` in `src/lib/logic/types.ts`, evaluated in
+`src/lib/logic/evaluate.ts`):
+
+- **Variable read**: `var` (dot-path with optional default)
+- **Comparison**: `==`, `!=`, `>`, `>=`, `<`, `<=`, `between`
+- **Logical**: `and`, `or`, `not` / `!`
+- **Membership / collections**: `in`, `contains`, `isEmpty`, `count` / `length`
+- **Conditional**: `if` (supports multi-branch cond/then chains)
+- **Arithmetic**: `+`, `-`, `*`, `/`, `%`, `min`, `max`
+
+Arithmetic is leak-proof: division by zero returns `0` (never `Infinity`/`NaN`), and non-finite
+results collapse via the internal `num` coercion.
+
+## The 13 functions
+
+Pure transforms live in the expression layer, dispatched by an explicit name allow-list
+(`ALLOWED_FNS` in `src/lib/logic/types.ts`, implemented in `ALLOWED_FN_IMPLS`, signatures in
+`FN_SIGNATURES`):
+
+`round, floor, ceil, abs, min, max, length, upper, lower, trim, join, toNumber, toString`
+
+Every function fails closed on type-confused input: `length(42)` → `0`, `join("x")` → `""`, rather
+than throwing.
+
+## Sandbox properties
+
+The evaluator (`evaluate` in `src/lib/logic/evaluate.ts`) is a pure interpreter with hard
+guarantees:
+
+- **No `eval` / `Function` / `with`**: anywhere in the path.
+- **Always terminates**. There are no iteration operators (no loops), and recursion is
+  depth-capped (`MAX_DEPTH`) and node-count-capped (`MAX_NODES`).
+- **Prototype-safe**: variable resolution is own-keys-only and rejects `__proto__` /
+  `prototype` / `constructor` (`resolveVar`, `FORBIDDEN_KEYS`).
+- **Never crashes the player**: runtime reads go through `safeEvaluate` / `evaluateCondition`,
+  so a bad AST yields a fallback instead of throwing mid-play.
+
+*(diagram forthcoming)*
+
+See [Determinism & Security](/cynario/architecture/determinism-and-security/) for how these
+guarantees extend to the import gate and the render sink.

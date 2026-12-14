@@ -1,0 +1,34 @@
+---
+/*
+ * WalkStep — one numbered scene inside a <Walkthrough>.
+ * `title` heads the step; the default slot is the prose; an optional image +
+ * caption renders as a framed figure whose caption can point at things.
+ * The whole step scroll-reveals for a gentle progress feel.
+ *
+ * Image is passed as an imported asset URL (string src) to keep the component
+ * markup-agnostic and let Astro handle the asset from MDX.
+ */
+interface Props {
+  title: string;
+  img?: string;
+  alt?: string;
+  caption?: string;
+}
+const { title, img, alt = '', caption } = Astro.props;
+---
+
+<section class="wt-step reveal">
+  <span class="wt-step__num" aria-hidden="true"></span>
+  <h3 class="wt-step__head">{title}</h3>
+  <div class="wt-step__body">
+    <slot />
+    {
+      img && (
+        <figure class="wt-figure">
+          <img src={img} alt={alt} loading="lazy" />
+          {caption && <figcaption set:html={caption} />}
+        </figure>
+      )
+    }
+  </div>
+</section>

@@ -1,0 +1,181 @@
+/*
+ * Cynario design tokens - the single source of truth for the visual language.
+ *
+ * Semantic roles (surface / border / fg / accent / status) as CSS custom
+ * properties, selected by the root app theme. Values are
+ * space-separated RGB channels so Tailwind's opacity utilities work:
+ *   bg-surface        → rgb(var(--surface))
+ *   bg-surface/60     → rgb(var(--surface) / 0.6)
+ *
+ * Tailwind maps these in tailwind.config.mjs. Components reference ROLES
+ * (bg-surface, border-border, text-fg-muted, bg-accent), never raw hex - so a
+ * whole theme is one swap here (enables the Default/Custom authoring modes and
+ * keeps us free of hard-coded, locked-in color).
+ *
+ * Keep accent and accent-strong legible as ink. Accent-mark is for glyphs and
+ * focus outlines; accent-tint is a translucent backdrop, never small text.
+ *
+ * Swatch selectors reuse the same palette values without changing the app root.
+ */
+
+:root,
+[data-theme-swatch='light'] {
+  color-scheme: light;
+  /* surfaces (light) */
+  --canvas: 250 250 250; /* zinc-50  - page */
+  --surface: 255 255 255; /* white    - panel */
+  --surface-2: 244 244 245; /* zinc-100 - raised */
+  --inset: 250 250 250; /* zinc-50  - field well */
+  --scrim-ink: var(--fg);
+  --scrim-opacity: 0.34;
+
+  /* lines */
+  --border: 228 228 231; /* zinc-200 - hairline */
+  --border-strong: 115 115 123;
+
+  /* text */
+  --fg: 24 24 27; /* zinc-900 - primary */
+  --fg-muted: 74 74 84;
+  --fg-faint: 85 85 96;
+
+  /* accent */
+  --accent: 0 74 176;
+  --accent-strong: 3 79 165;
+  --accent-mark: 0 121 188;
+  --accent-tint: 13 150 233;
+  --accent-fg: 255 255 255; /* text on accent */
+  --accent-action: 4 91 210; /* filled action, paired for AA contrast */
+  --accent-action-fg: 255 255 255;
+
+  /* status */
+  --success: 24 96 55;
+  --failure: 157 36 47;
+  --warning: 125 69 0;
+  --info: 13 48 104;
+}
+
+:root.dark,
+[data-theme-swatch='dark'] {
+  color-scheme: dark;
+  /* surfaces (dark - canonical) */
+  --canvas: 9 9 11; /* zinc-950 */
+  --surface: 24 24 27; /* zinc-900 */
+  --surface-2: 39 39 42; /* zinc-800 */
+  --inset: 9 9 11; /* zinc-950 - field darker than its panel */
+  --scrim-ink: 12 14 20;
+  --scrim-opacity: 0.52;
+
+  /* lines */
+  --border: 39 39 42; /* zinc-800 */
+  --border-strong: 126 126 137;
+
+  /* text */
+  --fg: 250 250 250; /* zinc-50 */
+  --fg-muted: 205 205 214; /* zinc-400 */
+  --fg-faint: 190 190 199;
+
+  /* accent */
+  --accent: 128 210 255;
+  --accent-strong: 155 223 255;
+  --accent-mark: 39 173 255;
+  --accent-tint: 13 150 233;
+  --accent-fg: 9 9 11;
+  --accent-action: 39 173 255;
+  --accent-action-fg: 4 17 26;
+
+  /* status (a touch brighter on dark) */
+  --success: 174 233 186;
+  --failure: 255 195 199;
+  --warning: 255 219 155;
+  --info: 183 216 255;
+}
+
+:root[data-app-theme='soft-light'],
+[data-theme-swatch='soft-light'] {
+  color-scheme: light;
+  --canvas: 232 228 217;
+  --surface: 242 239 230;
+  --surface-2: 226 222 211;
+  --inset: 235 232 221;
+  --border: 199 193 179;
+  --border-strong: 119 112 97;
+  --fg: 38 41 34;
+  --fg-muted: 67 72 62;
+  --fg-faint: 70 76 65;
+  --accent: 0 60 156;
+  --accent-strong: 0 67 148;
+  --accent-mark: 0 109 169;
+  --accent-tint: 13 150 233;
+  --accent-fg: 248 246 239;
+  --accent-action: 0 91 197;
+  --accent-action-fg: 255 255 255;
+  --success: 25 77 49;
+  --failure: 128 35 49;
+  --warning: 103 64 0;
+  --info: 0 46 80;
+}
+:root[data-app-theme='dusk'],
+[data-theme-swatch='dusk'] {
+  color-scheme: dark;
+  --canvas: 43 48 62;
+  --surface: 50 56 71;
+  --surface-2: 53 60 73;
+  --inset: 41 46 59;
+  --border: 85 94 112;
+  --border-strong: 149 158 174;
+  --fg: 250 245 236;
+  --fg-muted: 224 223 235;
+  --fg-faint: 217 219 232;
+  --accent: 173 239 255;
+  --accent-strong: 162 226 255;
+  --accent-mark: 56 181 255;
+  --accent-tint: 13 150 233;
+  --accent-fg: 30 41 55;
+  --accent-action: 63 181 255;
+  --accent-action-fg: 6 19 30;
+  --success: 184 237 197;
+  --failure: 255 211 215;
+  --warning: 255 219 155;
+  --info: 196 219 255;
+}
+:root[data-app-theme='high-contrast'],
+[data-theme-swatch='high-contrast'] {
+  color-scheme: dark;
+  --canvas: 7 11 16;
+  --surface: 16 23 31;
+  --surface-2: 28 36 45;
+  --inset: 8 12 17;
+  --border: 129 142 158;
+  --border-strong: 213 223 232;
+  --fg: 255 255 255;
+  --fg-muted: 237 243 250;
+  --fg-faint: 220 228 238;
+  --accent: 140 234 255;
+  --accent-strong: 197 245 255;
+  --accent-mark: 140 234 255;
+  --accent-tint: 140 234 255;
+  --accent-fg: 3 11 18;
+  --accent-action: 140 234 255;
+  --accent-action-fg: 3 11 18;
+  --success: 168 248 189;
+  --failure: 255 188 199;
+  --warning: 255 227 144;
+  --info: 185 217 255;
+}
+
+/* Graph roles retain their meaning across app palettes. */
+:root {
+  --graph-header-fg: 255 255 255;
+  --graph-start: 99 71 148;
+  --graph-decision: 48 89 136;
+  --graph-success: 39 99 62;
+  --graph-failure: 145 51 69;
+  --graph-neutral: 69 83 100;
+}
+
+/* While a host popover is open, the dismissing click stays outside embedded documents. */
+/* The Presenter grid and list have selection buttons over their slide cards. */
+html[data-popover-open] iframe,
+html[data-popover-open] [data-slides-scroller] [data-slide-select] {
+  pointer-events: none !important;
+}
