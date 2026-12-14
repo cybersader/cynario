@@ -1,0 +1,55 @@
+name: Submit a Scenario for review
+description: Suggest a fictional exercise for the Cynario Marketplace.
+title: "[Scenario] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Your post and attachments are public immediately, before review.** Use fictional examples. Remove real incident details, personal data, internal URLs, credentials, private keys, play logs and learner results before uploading.
+
+        Maintainers will respond here. For bugs, use the bug report form. Report security concerns privately through the [security policy](https://github.com/cybersader/cynario/security/policy).
+  - type: input
+    id: scenario_title
+    attributes:
+      label: Scenario title
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Who is this for and what will they practice?
+      description: Include the estimated play time. Avoid spoilers.
+    validations:
+      required: true
+  - type: textarea
+    id: submission_artifact
+    attributes:
+      label: Scenario file or public link
+      description: Attach the exported .cynario.zip or paste a public HTTPS link to the exact version for review. Never include private share links, passwords or executable files.
+    validations:
+      required: true
+  - type: input
+    id: author_credit
+    attributes:
+      label: How should we credit you?
+      description: Give a public name or handle and an optional attribution link.
+    validations:
+      required: true
+  - type: textarea
+    id: asset_provenance
+    attributes:
+      label: Sources and permissions
+      description: For each third-party item, including media, give its name, creator, source and license or permission to redistribute. Include required notices. If everything is yours, say so.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Before submitting
+      options:
+        - label: "This fictional Scenario and its attachments are safe to make public now. I have permission to share all the material for public review. I authorize maintainers to test it."
+          required: true
+        - label: "If accepted, I license my original Scenario content under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Anyone may share and adapt it, including commercially, with credit, a license link and notice of changes. Third-party material keeps its own terms."
+          required: true
+        - label: "I understand that only maintainers can approve a Marketplace listing and that submission does not guarantee inclusion."
+          required: true
