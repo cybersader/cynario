@@ -36,15 +36,19 @@ Start with [the mental model](./docs/concepts/00-mental-model.md) or the [archit
 
 ## From a branching map to a playable experience
 
-![Cynario Builder showing the fictional A first-day decision onboarding scenario, with five scenes and six connected paths](.github/assets/builder-overview.png)
+![Cynario Builder showing the fictional Spot the Phish scenario with five scenes, five connected paths, and failure and success endings](.github/assets/builder-overview.png)
 
 **See the whole story.** Connect scenes on the Builder graph and follow how each choice leads to a different outcome.
 
-![Cynario Player showing Your first team project, a fictional onboarding prompt with choices to ask a teammate for context or sketch an idea first](.github/assets/player-preview.png)
+![Cynario Player showing Monday Morning from Spot the Phish with a split decision layout and two response choices](.github/assets/player-preview.png)
 
 **Focus on the decision.** The Player turns the same scenario into a readable experience, one scene and its choices at a time.
 
-Both screenshots show the current app with an authored, fictional onboarding demo, not a real team or incident.
+![Cynario Marketplace showing playable starter scenarios, category filters, and source controls](.github/assets/marketplace-preview.png)
+
+**Start from working examples.** Browse bundled starters or connect your own static catalog, then play or fork directly in your browser.
+
+All screenshots show the current public beta (`v0.9.0-beta.1`) with authored, fictional examples rather than a real team or incident.
 
 ## The product flow
 
@@ -151,7 +155,7 @@ Start with [Production deployment](./docs-site/src/content/docs/guides/self-host
 
 ## Status, without the hand-waving
 
-Cynario is actively developed alpha software.
+Cynario is in public beta (`v0.9.0-beta.1`).
 
 | State                                      | Capability                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
