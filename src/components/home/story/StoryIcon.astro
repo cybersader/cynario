@@ -1,0 +1,41 @@
+---
+const icons = {
+  // Scene types
+  decision: `<circle cx="4.300" cy="10" r="2.100"/><circle cx="15.700" cy="4.600" r="2.100"/><circle cx="15.700" cy="15.400" r="2.100"/><path d="M6.400 10h1.300c3.300 0 2.700-5.400 5.900-5.400M7.700 10c3.300 0 2.700 5.400 5.900 5.400"/>`,
+  slides: `<rect x="1.800" y="8.200" width="11.400" height="9" rx="1.800"/><path d="M5 5.500h9.300a1.800 1.800 0 0 1 1.800 1.800v6.500M8.200 2.800h8.200a1.800 1.800 0 0 1 1.800 1.800v6.200"/>`,
+  quiz: `<rect x="2.500" y="2.500" width="15" height="15" rx="4"/><path d="M7.700 7.900a2.400 2.400 0 1 1 3.500 2.100c-.8.5-1.200 1-1.200 1.900"/><circle cx="10" cy="14.300" r="1" fill="currentColor" stroke="none"/>`,
+  video: `<rect x="2" y="4" width="16" height="12" rx="3"/><path d="M8.400 7.500v5l4.300-2.500z" fill="currentColor"/>`,
+  image: `<rect x="2" y="4" width="16" height="12" rx="3"/><circle cx="6.800" cy="8.300" r="1.300" fill="currentColor" stroke="none"/><path d="m2.800 14.200 4.200-3.800 2.800 2.400 3.400-3.800 4.100 4.500"/>`,
+  custom: `<path d="M6.600 5.800 2.400 10l4.200 4.200M13.400 5.800l4.200 4.200-4.200 4.200M11.600 3.600 8.400 16.400"/>`,
+  // markers
+  start: `<path fill="currentColor" stroke-width="1.300" d="m10 1.800 2.500 5.300 5.800.7-4.300 4 1.100 5.700-5.100-2.800-5.100 2.800 1.100-5.700-4.300-4 5.800-.7z"/>`,
+  good: `<circle cx="10" cy="10" r="8" fill="currentColor" fill-opacity=".16"/><path d="m6.400 10.300 2.500 2.500 4.700-5.300"/>`,
+  bad: `<path d="M6.700 2 2 6.700v6.600L6.700 18h6.600l4.700-4.700V6.700L13.300 2z" fill="currentColor" fill-opacity=".16"/><path d="m7.500 7.500 5 5M12.500 7.500l-5 5"/>`,
+  flag: `<path d="M5 18V3M5 3.800h10.500l-2.600 3.600 2.600 3.600H5" fill="currentColor" fill-opacity=".18"/>`,
+  // chrome
+  menu: `<path d="M3 5.500h14M3 10h14M3 14.500h14"/>`,
+  share: `<path d="M10 12.500V3M6.500 6 10 2.500 13.500 6M4 10.500v5.500h12v-5.500"/>`,
+  play: `<path d="M6.500 4.200v11.600l9.500-5.800z" fill="currentColor" stroke-width="1.400"/>`,
+  pause: `<path d="M6.800 4.500v11M13.200 4.500v11" stroke-width="2.700"/>`,
+};
+interface Props {
+  name: keyof typeof icons;
+  size?: number;
+  class?: string;
+}
+const { name, size = 14, class: cls } = Astro.props;
+---
+
+<svg
+  class:list={['ic', cls]}
+  viewBox="0 0 20 20"
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.7"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  set:html={icons[name]}
+/>

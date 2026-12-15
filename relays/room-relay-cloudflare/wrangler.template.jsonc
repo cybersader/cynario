@@ -1,0 +1,61 @@
+// Cynario room relay on Cloudflare. TEMPLATE: copy to wrangler.jsonc and fill
+// in your own values. Nothing account specific is committed here: no account
+// id, no zone id, no secrets. `wrangler login` supplies the account.
+//
+//   cp wrangler.template.jsonc wrangler.jsonc
+//   bunx wrangler deploy --config wrangler.jsonc
+//
+// Optional admission secret (self-hosted, private deployments only; a public
+// static site cannot keep it secret):
+//   bunx wrangler secret put ADMISSION_SECRET --config wrangler.jsonc
+// Optional operator key for /health counts (without it /health only says ok):
+//   bunx wrangler secret put HEALTH_SECRET --config wrangler.jsonc
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cynario-room-relay",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-07-01",
+
+  // Route on your own hostname, for example relay.example.org. Uncomment and
+  // set after the DNS zone is on the same Cloudflare account.
+  // "routes": [{ "pattern": "relay.example.org", "custom_domain": true }],
+  "workers_dev": true,
+
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "RoomRelay" },
+      { "name": "LEDGER", "class_name": "RelayLedger" }
+    ]
+  },
+  // In-memory only. The relay never calls the storage API; SQLite-backed
+  // classes are simply what the Workers Free plan offers.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomRelay", "RelayLedger"] }],
+
+  // Keep Workers logs and traces off: the relay should not keep per-connection records.
+  "observability": { "enabled": false },
+
+  "vars": {
+    // Comma separated list of app origins allowed to open a relay socket.
+    // Leave empty to allow any origin (the Bun container's behaviour).
+    "ALLOWED_ORIGINS": "https://app.example.org",
+    // 32 leaves room for a 24 person audience plus presenter and helpers.
+    "MAX_CONNECTIONS_PER_ROOM": "32",
+    "MAX_TOTAL_CONNECTIONS": "500",
+    // 17 MiB: the largest sealed blob the app sends plus its JSON envelope.
+    "MAX_MESSAGE_BYTES": "17825792",
+    "RATE_LIMIT_MAX": "60",
+    "RATE_LIMIT_WINDOW_MS": "10000",
+    // Bytes one socket may send per RATE_LIMIT_WINDOW_MS (64 MiB).
+    "RATE_LIMIT_BYTES": "67108864",
+    "MAX_CONNECTION_AGE_S": "43200",
+    // Sockets that send nothing (not even the app's 30 s heartbeat) for this long are closed.
+    "IDLE_TIMEOUT_S": "120",
+    // A socket alone in its room this long is closed (code 4002) even if it
+    // heartbeats; the app rejoins on that code. Frees slots held in junk rooms.
+    "LONE_TIMEOUT_S": "180",
+    // Open sockets per client address across all rooms (0 turns it off).
+    // Counted in memory under a salted hash, never the address. A classroom
+    // behind one NAT shares one count, so keep it above your largest room.
+    "MAX_CONNECTIONS_PER_IP": "64"
+  }
+}

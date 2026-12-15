@@ -1,0 +1,549 @@
+---
+import TechnicalDetails from '@/components/TechnicalDetails.astro';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+
+// shared icon inner-markup (rendered inside a common <svg>)
+const I = {
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  shieldCheck: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  lock: '<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  device: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 20h8M12 17v3"/>',
+  server:
+    '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
+  peer: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>',
+  bars: '<path d="M12 20v-6M6 20v-4M18 20v-9"/>',
+  branch: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  template: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="m5 5 14 14"/>',
+  gate: '<path d="M3 6h18M7 12h10M11 18h2"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+  globe:
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 4 9 15 15 0 0 1-4 9 15 15 0 0 1-4-9 15 15 0 0 1 4-9z"/>',
+  filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+  media: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9"/><path d="m18 5 3 3"/><path d="m15 8 2 2"/>',
+};
+
+const seal = [
+  ['Snapshot link', 'Send a copy that someone can open later, even when you’re offline.'],
+  [
+    'Live editing invite',
+    'Invite someone to work on the current scenario with you. The invite itself contains no scenario.',
+  ],
+  [
+    'Exported file',
+    'Keep a readable backup or give someone a file to review. An ordinary .cynario export is not encrypted.',
+  ],
+];
+const assurances = [
+  'No account needed. You build and play on your own device, and your scenarios are saved there, not on our servers.',
+  'Your browser locks a snapshot before you share it. Opening the link doesn’t upload the scenario to Cynario.',
+  'Treat the complete link like a password. The app can’t take back a copy someone has already opened.',
+];
+const sections = [
+  {
+    id: 'local-files',
+    label: 'On your device',
+    heading: 'Where is my draft saved?',
+    lead: 'Cynario saves your work in this browser, not in an online account. Export a file if you want a backup or need someone to review it.',
+    cards: [
+      [
+        I.device,
+        'Keep a backup',
+        'Clearing your browser’s site data can erase your library. An exported file lets you open the scenario again.',
+      ],
+      [
+        I.file,
+        'Review it before training',
+        'The scenario file includes the text, choices and rules. A colleague can read it and compare versions before learners see it.',
+      ],
+    ],
+    technical: [
+      'The builder and player run client-side. Local authoring needs no central scenario service. A .cynario scenario document uses human-readable JSON, so reviewers can compare revisions in Git.',
+    ],
+  },
+  {
+    id: 'scenario-rules',
+    label: 'Choices and scores',
+    heading: 'What can a scenario rule do?',
+    lead: 'A rule can add a point or choose the next scene. It can’t read your files, use your clipboard, open other tabs or send your answers over the network.',
+    cards: [
+      [
+        I.branch,
+        'Change the exercise',
+        'A rule can update a score when you leave a scene and use it to decide what happens next.',
+      ],
+      [
+        I.template,
+        'Show an answer in the story',
+        'A scene can use a saved answer in its text. Displaying that answer doesn’t give it the power to run commands.',
+      ],
+    ],
+    technical: [
+      'The expression language is declarative. Its interpreter accepts a fixed allow-list of operations for comparisons, arithmetic, branching and helper functions. There is no eval or Function. The formula bar parses text into operations and validates them before storage; it never executes the formula as JavaScript.',
+      'There are no loops or iteration operators in the language, and recursion is depth-capped. Expression size is bounded. Variable lookups read own keys only and reject __proto__, prototype, and constructor. Numeric coercion maps non-finite values to 0; division by zero yields 0.',
+      'Actions write declared variables, not reserved or derived fields, and return a fresh state map. Randomness and player input are recorded once and re-read on replay. Text templates read state without writing it.',
+    ],
+  },
+  {
+    id: 'defense-in-depth',
+    label: 'Slides and video',
+    heading: 'Can a slide see the rest of my library?',
+    lead: 'No. A slide deck runs in a separate frame that can display the slides but cannot read your library, the page around it or the secret in your share link.',
+    cards: [
+      [
+        I.layers,
+        'Slides can be interactive',
+        'Cynario keeps the deck separate from the app. It doesn’t promise that a slide file contains no scripts.',
+      ],
+      [
+        I.media,
+        'You choose whether to load YouTube',
+        'The player contacts YouTube only after you approve loading that video. Until then the video provider receives no request for it.',
+      ],
+    ],
+    technical: [
+      'Slides use an opaque-origin sandboxed iframe (allow-scripts without allow-same-origin). The frame cannot access the parent page, library, session or share key. Under the shipped Content-Security-Policy, the controlled Presenter runtime is hash-authorized; arbitrary inline scripts in a deck are not.',
+      'The production script-src policy permits same-origin scripts, specific hashes and the YouTube player API. The wasm-unsafe-eval token permits WebAssembly compilation, not JavaScript eval. img-src permits only self, data: and blob: images. object-src and frame-ancestors are both set to none.',
+      'Production headers also specify two-year HSTS with includeSubDomains and preload, same-origin COOP, nosniff and no-referrer. Permissions-Policy disables camera, microphone, geolocation, payment, USB and interest-cohort.',
+    ],
+  },
+  {
+    id: 'scenario-text',
+    label: 'Text and pictures',
+    heading: 'Can a picture in the text track who opens it?',
+    lead: 'A tracking image in ordinary scenario text won’t load from another website. You can still choose to follow a link yourself.',
+    cards: [
+      [
+        I.filter,
+        'Text stays text',
+        'If a learner types an answer that looks like a command, Cynario displays it as text rather than running it.',
+      ],
+      [
+        I.ban,
+        'Scripts are removed from ordinary text',
+        'Cynario filters the author’s formatting before showing it. Slide decks have a separate set of protections.',
+      ],
+    ],
+    technical: [
+      'Bound values are HTML-escaped before markup is rendered. Rendered HTML passes through DOMPurify. Script tags and inline event handlers are removed, as are style, form, input, button, textarea and select tags and inline style attributes.',
+      'Navigation links may use HTTP(S), mailto:, tel:, anchors or permitted relative paths, not javascript:. Automatic fetch attributes (including src, srcset, poster and background) are restricted to inline or local targets. The production img-src policy independently blocks remote images.',
+      'Without a browser DOM, the sanitizer strips tags instead of returning unfiltered HTML. Import size limits and byte, tag-count and nesting-depth limits ahead of the template engine reject oversized or excessively nested markup.',
+      'Before recording player input, Cynario caps text length, normalizes it to Unicode NFC and strips unsafe control, zero-width and bidirectional override characters. Numeric input must be finite and within the configured range or submission is refused.',
+    ],
+  },
+  {
+    id: 'import-checks',
+    label: 'Opening a file',
+    heading: 'What happens if someone sends me a broken file?',
+    lead: 'Cynario checks the file on your device before adding it to your library. If a check fails, it tells you why and stops without saving the scenario.',
+    cards: [
+      [
+        I.gate,
+        'The same checks apply to samples',
+        'A file from disk, pasted scenario text, a catalog download and a bundled example all go through import checks.',
+      ],
+      [
+        I.shieldCheck,
+        'A failed check can’t be skipped',
+        'There is no “load anyway” option. Later checks are marked “not run” rather than shown as passes.',
+      ],
+    ],
+    technical: [
+      'The import gate inspects scenario shape, file and field size limits, the rule allow-list, reserved keys and nesting depth. Only a passing scenario can be sanitized into a fresh copy and saved. Passing these checks does not certify that the training advice is sound.',
+      'Automated tests cover hostile markup across render engines, tracking images, forbidden rule operations, prototype pollution, excessive nesting and size, and sanitizer failure behavior.',
+    ],
+  },
+  {
+    id: 'signatures',
+    label: 'Catalog files',
+    heading: 'What does a signature tell me?',
+    lead: 'A valid signature tells you that a file hasn’t changed since someone signed it with a particular digital key. It doesn’t tell you who held the key or whether the advice is good.',
+    cards: [
+      [
+        I.key,
+        'Check who owns the key',
+        'If you rely on a particular publisher, confirm their public signing key with them through a channel you already trust.',
+      ],
+      [
+        I.shield,
+        'Signed files still get checked',
+        'You choose which catalogs to use. Their files go through the same import and display checks whether they are signed or not.',
+      ],
+    ],
+    technical: [
+      'If a catalog entry declares a content hash, the bytes we fetch must hash to exactly that value. Cynario compares the SHA-256 digest of the downloaded bytes before parsing. A source policy may require a hash, not just check one if present.',
+      'A pinned publisher key requires an Ed25519 signature over the same content. Missing or invalid signatures fail closed. A signature-required policy also refuses an absent key. Bundled examples skip the network checks. Tests use signed fixtures; a passing test does not verify a live publisher.',
+    ],
+  },
+  {
+    id: 'limits',
+    label: 'Limits',
+    heading: 'What stays outside these protections?',
+    lead: 'A shared link can be copied, a connection can be noticed and a learner can retry. Encryption and signatures don’t prevent those things.',
+    cards: [
+      [
+        I.peer,
+        'Recipients can pass a copy on',
+        'Chat apps, browser history and clipboard tools may keep the complete link. Without the secret in the link, even Cynario can’t recover a locked snapshot for you.',
+      ],
+      [
+        I.globe,
+        'A live session isn’t anonymous',
+        'The service connecting the room may see where connections come from, when people join and how much data they exchange. It can’t read the protected content.',
+      ],
+      [
+        I.bars,
+        'Signed results don’t prove fair play',
+        'A learner can skip ahead, change data on their device or try again. A signed result alone is not enough to supervise a high-stakes exam.',
+      ],
+      [
+        I.file,
+        'Your device holds a readable copy',
+        'A person with access to your browser profile or exported file may be able to read it. Protect those copies as you would any other sensitive training material.',
+      ],
+    ],
+    technical: [
+      'A portable result can establish that its bytes are intact and that a particular key signed them. The included device key does not establish participant identity, trusted device state or proctored conditions. High-stakes proctoring still needs an external trusted authority.',
+      'A static host, catalog source, signaling service, relay, or container operator may see IP addresses, timing, request paths, and ciphertext sizes. Zero-knowledge describes the content boundary, not network anonymity. Protected static sources use a separate password and publisher pin, not a self-contained snapshot link.',
+    ],
+  },
+];
+---
+
+<SiteLayout
+  title="Security & trust"
+  description="Find out where Cynario saves your scenarios, who can open a share link, and what others can see in a live session."
+>
+  <!-- ── hero ── -->
+  <section class="relative overflow-hidden border-b border-border">
+    <div
+      class="pointer-events-none absolute inset-0"
+      style="background:
+        radial-gradient(620px 420px at 78% -8%, rgb(var(--accent) / 0.14), transparent 60%),
+        radial-gradient(520px 360px at 8% 120%, rgb(var(--accent) / 0.07), transparent 60%);"
+    >
+    </div>
+    <div class="relative mx-auto max-w-6xl px-5 py-16 sm:py-20">
+      <div class="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+        <div>
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent-strong"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              class="h-3 w-3"><Fragment set:html={I.shield} /></svg
+            >
+            Scenario privacy
+          </span>
+          <h1 class="mt-4 text-4xl sm:text-5xl font-bold tracking-tight text-fg leading-[1.06]">
+            Who can read<br />
+            <span class="text-accent-strong">your scenarios?</span>
+          </h1>
+          <p class="mt-5 text-lg text-fg-muted leading-relaxed max-w-[52ch]">
+            Your draft stays in the browser where you build it. If you send a snapshot link, anyone
+            with the whole link can read that copy, including someone it gets forwarded to.
+          </p>
+          <div class="mt-6 flex flex-col gap-2.5">
+            {
+              assurances.map((a) => (
+                <div class="flex items-start gap-2.5 text-sm text-fg">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    class="mt-0.5 h-[18px] w-[18px] flex-shrink-0 text-accent-strong"
+                  >
+                    <Fragment set:html={I.check} />
+                  </svg>
+                  <span>{a}</span>
+                </div>
+              ))
+            }
+          </div>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a
+              href="/builder"
+              class="rounded-lg bg-accent px-5 py-2.5 font-semibold text-accent-fg hover:bg-accent-strong transition-colors"
+            >
+              Open the builder
+            </a>
+            <a
+              href="#data-flow"
+              class="rounded-lg border border-border-strong bg-surface px-5 py-2.5 font-semibold text-fg hover:bg-surface-2 transition-colors"
+            >
+              See what a link shares
+            </a>
+          </div>
+        </div>
+
+        <!-- trust seal -->
+        <div class="rounded-2xl border border-border-strong bg-surface/70 p-6 shadow-2xl">
+          <div
+            class="mb-4 grid h-16 w-16 place-items-center rounded-2xl border border-accent/40 bg-accent/10 text-accent-strong"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              class="h-8 w-8"><Fragment set:html={I.shieldCheck} /></svg
+            >
+          </div>
+          <div class="text-[15px] font-bold text-fg">Before you send a scenario</div>
+          <div class="mt-1 mb-3 text-xs text-fg-faint">Choose what the recipient gets.</div>
+          {
+            seal.map(([k, v], i) => (
+              <div class={`flex items-start gap-2.5 py-3 ${i > 0 ? 'border-t border-border' : ''}`}>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  class="mt-0.5 h-4 w-4 flex-shrink-0 text-success"
+                >
+                  <Fragment set:html={I.check} />
+                </svg>
+                <div>
+                  <div class="text-[13px] font-semibold text-fg">{k}</div>
+                  <div class="mt-0.5 text-xs text-fg-muted leading-relaxed">{v}</div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── data stays yours: flow diagram ── -->
+  <section id="data-flow" class="border-b border-border bg-surface/25">
+    <div class="mx-auto max-w-6xl px-5 py-14">
+      <div class="mx-auto mb-9 max-w-[64ch] text-center">
+        <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">Sharing</p>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-fg">
+          What’s in the link?
+        </h2>
+        <p class="mt-3 text-[15px] text-fg-muted leading-relaxed">
+          A snapshot link holds both a locked copy and the secret that opens it. Both come after the
+          #, the part your browser leaves out when it asks the website for the page.
+        </p>
+        <TechnicalDetails topic="Sharing">
+          <p>
+            Snapshot links carry AES-256-GCM ciphertext with the decryption key in the URL fragment.
+            The server receives the request for /shared without the fragment. The recipient’s
+            browser decrypts the snapshot and checks it before import.
+          </p>
+          <p>
+            A compact live invitation contains an independent, random 256-bit room capability, not a
+            snapshot or its key. Signaling starts only after Join. A ready peer supplies the current
+            scenario, which the receiving browser validates. Without a ready peer, the invitation
+            alone cannot recover the scenario.
+          </p>
+          <p>
+            Signaling and relay services do not receive scenario plaintext or the raw bearer
+            capability. Depending on the transport, they can see ciphertext, opaque room IDs, IP
+            addresses, timing, message sizes and peer counts.
+          </p>
+        </TechnicalDetails>
+      </div>
+
+      <div
+        class="mx-auto flex max-w-[980px] flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:gap-0"
+      >
+        <!-- you -->
+        <div class="flex-1 rounded-2xl border border-accent/50 bg-accent/[0.06] p-5 text-center">
+          <div
+            class="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl bg-accent/15 text-accent-strong"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              class="h-6 w-6"><Fragment set:html={I.device} /></svg
+            >
+          </div>
+          <div class="text-sm font-semibold text-fg">Your device</div>
+          <div class="mt-1.5 text-xs text-fg-muted leading-relaxed">
+            In a live editing session, your browser locks the scenario before sending it.
+          </div>
+        </div>
+        <!-- connector -->
+        <div class="flex items-center justify-center gap-2 px-2 lg:min-w-[96px] lg:flex-col">
+          <span
+            class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-accent-strong"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              class="h-3 w-3"><Fragment set:html={I.lock} /></svg
+            >
+            Encrypted
+          </span>
+          <span aria-hidden="true" class="rotate-90 text-accent-strong lg:rotate-0">→</span>
+          <span class="hidden text-center text-[10px] leading-tight text-fg-faint lg:block">
+            Locked in transit
+          </span>
+        </div>
+        <!-- relay -->
+        <div
+          class="flex-1 rounded-2xl border border-dashed border-border-strong bg-surface/60 p-5 text-center"
+        >
+          <div
+            class="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl bg-surface-2 text-fg-faint"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              class="h-6 w-6"><Fragment set:html={I.server} /></svg
+            >
+          </div>
+          <div class="text-sm font-semibold text-fg">Connection service</div>
+          <div class="mt-1.5 text-xs text-fg-muted leading-relaxed">
+            It helps browsers connect and may pass messages along. It can see when you connect, but
+            cannot read those messages.
+          </div>
+        </div>
+        <!-- connector -->
+        <div class="flex items-center justify-center gap-2 px-2 lg:min-w-[96px] lg:flex-col">
+          <span
+            class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-accent-strong"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              class="h-3 w-3"><Fragment set:html={I.lock} /></svg
+            >
+            Encrypted
+          </span>
+          <span aria-hidden="true" class="rotate-90 text-accent-strong lg:rotate-0">→</span>
+          <span class="hidden text-center text-[10px] leading-tight text-fg-faint lg:block">
+            Opened on arrival
+          </span>
+        </div>
+        <!-- peer -->
+        <div class="flex-1 rounded-2xl border border-border-strong bg-surface/60 p-5 text-center">
+          <div
+            class="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl bg-success/15 text-success"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              class="h-6 w-6"><Fragment set:html={I.peer} /></svg
+            >
+          </div>
+          <div class="text-sm font-semibold text-fg">Your collaborator</div>
+          <div class="mt-1.5 text-xs text-fg-muted leading-relaxed">
+            After they choose Join, your collaborator’s browser receives the current scenario and
+            checks it before they edit.
+          </div>
+        </div>
+      </div>
+
+      <p class="mx-auto mt-7 max-w-[70ch] text-center text-sm text-fg-muted leading-relaxed">
+        A live editing invite opens a room, not a saved copy. If nobody with the scenario is
+        connected, ask for a snapshot link or a file instead. An audience link is different: viewers
+        see the presentation, not the editable scenario or the facilitator’s private notes.
+      </p>
+    </div>
+  </section>
+
+  {
+    sections.map(({ id, label, heading, lead, cards, technical }, i) => (
+      <section
+        id={id}
+        aria-labelledby={`${id}-title`}
+        class:list={['border-b border-border', i % 2 === 1 && 'bg-surface/25']}
+      >
+        <div class="mx-auto max-w-5xl px-5 py-12 sm:py-14">
+          <div class="mx-auto mb-6 max-w-[64ch] text-center">
+            <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">{label}</p>
+            <h2
+              id={`${id}-title`}
+              class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-fg"
+            >
+              {heading}
+            </h2>
+            <p class="mt-3 text-[15px] text-fg-muted leading-relaxed">{lead}</p>
+          </div>
+          <div class="mx-auto grid max-w-4xl gap-3 md:grid-cols-2">
+            {cards.map(([icon, h, text]) => (
+              <div class="flex items-start gap-3 rounded-2xl border border-border bg-surface/50 p-5">
+                <span class="inline-grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent-strong">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    class="h-5 w-5"
+                  >
+                    <Fragment set:html={icon} />
+                  </svg>
+                </span>
+                <div>
+                  <h3 class="text-sm font-semibold text-fg">{h}</h3>
+                  <p class="mt-1 text-sm leading-relaxed text-fg-muted">{text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <TechnicalDetails topic={label}>
+            {technical.map((text) => (
+              <p>{text}</p>
+            ))}
+          </TechnicalDetails>
+        </div>
+      </section>
+    ))
+  }
+  <!-- ── closer ── -->
+  <section
+    class="px-5 py-16 text-center"
+    style="background: radial-gradient(640px 300px at 50% -40%, rgb(var(--accent) / 0.12), transparent 70%);"
+  >
+    <img src="/logo.svg" width="40" height="40" alt="" class="mx-auto mb-3.5 opacity-90" />
+    <h2 class="mx-auto max-w-[22ch] text-2xl sm:text-3xl font-bold tracking-tight text-fg">
+      Try a scenario on your own device
+    </h2>
+    <p class="mx-auto mt-3.5 max-w-[56ch] text-[15px] text-fg-muted leading-relaxed">
+      Build a practice scene and play through it in your browser. When you’re ready to share, choose
+      a snapshot for a copy or a live invite for a collaborator.
+    </p>
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <a
+        href="/builder"
+        class="rounded-lg bg-accent px-5 py-2.5 font-semibold text-accent-fg hover:bg-accent-strong transition-colors"
+      >
+        Open the builder
+      </a>
+      <a
+        href="/docs/architecture/overview"
+        class="rounded-lg border border-border-strong bg-surface px-5 py-2.5 font-semibold text-fg hover:bg-surface-2 transition-colors"
+      >
+        Read the technical architecture
+      </a>
+      <a
+        href="/docs/sharing"
+        class="rounded-lg border border-border-strong bg-surface px-5 py-2.5 font-semibold text-fg hover:bg-surface-2 transition-colors"
+      >
+        See how encrypted sharing works
+      </a>
+    </div>
+  </section>
+</SiteLayout>

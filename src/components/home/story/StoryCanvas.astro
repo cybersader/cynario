@@ -1,0 +1,81 @@
+---
+import StoryIcon from './StoryIcon.astro';
+import { boards } from './boards';
+import { scenes } from './story';
+const nodes = { ...scenes, locked: { name: 'Office locked', type: 'bad' } } as const;
+const outputEdges = ['a', undefined, 'd'];
+---
+
+<div class="canvas" aria-hidden="true">
+  {
+    boards.map(({ layout, size: [width, height], wires, nodes: cards, ports, flag: [fx, fy] }) => (
+      <div class:list={['board', layout]} style={{ width: `${width}px`, height: `${height}px` }}>
+        <svg class="wires" {width} {height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+          {wires.map(([d, arrow, edge]) => (
+            <>
+              <path
+                class={edge ? 'hw' : 'w'}
+                data-e={edge || undefined}
+                pathLength={edge ? 1 : undefined}
+                d={d}
+              />
+              <path class={edge ? 'hah' : 'ah'} data-e={edge || undefined} d={arrow} />
+            </>
+          ))}
+        </svg>
+        {cards.map(([key, x, y, w, h]) => {
+          const node = nodes[key];
+          return (
+            <div
+              data-node={key}
+              class:list={[
+                'gn',
+                {
+                  'note act': key === 'note',
+                  rows: layout === 'wide',
+                  cols: layout !== 'wide',
+                  two: key === 'spread',
+                  ok: node.type === 'good',
+                  no: node.type === 'bad',
+                },
+              ]}
+              style={{ left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }}
+            >
+              <span class:list={['gt', { hd: key === 'note' }]}>
+                <StoryIcon name={node.type} />
+                <b>{node.name}</b>
+                {key === 'note' && (
+                  <em>
+                    <StoryIcon name="start" size={10} />
+                    Start
+                  </em>
+                )}
+              </span>
+              {key === 'spread' && (
+                <span class="pill">
+                  <StoryIcon name="flag" size={11} />
+                  Unplugged
+                </span>
+              )}
+              {key === 'note' &&
+                scenes.note.chips.map((text, i) => (
+                  <span
+                    class="out"
+                    data-e={outputEdges[i]}
+                    style={`${layout === 'wide' ? 'top' : 'left'}:${ports[i]}px`}
+                  >
+                    {text}
+                    <i class="port" />
+                  </span>
+                ))}
+            </div>
+          );
+        })}
+        <span class="pill on-wire" data-e="c" style={{ left: `${fx}px`, top: `${fy}px` }}>
+          <StoryIcon name="flag" size={11} />
+          Unplugged
+        </span>
+      </div>
+    ))
+  }
+</div>

@@ -1,0 +1,15 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import SharedScenarioReceiver from '@/components/SharedScenarioReceiver.svelte';
+---
+
+<SiteLayout
+  title="Shared scenario"
+  description="Decrypt and open a scenario someone shared with you via an encrypted Cynario link. Decryption happens on your device. Nothing is uploaded."
+>
+  <!-- The whole scenario + its key live in the URL fragment (after "#"), which
+       browsers never send to any server — this page reads it client-side only.
+       Untrusted from the moment it's decrypted: routes through the same
+       import safety gate as opening a file (see SharedScenarioReceiver.svelte). -->
+  <SharedScenarioReceiver client:only="svelte" />
+</SiteLayout>

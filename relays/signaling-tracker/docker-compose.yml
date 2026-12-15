@@ -1,0 +1,28 @@
+# Cynario — optional relay: self-hosted signaling tracker for Trystero's
+# default "torrent" P2P strategy.
+#
+# You do NOT need this for Cynario's P2P sharing to work — Trystero ships
+# with public trackers as the zero-infra default, and "hopefully never" is a
+# perfectly good answer here. Stand this up only if you want signaling
+# metadata (room ids, peer IPs, connection timing — never scenario content,
+# which stays end-to-end encrypted regardless) to stay on infrastructure you
+# control, or the public trackers are blocked/unreachable on your network.
+#
+# Usage:
+#   docker compose up -d --build
+#   docker compose logs -f
+# Verification: docs-site/src/content/docs/guides/self-hosting/signaling-tracker.mdx
+services:
+  cynario-tracker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '${TRACKER_PORT:-8000}:8000'
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://localhost:8000/stats.json']
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

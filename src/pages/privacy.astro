@@ -1,0 +1,193 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+---
+
+<SiteLayout
+  title="Privacy"
+  description="Where Cynario keeps your scenarios, what optional beta diagnostics can send, and how self-hosted deployments control telemetry."
+>
+  <section class="relative overflow-hidden border-b border-border" aria-labelledby="privacy-title">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0"
+      style="background: radial-gradient(620px 420px at 78% -8%, rgb(var(--accent) / 0.14), transparent 60%);"
+    >
+    </div>
+    <div class="relative mx-auto max-w-5xl px-5 py-16 sm:py-20">
+      <p class="flex items-center gap-2 text-sm font-semibold text-accent-strong">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          class="h-5 w-5"
+        >
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+        Privacy
+      </p>
+      <h1 id="privacy-title" class="mt-4 text-4xl font-bold tracking-tight text-fg sm:text-5xl">
+        Your scenarios stay on your device
+      </h1>
+      <p class="mt-5 max-w-[60ch] text-lg leading-relaxed text-fg-muted">
+        Builder, Player, Presenter and shared links send no analytics or telemetry by default.
+        Optional beta feedback is a separate choice, with the data shown before you send it.
+      </p>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-5xl px-5">
+    <section class="border-b border-border py-12" aria-labelledby="local-title">
+      <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+        On your device
+      </p>
+      <h2 id="local-title" class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+        Local storage and encrypted sharing
+      </h2>
+      <div class="mt-4 max-w-[70ch] space-y-4 text-base leading-relaxed text-fg-muted">
+        <p>
+          Cynario stores scenarios in your browser using localStorage, IndexedDB and the origin
+          private file system (OPFS). There is no central account holding your drafts. Clearing site
+          data can erase your work, so export backups and protect your browser profile.
+        </p>
+        <p>
+          The zero-knowledge sharing core encrypts a snapshot in your browser with AES-256-GCM. The
+          key lives in the URL <code class="text-fg">#fragment</code>, which browsers never send to
+          servers as part of a page request. The recipient's browser opens the encrypted copy.
+        </p>
+        <p>
+          Anyone with the complete link can open that copy. Browser history, clipboard tools and the
+          people you send it to may retain the link. Ordinary exported scenario files are readable,
+          not encrypted. Zero-knowledge protects shared content; it does not make a network
+          connection anonymous.
+        </p>
+      </div>
+    </section>
+
+    <section class="border-b border-border py-12" aria-labelledby="default-title">
+      <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+        Default posture
+      </p>
+      <h2 id="default-title" class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+        No app analytics or telemetry by default
+      </h2>
+      <div class="mt-4 max-w-[70ch] space-y-4 text-base leading-relaxed text-fg-muted">
+        <p>
+          Builder, Player, Presenter and shared links do not report your activity by default.
+          Self-hosted deployments ship with telemetry completely off. Opening a scenario does not
+          opt you into diagnostics or a session replay.
+        </p>
+        <p>
+          Loading the app still requests its files from the host. Features you choose, such as
+          joining a live session, fetching a catalog or loading an external video, can make their
+          own network requests. Those requests are separate from analytics.
+        </p>
+      </div>
+    </section>
+
+    <section class="border-b border-border py-12" aria-labelledby="beta-title">
+      <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+        Optional beta feedback
+      </p>
+      <h2 id="beta-title" class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+        Review a diagnostic report before sending
+      </h2>
+      <div class="mt-4 max-w-[70ch] space-y-4 text-base leading-relaxed text-fg-muted">
+        <p>
+          When a deployment offers opt-in diagnostics, you preview the exact data before sending. A
+          diagnostic report is limited to:
+        </p>
+        <ul class="list-disc space-y-2 pl-5">
+          <li>App version and build commit.</li>
+          <li>
+            A route template, such as <code class="text-fg">/builder</code>, not the current URL.
+          </li>
+          <li>Browser and operating-system family, plus a viewport size class.</li>
+          <li>Allowlisted event codes describing known app operations or failures.</li>
+        </ul>
+        <p>
+          Diagnostics never include scenario content, titles, variables or URLs. Any feedback you
+          type yourself is information you choose to send: do not include private exercise details,
+          personal information or share links.
+        </p>
+        <p>
+          Background usage telemetry needs a separate opt-in and respects Global Privacy Control.
+          Clicking Send feedback, Send diagnostics or a feedback rating authorizes that submission
+          when its endpoint is configured, even without background opt-in or with Global Privacy
+          Control enabled. An optional reply email is sent only when you provide it. Copy report
+          works locally without a configured provider.
+        </p>
+        <p class="border-l-2 border-accent pl-4 text-fg">
+          Replay is an eligibility setting only: no recorder is implemented and nothing is recorded.
+          Its states are disabled or eligible, never recording. Optional beta replays require
+          separate, explicit consent. Use non-sensitive or demo scenarios only. A future replay
+          could reveal what is on screen and would not be covered by the diagnostic report's limited
+          field list. An external Record bug replay link opens a separate service with its own
+          terms.
+        </p>
+      </div>
+    </section>
+
+    <section class="border-b border-border py-12" aria-labelledby="hosting-title">
+      <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+        Your deployment
+      </p>
+      <h2 id="hosting-title" class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+        Organizations control their own endpoints
+      </h2>
+      <div class="mt-4 max-w-[70ch] space-y-4 text-base leading-relaxed text-fg-muted">
+        <p>
+          Telemetry is controlled through runtime <code class="text-fg">/config.json</code>. If the
+          file is absent or omits telemetry, there are zero outbound telemetry requests. Deployers
+          can inspect the browser's DevTools Network tab to verify this, or configure their own
+          analytics and feedback endpoints.
+        </p>
+        <p>
+          If your organization enables an integration, ask its operator which service receives data,
+          who can access it and how long it is kept. A configured endpoint does not grant consent
+          for optional diagnostic reports or replays.
+        </p>
+      </div>
+    </section>
+
+    <section class="py-12" aria-labelledby="web-title">
+      <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+        The public website
+      </p>
+      <h2 id="web-title" class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+        Hosting and search visibility
+      </h2>
+      <div class="mt-4 max-w-[70ch] space-y-4 text-base leading-relaxed text-fg-muted">
+        <p>
+          cynar.io is hosted on Cloudflare Pages. Like other web hosts, Cloudflare handles IP
+          addresses and request information to deliver pages and protect against abuse and DDoS
+          attacks. That hosting activity is separate from in-app telemetry and does not receive the
+          secret in a share link's fragment.
+        </p>
+        <p>
+          Google Search Console and Bing site verification use DNS records only. Verification adds
+          no scripts to pages. Search engines can discover public pages; private app routes are
+          excluded from Cynario's public sitemap. Search visibility controls are not access
+          controls.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <nav aria-label="More about privacy" class="border-t border-border bg-surface/25 px-5 py-10">
+    <div class="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row">
+      <a
+        href="/security"
+        class="inline-flex min-h-11 items-center justify-center rounded-lg border border-border-strong bg-surface px-5 py-2.5 font-semibold text-fg transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >Security and trust</a
+      >
+      <a
+        href="/docs/self-hosting"
+        class="inline-flex min-h-11 items-center justify-center rounded-lg border border-border-strong bg-surface px-5 py-2.5 font-semibold text-fg transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >Self-hosting guide</a
+      >
+    </div>
+  </nav>
+</SiteLayout>

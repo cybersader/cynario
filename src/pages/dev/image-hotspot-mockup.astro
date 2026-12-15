@@ -1,0 +1,32 @@
+---
+// DEV-ONLY route — the interactive still-image hotspot decision mockup.
+// Spin up the dev server and open /dev/image-hotspot-mockup to experience
+// authoring, shared Output/Rules/Effects presentation, Player, and phone-posture
+// candidates before Image Mode is built. Production renders only a notice;
+// nothing touches stores, schema, assets, outputs, edges, or the real Player.
+import Layout from '@/layouts/Layout.astro';
+import ImageHotspotDesignMockup from '@/components/dev/ImageHotspotMockup.svelte';
+const dev = import.meta.env.DEV;
+---
+
+<Layout title="Image hotspot mockup (dev)">
+  <div class="mx-auto flex min-h-[100dvh] max-w-[96rem] flex-col gap-3 px-3 py-3 sm:px-4 sm:py-4">
+    <header class="shrink-0">
+      <h1 class="text-lg font-semibold text-fg">Interactive image hotspots: visual design pass</h1>
+      <p class="max-w-4xl text-[12.5px] leading-relaxed text-fg-muted">
+        Fake image and Output data only, compare the authoring workspace, shared Paths/Rules
+        presentation, hotspot treatments, fail-safe Player behavior, and three explicit phone
+        postures. Nothing here is wired to real Scenario data.
+      </p>
+    </header>
+    {
+      dev ? (
+        <div class="min-h-0 flex-1">
+          <ImageHotspotDesignMockup client:only="svelte" />
+        </div>
+      ) : (
+        <p class="text-sm text-fg-muted">This mockup only renders on the dev server.</p>
+      )
+    }
+  </div>
+</Layout>

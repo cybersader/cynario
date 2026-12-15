@@ -1,0 +1,69 @@
+---
+import PresentationAuditRecovery from '@/components/scenario-detail/PresentationAuditRecovery.svelte';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Recover / audit | Cynario</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Local presentation evidence for Cynario</p>
+        <h1>Recover / audit</h1>
+        <p>
+          Review surviving records without reopening the Player or changing the saved presentation.
+          This does not recreate missing state or resume a run.
+        </p>
+      </header>
+      <PresentationAuditRecovery client:only="svelte">
+        <p slot="fallback" role="status">Loading local recovery controls…</p>
+      </PresentationAuditRecovery>
+      <noscript>JavaScript is required to read evidence stored in this browser.</noscript>
+    </main>
+  </body>
+</html>
+
+<style>
+  html {
+    font-family: system-ui, sans-serif;
+    color-scheme: light dark;
+    background: #f8fafc;
+    color: #172033;
+  }
+  body {
+    margin: 0;
+  }
+  main {
+    max-width: 70rem;
+    margin: 0 auto;
+    padding: clamp(1rem, 4vw, 2.5rem);
+  }
+  header {
+    margin-bottom: 1.5rem;
+  }
+  h1 {
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    line-height: 1.15;
+    margin: 0.5rem 0 1rem;
+  }
+  p {
+    max-width: 75ch;
+    line-height: 1.6;
+  }
+  .eyebrow {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  @media (prefers-color-scheme: dark) {
+    html {
+      background: #111827;
+      color: #e5e7eb;
+    }
+  }
+</style>

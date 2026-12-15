@@ -1,0 +1,23 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ScenarioBuilder from '@/components/ScenarioBuilder.svelte';
+---
+
+<Layout title="Builder">
+  <div class="flex h-[100dvh] flex-col overflow-hidden overscroll-none">
+    <ScenarioBuilder client:only="svelte" />
+  </div>
+</Layout>
+
+<style is:global>
+  /* Builder is a fixed app shell. The shared layout's body is min-h-screen (100vh),
+     which on mobile exceeds 100dvh and leaves a dark void below the app. Lock the
+     page to the dynamic viewport here (!important beats the .min-h-screen utility). */
+  html,
+  body {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+</style>

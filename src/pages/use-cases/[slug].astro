@@ -1,0 +1,19 @@
+---
+import UseCasePage from '@/components/usecase/UseCasePage.astro';
+import { cases, type UseCase } from '@/components/usecase/cases';
+
+export function getStaticPaths() {
+  return cases.map((useCase) => ({
+    params: { slug: useCase.slug },
+    props: { useCase },
+  }));
+}
+
+interface Props {
+  useCase: UseCase;
+}
+
+const { useCase } = Astro.props;
+---
+
+<UseCasePage {useCase} />

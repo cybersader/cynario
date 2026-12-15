@@ -1,0 +1,122 @@
+---
+title: TrueNAS SCALE
+description: Deploy Cynario on TrueNAS SCALE as a custom app, with a host-path dataset mount for your org config.
+sidebar:
+  label: TrueNAS SCALE
+  order: 6
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+TrueNAS SCALE runs container apps natively. Cynario deploys as a **custom app**: no
+catalog entry needed: with your `config.json` living on a dataset and bind-mounted
+into the container. Everything below uses placeholder pool/dataset names; swap in
+yours.
+
+## Before you start
+
+<Steps>
+
+1. **Create a dataset for the config**, e.g. `tank/apps/cynario`. In the TrueNAS UI:
+   **Datasets → Add Dataset**. Note the host path. It will look like
+   `/mnt/tank/apps/cynario`.
+
+2. **Put your config there.** Upload or create `cynario.config.json` in that dataset
+   (via an SMB share, the Shell, or **System → Shell**):
+
+   ```bash
+   # in the TrueNAS shell
+   cat > /mnt/tank/apps/cynario/config.json <<'JSON'
+   {
+     "sources": [
+       {
+         "type": "url",
+         "url": "https://intranet.example/marketplace/index.json",
+         "name": "Acme Internal",
+         "trust": "org"
+       }
+     ],
+     "defaults": { "officialSourceEnabled": false }
+   }
+   JSON
+   ```
+
+   Skip this entirely if you just want the default, unconfigured app.
+
+</Steps>
+
+## Deploy the custom app
+
+<Steps>
+
+1. Go to **Apps → Discover Apps → Custom App** (top-right).
+
+2. **Application Name:** `cynario`
+
+3. **Image repository & tag:**
+
+   | Field            | Value                        |
+   | ---------------- | ---------------------------- |
+   | Image repository | `ghcr.io/cybersader/cynario` |
+   | Image tag        | `0.9.0-alpha.1`              |
+
+   <Aside type="note" title="Private image? Add a registry credential">
+     While the image is pre-launch (private), add a credential under **Apps → Configuration → Manage
+     Container Images / Registries**: a GitHub username plus a **classic** token with
+     `read:packages`. Public images need no credential.
+   </Aside>
+
+4. **Port forwarding:** map a host port to container port **80**.
+
+   | Host port | Container port | Protocol |
+   | --------- | -------------- | -------- |
+   | `30080`   | `80`           | TCP      |
+
+5. **Storage → Add** a host-path mount for your config (skip if running the default
+   app):
+
+   | Field      | Value                                |
+   | ---------- | ------------------------------------ |
+   | Type       | Host Path                            |
+   | Host Path  | `/mnt/tank/apps/cynario/config.json` |
+   | Mount Path | `/usr/share/nginx/html/config.json`  |
+   | Read Only  | ✅ enabled                           |
+
+6. **Install.** When the app goes _Running_, open
+   `http://YOUR-TRUENAS-IP:30080`.
+
+</Steps>
+
+## Verify
+
+```bash
+# from any machine that can reach the NAS
+curl -s -o /dev/null -w '%{http_code}\n' http://YOUR-TRUENAS-IP:30080/    # → 200
+curl -sI http://YOUR-TRUENAS-IP:30080/ | grep -i content-security-policy  # → the CSP
+curl -s http://YOUR-TRUENAS-IP:30080/config.json | head                   # → your JSON (or 404 = no config)
+```
+
+Your pinned source should appear in the marketplace, badged _Pinned by your org_. Before attaching or
+replacing an internet-facing route, run the [production-origin
+checklist](/cynario/guides/self-hosting/production-deployment/#verify-the-production-origin).
+
+## Notes
+
+- **HTTPS / access from outside the LAN:** front the app with TrueNAS's built-in
+  reverse proxy or a separate proxy container that terminates TLS: see the
+  [SSO & TLS section](/cynario/guides/self-hosting/docker/#sso--tls-in-front) in the
+  Docker guide. Don't expose the app port to the internet directly.
+- **Config changes:** editing the dataset's `config.json` and reloading the browser
+  is enough: the file is served `no-store`, so there's no image rebuild and no app
+  restart.
+- **Air-gapped NAS:** use a `file` bundle source (scenarios inline) instead of a
+  `url` source; the image needs no internet.
+
+## Troubleshooting
+
+| Symptom                                  | Fix                                                                                            |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| App stuck _Deploying_ on a private image | Add the `read:packages` registry credential (step 3).                                          |
+| A directory appears at your host path    | The file didn't exist when the mount was created: create `config.json` first, then redeploy.  |
+| Config ignored                           | Confirm the **Mount Path** is exactly `/usr/share/nginx/html/config.json` and Read-Only is on. |
+| Can't reach the app                      | Check the host port isn't already taken and the NAS firewall allows it.                        |

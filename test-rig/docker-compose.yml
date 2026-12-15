@@ -1,0 +1,40 @@
+# Cynario NAT-realistic P2P test rig.
+#
+# One service: `fabric`. See fabric/Dockerfile and fabric/entrypoint.sh for
+# WHY this is a single privileged container rather than several networked
+# ones (short version: this dev sandbox runs rootless Docker, whose
+# userspace network backend can't forward packets between two separate
+# Docker bridge networks via a router container — verified independently
+# of this rig; genuine kernel forwarding between namespaces a container
+# creates ITSELF works fine, so that's what fabric/entrypoint.sh builds).
+# README.md documents the full topology and the discovery that led here.
+#
+# One command: `bun run test:nat` (see run.sh).
+
+name: cynario-test-rig
+
+services:
+  fabric:
+    build:
+      context: ..
+      dockerfile: test-rig/fabric/Dockerfile
+    volumes:
+      # ${SCENARIO_CONFIG} is set by run.sh per scenario (config.direct.json
+      # or config.relay.json) — the ONLY thing that differs between the two
+      # scenario runs. `:ro` — the app never writes its own deploy config.
+      - ${SCENARIO_CONFIG:?SCENARIO_CONFIG must point at a scenarios/config.*.json file}:/var/www/cynario/config.json:ro
+    environment:
+      # Set to "1" by run.sh for the relay scenario — tells entrypoint.sh to
+      # assert coturn actually logged allocations (the TURN-relay proof).
+      ASSERT_TURN_RELAY: ${ASSERT_TURN_RELAY:-0}
+    sysctls:
+      net.ipv4.ip_forward: 1
+    cap_drop: [ALL]
+    # NET_ADMIN/NET_RAW/SYS_ADMIN: build the netns/veth/iptables NAT
+    # topology (entrypoint.sh). NET_BIND_SERVICE: nginx binds :80.
+    # CHOWN/DAC_OVERRIDE: nginx/coturn/the tracker write their own log/pid
+    # files as root without these being silently rejected. Nothing here
+    # grants privilege beyond what this one container's own job (build a
+    # NAT fabric, then run two ordinary browser sessions inside it) needs.
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN, NET_BIND_SERVICE, CHOWN, DAC_OVERRIDE]
+    restart: 'no'

@@ -1,0 +1,64 @@
+---
+import AudienceViewer from '@/components/presenter/AudienceViewer.svelte';
+import '../styles/tokens.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script is:inline>
+      (function () {
+        // Keep only a bounded, page-local handoff. A failed scrub must not join.
+        const fragment = window.location.hash;
+        try {
+          history.replaceState(null, '', window.location.pathname);
+          if (!window.location.hash && fragment.length <= 512) {
+            window.__cynarioAudienceFragment = fragment;
+          }
+        } catch {
+          delete window.__cynarioAudienceFragment;
+        }
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Read-only current presentation view." />
+    <title>Participant view | Cynario</title>
+  </head>
+  <body>
+    <AudienceViewer client:only="svelte">
+      <p slot="fallback">
+        Opening participant view… If this does not continue, reopen your participant link in a
+        supported browser.
+      </p>
+    </AudienceViewer>
+    <noscript
+      >JavaScript is required to join. Close this page and reopen your participant link after
+      enabling JavaScript.</noscript
+    >
+  </body>
+</html>
+
+<style is:global>
+  html {
+    font-family: system-ui, sans-serif;
+  }
+  body {
+    margin: 0;
+    background: rgb(var(--canvas));
+    color: rgb(var(--fg));
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+</style>

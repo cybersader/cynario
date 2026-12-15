@@ -1,0 +1,120 @@
+---
+/**
+ * Page title with a quiet "Copy page" button that copies the page source as
+ * Markdown, so an author can paste a whole page into an AI chat.
+ *
+ * The Markdown is embedded at build time in a JSON script block, which is
+ * data the browser never runs. The click handler is an ordinary Astro module
+ * script, processed like the site's other component scripts.
+ *
+ * starlight-obsidian also overrides PageTitle to show note tags. It steps
+ * aside when another override exists, so its tags component is rendered here.
+ */
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import ObsidianPageTitle from 'starlight-obsidian/components/PageTitle.astro';
+
+const { entry } = Astro.locals.starlightRoute;
+const title = entry.data.title;
+
+// MDX pages start with component imports; they mean nothing outside the site.
+const source = (entry.body ?? '').replace(/^(?:\s*import\s[^\n]*\n)+/u, '').trim();
+const markdown = source ? `# ${title}\n\n${source}\n` : '';
+// Escape "<" so the JSON can never close its script element early.
+const json = JSON.stringify(markdown).replace(/</g, '\\u003c');
+---
+
+<div class="cy-page-title">
+  <Default><slot /></Default>
+  {
+    markdown && (
+      <cy-copy-page class="cy-copy-page">
+        <script is:inline type="application/json" data-copy-page-source set:html={json} />
+        <button type="button" aria-label="Copy page as Markdown" title="Copy page as Markdown">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+          </svg>
+          <span data-copy-page-label>Copy page</span>
+        </button>
+        <span class="sr-only" role="status" data-copy-page-status />
+      </cy-copy-page>
+    )
+  }
+</div>
+<ObsidianPageTitle><slot /></ObsidianPageTitle>
+
+<script>
+  class CopyPage extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button');
+      const label = this.querySelector('[data-copy-page-label]');
+      const status = this.querySelector('[data-copy-page-status]');
+      const source = this.querySelector('[data-copy-page-source]');
+      if (!button || !label || !status || !source) return;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const show = (text: string) => {
+        label.textContent = text;
+        status.textContent = text === 'Copy page' ? '' : text;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          label.textContent = 'Copy page';
+          status.textContent = '';
+        }, 2000);
+      };
+      button.addEventListener('click', async () => {
+        try {
+          const markdown = JSON.parse(source.textContent ?? '""') as string;
+          await navigator.clipboard.writeText(markdown);
+          show('Copied');
+        } catch {
+          show('Copy failed');
+        }
+      });
+    }
+  }
+  if (!customElements.get('cy-copy-page')) customElements.define('cy-copy-page', CopyPage);
+</script>
+
+<style>
+  .cy-page-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 1rem;
+  }
+  .cy-copy-page {
+    flex-shrink: 0;
+  }
+  .cy-copy-page button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.4rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--sl-color-gray-3);
+    font: inherit;
+    font-size: var(--sl-text-xs);
+    line-height: 1;
+    cursor: pointer;
+  }
+  .cy-copy-page button:hover {
+    color: var(--sl-color-white);
+  }
+  .cy-copy-page button:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+</style>

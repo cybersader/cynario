@@ -1,0 +1,9 @@
+{
+  "name": "cynario-test-rig-fabric",
+  "private": true,
+  "description": "Browser-session driver for Cynario's NAT-realistic test rig (test-rig/). Not part of the app's own dependency tree.",
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.57.0"
+  }
+}

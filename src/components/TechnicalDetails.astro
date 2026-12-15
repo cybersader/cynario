@@ -1,0 +1,26 @@
+---
+interface Props {
+  topic: string;
+}
+const { topic } = Astro.props;
+---
+
+<details class="group mx-auto mt-4 max-w-[68ch] text-left">
+  <summary
+    class="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden"
+  >
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      class="h-3.5 w-3.5 transition-transform group-open:rotate-90"
+      ><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"></path></svg
+    >
+    The technical version<span class="sr-only">: {topic}</span>
+  </summary>
+  <div class="mt-2 space-y-3 border-l border-border pl-4 text-sm leading-relaxed text-fg-muted">
+    <slot />
+  </div>
+</details>

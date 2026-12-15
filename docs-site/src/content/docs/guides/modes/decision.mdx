@@ -1,0 +1,95 @@
+---
+title: Build a Decision Scene
+description: A hands-on walkthrough. Write a prompt, add its choices, wire each one to a target, and test the branch, all in Decision Mode.
+sidebar:
+  label: Decision
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Walkthrough from '../../../../components/Walkthrough.astro';
+import WalkStep from '../../../../components/WalkStep.astro';
+import decisionAuthoring from '../../../../assets/modes/decision-authoring.png';
+import decisionInsert from '../../../../assets/modes/decision-insert-block.png';
+import decisionPlay from '../../../../assets/modes/decision-play.png';
+
+**Decision** is the base shape: a prompt that forks into two or more choice
+paths. Every other non-Custom Mode is a variation on it ([in practice
+→](../../../architecture/authoring-modes/#decision)). This walks through
+building one real Scene: "First Response," a phishing-triage prompt with
+three choices. Start to finish.
+
+<Walkthrough>
+
+<WalkStep title="Write the prompt">
+
+A new Scene defaults to Decision Mode and opens on the **Paths** lens. In the
+center (pure markup) type the Scene's prose: a heading, the setup, and the
+question. Nothing here is choice-specific yet; it's the same markup every
+Mode starts from.
+
+</WalkStep>
+
+<WalkStep
+  title="Add the choices"
+  img={decisionInsert.src}
+  alt="The Insert block menu open on a Decision Scene: For this mode: Multiple choice, Everywhere: Capture field, and the Logic presets"
+  caption="<b>For this mode</b> headlines <b>Multiple choice</b> for Decision (and Quiz): one click drops several option cards at once.">
+
+The simplest path: click **+ Add path** at the bottom of the Paths lens once
+per option and type its label. Each becomes a button that renders at the end
+of the Scene automatically, nothing to place. If you'd rather drop several
+choices at once, or want one to read as an inline link inside a sentence
+(a guarded path), open **Insert block** instead: its *For this mode* group
+headlines **Multiple choice** for Decision.
+
+</WalkStep>
+
+<WalkStep
+  title="Wire each choice's target"
+  img={decisionAuthoring.src}
+  alt="The Paths lens listing three choices, each with an orange connect… chip"
+  caption="Each choice is a row in <b>Paths</b>. The orange <b>connect…</b> chip is where it leads. Click it to pick a target Scene.">
+
+A choice's *shows* face (its label) lives with the choice itself; its *does*
+face (where it routes) is a row in **Paths**. Click **connect…** on a row
+and pick the Scene it leads to. An unconnected choice is honest about it: the
+chip stays orange until you wire it. **Logic** on the same row opens the
+guard/effect builder if this path should only appear, or fire an effect, under
+a condition.
+
+</WalkStep>
+
+<WalkStep
+  title="See it rendered"
+  img={decisionPlay.src}
+  alt="The player render: the prompt and three choice buttons, labelled unplaced (renders at the end)"
+  caption="Because none of the three choices were placed inline, the player marks them <b>unplaced (renders at the end)</b> and shows them as buttons under the prose. Nothing is silently hidden either way.">
+
+This is exactly what a learner sees: the prompt, then the choices as buttons.
+If you *had* placed one inline (Step 2's alternative), it would render as a
+link in the sentence instead: same choice, different *shows* face.
+
+</WalkStep>
+
+<WalkStep title="Test the scene">
+
+Use **Test this scene** (top right of the mode bar) to play just this Scene:
+optionally with chosen starting variables, without wiring the rest of the
+scenario first.
+
+</WalkStep>
+
+</Walkthrough>
+
+<Aside type="tip" title="Quiz is this, plus grading">
+Quiz places choices exactly the same way: the only difference is a `mark
+correct` / `mark wrong` chip on each row and a pre-wired score effect. See the
+[Quiz walkthrough](../quiz/).
+</Aside>
+
+## See also
+
+- [Authoring Modes: Decision](../../../architecture/authoring-modes/#decision): the row-by-row comparison with Slides, Quiz, and Video.
+- [The authoring model](../../../architecture/authoring-model/): the one loop every Mode shares.
+- [Logic & Effects](../../../architecture/logic-and-effects/): what a path's Logic chip actually edits.

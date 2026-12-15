@@ -1,0 +1,97 @@
+[data-run-narrative-map] {
+  --map-loop: #215d82;
+  font-family: Inter, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+[data-run-narrative-map] h2 {
+  font-size: 1.25em;
+  font-weight: 650;
+  margin: 0;
+}
+[data-run-narrative-map] .run-map-caption {
+  margin: 0.3em 0 0.9em;
+}
+.run-map-diagram {
+  display: block;
+  width: 100%;
+  margin-inline: auto;
+  height: auto;
+  background: #f8fafb;
+  border: 1px solid #d6dfe3;
+  border-radius: 9px;
+  break-inside: avoid;
+}
+.run-map-chapter {
+  margin: 0.9em 0;
+}
+.run-map-chapter h3 {
+  display: flex;
+  gap: 0.55em;
+  align-items: baseline;
+  margin: 0 0 0.25em;
+  break-after: avoid;
+  font-size: 1em;
+}
+.run-map-chapter h3 span {
+  color: #165c84;
+  background: #eaf5fa;
+  border-radius: 5px;
+  padding: 0.15em 0.45em;
+  font-size: 0.85em;
+}
+.run-map-chapter ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.run-map-row {
+  display: grid;
+  grid-template-columns: 2ch 12px 1fr;
+  gap: 0.65em;
+  align-items: baseline;
+  padding: 0.45em 0.6em;
+  border-bottom: 1px solid #dce3e7;
+  break-inside: avoid;
+}
+.run-map-row[data-map-visit='unvisited'] {
+  color: #55646f;
+  background: white;
+}
+.run-map-row[data-map-visit='visited'] {
+  color: #153c52;
+  background: #edf6fa;
+  border-inline-start: 3px solid #17659a;
+}
+.run-map-row .run-map-step,
+.run-map-row p {
+  font-size: 0.83em;
+}
+.run-map-row p {
+  margin: 0.18em 0 0;
+}
+.run-map-row .run-map-tag {
+  margin-left: 0.5em;
+  font-size: 0.74em;
+  font-weight: 650;
+  color: #175a83;
+}
+/* Visited and skipped colours win over the glyph's own kind colours, on screen and in print. */
+[data-run-narrative-map] :is(.run-map-row, .run-map-diagram) svg[class] {
+  color: inherit;
+}
+.run-map-band {
+  overflow-x: auto;
+  margin-bottom: 0.4em;
+}
+.run-map-band + .run-map-band .run-map-diagram {
+  border-top-style: dashed;
+}
+[data-run-narrative-map] h2,
+.run-map-caption {
+  break-after: avoid;
+}
+@media print {
+  .run-map-band {
+    overflow: visible;
+  }
+}

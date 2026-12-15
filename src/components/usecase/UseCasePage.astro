@@ -1,0 +1,80 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import UseCaseHero from './UseCaseHero.astro';
+import WhoSection from './WhoSection.astro';
+import ShapesSection from './ShapesSection.astro';
+import WhySection from './WhySection.astro';
+import BackToUseCases from './BackToUseCases.astro';
+import StarterActions from './StarterActions.svelte';
+import { getStarterCoordinate, type UseCase } from './cases';
+
+interface Props {
+  useCase: UseCase;
+}
+
+const { useCase } = Astro.props;
+const { detail } = useCase;
+const playable = getStarterCoordinate(useCase.availability) !== undefined;
+---
+
+<SiteLayout title={useCase.title} description={useCase.line} active="use-cases">
+  <div data-use-case-page={useCase.slug} data-route-availability={useCase.availability.kind}>
+    <UseCaseHero
+      color={useCase.color}
+      icon={useCase.icon}
+      title={useCase.title}
+      prominence={useCase.prominence}
+      availability={useCase.availability}
+      example={useCase.example}
+    >
+      {detail.lede}
+      <Fragment slot="cta">
+        {
+          playable ? (
+            <>
+              <StarterActions availability={useCase.availability} client:load />
+              <a
+                href="/use-cases"
+                class="inline-flex min-h-11 items-center justify-center rounded-lg border border-border-strong bg-surface px-5 py-2.5 font-semibold text-fg transition-colors hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+              >
+                Explore use cases
+              </a>
+            </>
+          ) : (
+            <>
+              <a
+                href="/builder"
+                class="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-5 py-2.5 font-semibold text-accent-fg transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+              >
+                Open the builder
+              </a>
+              <a
+                href="/use-cases"
+                class="inline-flex min-h-11 items-center justify-center rounded-lg border border-border-strong bg-surface px-5 py-2.5 font-semibold text-fg transition-colors hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+              >
+                Explore use cases
+              </a>
+            </>
+          )
+        }
+      </Fragment>
+    </UseCaseHero>
+
+    <WhoSection
+      eyebrow="Who it's for"
+      heading={detail.audience.heading}
+      items={detail.audience.items}
+    />
+
+    <ShapesSection
+      eyebrow="Scenario shapes"
+      heading={detail.shapes.heading}
+      intro={detail.shapes.intro}
+      items={detail.shapes.items}
+    />
+
+    <WhySection fit={detail.fit} />
+
+    <BackToUseCases />
+  </div>
+</SiteLayout>

@@ -1,0 +1,26 @@
+{
+  "name": "cynario-docs",
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "stage:curated": "node ../scripts/build-curated-docs-vault.mjs",
+    "dev": "node ../scripts/build-curated-docs-vault.mjs && astro dev",
+    "dev:host": "node ../scripts/build-curated-docs-vault.mjs && astro dev --host 0.0.0.0",
+    "build": "node ../scripts/build-curated-docs-vault.mjs && astro build",
+    "preview": "astro preview",
+    "check": "node ../scripts/build-curated-docs-vault.mjs && astro check"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.38.0",
+    "astro": "^6.0.0",
+    "rehype-external-links": "^3.0.0",
+    "rehype-raw": "^7.0.0",
+    "remark-obsidian-callout": "^1.5.1",
+    "remark-wiki-link": "^2.0.1",
+    "sharp": "^0.33.0",
+    "starlight-image-zoom": "^0.14.1",
+    "starlight-obsidian": "^0.12.0",
+    "starlight-site-graph": "^0.5.0",
+    "starlight-theme-flexoki": "^0.2.2"
+  }
+}

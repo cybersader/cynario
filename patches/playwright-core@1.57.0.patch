@@ -1,0 +1,25 @@
+diff --git a/lib/server/browserContext.js b/lib/server/browserContext.js
+index f7a5ef28af3d1b705d8135e9e61db0b8877df9d9..8436d7b0043399fe9c542dad370d178bf4ae7d89 100644
+--- a/lib/server/browserContext.js
++++ b/lib/server/browserContext.js
+@@ -127,7 +127,19 @@ class BrowserContext extends import_instrumentation.SdkObject {
+     }
+     if (this._options.serviceWorkers === "block")
+       await this.addInitScript(void 0, `
+-if (navigator.serviceWorker) navigator.serviceWorker.register = async () => { console.warn('Service Worker registration blocked by Playwright'); };
++let serviceWorker;
++try {
++  serviceWorker = navigator.serviceWorker;
++} catch (error) {
++  let inaccessible = false;
++  try {
++    inaccessible = error instanceof DOMException && error.name === 'SecurityError';
++  } catch {
++    throw error;
++  }
++  if (!inaccessible) throw error;
++}
++if (serviceWorker) serviceWorker.register = async () => { console.warn('Service Worker registration blocked by Playwright'); };
+ `);
+     if (this._options.permissions)
+       await this.grantPermissions(this._options.permissions);

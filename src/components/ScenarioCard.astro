@@ -1,0 +1,15 @@
+---
+// Compatibility wrapper for the active Svelte Marketplace card. Keeping one
+// renderer prevents preview geometry and fallback behavior from drifting.
+import type { CardData } from './marketplace/cardData';
+import ScenarioCardView from './marketplace/ScenarioCard.svelte';
+
+interface Props {
+  data: CardData;
+  featured?: boolean;
+}
+
+const { data, featured = false } = Astro.props;
+---
+
+<ScenarioCardView {data} {featured} />

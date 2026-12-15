@@ -1,0 +1,66 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import SourcesManager from '@/components/marketplace/SourcesManager.svelte';
+import { ICON } from '@/components/marketplace/icons';
+---
+
+<SiteLayout
+  title="Manage sources"
+  description="Add, trust, and remove the marketplaces Cynario reads scenarios from."
+  active="marketplace"
+>
+  <!-- sub-header: back link + title + one orienting line -->
+  <div class="border-b border-border bg-surface/40">
+    <div class="mx-auto flex max-w-4xl flex-col gap-1 px-5 py-3.5 sm:py-4">
+      <nav
+        class="flex flex-wrap items-center justify-between gap-2"
+        aria-label="Source destinations"
+      >
+        <a
+          href="/marketplace"
+          class="inline-flex min-h-11 w-fit items-center gap-1 text-[12px] font-medium text-fg-muted transition-colors hover:text-fg"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="h-3.5 w-3.5"><Fragment set:html={ICON.chevronLeft} /></svg
+          >
+          Marketplace
+        </a>
+        <a
+          href="/scenarios"
+          class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-fg-faint transition-colors hover:bg-surface-2 hover:text-fg-muted"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="h-3.5 w-3.5"><Fragment set:html={ICON.list} /></svg
+          >
+          My scenarios
+        </a>
+      </nav>
+      <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h1 class="text-lg font-bold leading-tight text-fg sm:text-xl">Manage sources</h1>
+        <a
+          href="/docs/sharing#adding-a-marketplace-source"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 py-1 text-xs font-medium text-fg-muted underline underline-offset-2 transition-colors hover:text-accent-strong coarse:min-h-[44px]"
+        >
+          How sources work <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="text-[12.5px] leading-snug text-fg-muted sm:text-[13px]">
+        Choose which catalogs appear in your Marketplace.
+      </p>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-4xl px-5 py-6">
+    <SourcesManager client:load />
+  </div>
+</SiteLayout>

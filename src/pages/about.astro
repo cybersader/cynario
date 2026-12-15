@@ -1,0 +1,271 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+---
+
+<SiteLayout
+  title="About"
+  description="Why Cynario is built around choices, consequences, alternate paths, and returning with a better understanding of the situation."
+  active="about"
+>
+  <div data-about-page class="overflow-hidden">
+    <header data-about-hero class="relative border-b border-border">
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background: radial-gradient(760px 390px at 64% -10%, rgb(var(--accent) / 0.12), transparent 62%);"
+      >
+      </div>
+
+      <div
+        class="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.56fr)] lg:gap-14 lg:py-24"
+      >
+        <div class="min-w-0 max-w-[65ch]">
+          <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+            About Cynario
+          </p>
+          <h1
+            class="mt-3 text-4xl font-bold leading-[1.06] tracking-tight text-fg sm:text-5xl lg:text-[3.5rem]"
+          >
+            Learning through choices, consequences, and another try.
+          </h1>
+          <p class="mt-6 text-lg leading-relaxed text-fg-muted">
+            I built Cynario around a simple belief: people can learn by making a choice, seeing what
+            follows, and trying again with a better understanding of the situation.
+          </p>
+          <aside
+            data-about-thesis
+            class="mt-7 border-l-[3px] border-accent bg-accent/[0.06] px-5 py-4"
+          >
+            <p class="text-[15px] leading-relaxed text-fg-muted">
+              Choices open alternate paths. Consequences make each path visible. Replay lets someone
+              return to the same situation with changed understanding, compare what follows, and see
+              the situation differently on the next attempt.
+            </p>
+          </aside>
+        </div>
+
+        <div data-about-motif class="mx-auto w-full max-w-[22rem] lg:max-w-none">
+          <svg
+            aria-hidden="true"
+            focusable="false"
+            viewBox="0 0 360 300"
+            fill="none"
+            class="h-auto w-full max-w-full"
+          >
+            <path
+              d="M54 150H128"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              class="text-border-strong"
+              vector-effect="non-scaling-stroke"></path>
+            <path
+              d="M152 150C194 150 192 84 238 84H304"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              class="text-accent-strong"
+              vector-effect="non-scaling-stroke"></path>
+            <path
+              d="M152 150C194 150 192 216 238 216H304"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              class="text-accent-strong"
+              vector-effect="non-scaling-stroke"></path>
+            <path
+              d="M304 216C337 216 340 255 310 271C251 302 105 278 78 196"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-dasharray="7 8"
+              class="text-fg-muted"
+              vector-effect="non-scaling-stroke"></path>
+            <path
+              d="m72 204 5-13 12 7"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="text-fg-muted"
+              vector-effect="non-scaling-stroke"></path>
+            <circle
+              cx="42"
+              cy="150"
+              r="12"
+              fill="rgb(var(--surface))"
+              stroke="currentColor"
+              stroke-width="2"
+              class="text-border-strong"
+              vector-effect="non-scaling-stroke"></circle>
+            <path
+              d="m140 136 14 14-14 14-14-14 14-14Z"
+              fill="rgb(var(--surface))"
+              stroke="currentColor"
+              stroke-width="2"
+              class="text-accent-strong"
+              vector-effect="non-scaling-stroke"></path>
+            <circle
+              cx="316"
+              cy="84"
+              r="12"
+              fill="rgb(var(--surface))"
+              stroke="currentColor"
+              stroke-width="2"
+              class="text-accent-strong"
+              vector-effect="non-scaling-stroke"></circle>
+            <circle
+              cx="316"
+              cy="216"
+              r="12"
+              fill="rgb(var(--surface))"
+              stroke="currentColor"
+              stroke-width="2"
+              class="text-accent-strong"
+              vector-effect="non-scaling-stroke"></circle>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <article data-about-essay class="mx-auto max-w-6xl px-5 py-14 sm:py-16">
+      <div class="max-w-[72ch]">
+        <section data-about-loop aria-labelledby="second-attempt-heading">
+          <h2
+            id="second-attempt-heading"
+            class="text-2xl font-semibold tracking-tight text-fg sm:text-3xl"
+          >
+            What changes on the second attempt
+          </h2>
+          <p class="mt-5 text-[15px] leading-7 text-fg-muted">
+            The learning loop I keep returning to is straightforward:
+          </p>
+          <ol
+            class="mt-4 list-decimal space-y-2.5 pl-6 text-[15px] leading-7 text-fg-muted marker:font-semibold marker:text-accent-strong"
+          >
+            <li>Enter a situation.</li>
+            <li>Make a choice.</li>
+            <li>Experience its consequence.</li>
+            <li>Return with knowledge from the first attempt.</li>
+            <li>Try another path.</li>
+            <li>Compare the results and build judgment.</li>
+          </ol>
+          <p class="mt-5 text-[15px] leading-7 text-fg-muted">
+            When you play a scenario again, you start with what you learned last time. Another path
+            can show a different cause, a different cost or someone else's point of view. Comparing
+            the runs is where the real thinking happens.
+          </p>
+        </section>
+
+        <section
+          data-about-origin
+          aria-labelledby="returning-idea-heading"
+          class="mt-14 border-t border-border pt-12"
+        >
+          <h2
+            id="returning-idea-heading"
+            class="text-2xl font-semibold tracking-tight text-fg sm:text-3xl"
+          >
+            An idea I kept returning to
+          </h2>
+          <p class="mt-5 text-[15px] leading-7 text-fg-muted">
+            In college, I attempted a much simpler React prototype. I was still learning to code,
+            and that first version was limited and heavily simplified. The limitation was not the
+            story, though. The product idea remained important to me after the prototype was set
+            aside.
+          </p>
+          <p class="mt-5 text-[15px] leading-7 text-fg-muted">
+            Cynario is the more capable realization of that earlier idea: a way to author the
+            choices, follow their consequences, return to earlier moments, and make another route
+            worth taking.
+          </p>
+        </section>
+
+        <section
+          data-about-inspirations
+          aria-labelledby="stories-heading"
+          class="mt-14 border-t border-border pt-12"
+        >
+          <h2
+            id="stories-heading"
+            class="text-2xl font-semibold tracking-tight text-fg sm:text-3xl"
+          >
+            The stories behind the shape
+          </h2>
+          <p class="mt-5 text-[15px] leading-7 text-fg-muted">
+            I think of the finger you leave between the pages of a Choose Your Own Adventure book so
+            you can come back and try the other path. In a Telltale game, what you say can change
+            how another character treats you. In Groundhog Day, the same day starts over and the
+            main character gets to try again knowing what happened last time. Coming back to the
+            same situation a few times helps it stick, and because each run can take a different
+            path, it never turns into doing the same thing over and over.
+          </p>
+          <p class="mt-5 text-[15px] leading-7 text-fg-muted">
+            Stories like these show why another attempt matters. The place is familiar, and the
+            person moving through it knows more each time. Cynario can hold many other kinds of
+            scenarios too, and this one shows most clearly how choices, consequences and
+            understanding fit together.
+          </p>
+        </section>
+
+        <section
+          data-about-present
+          aria-labelledby="building-now-heading"
+          class="mt-14 border-t border-border pt-12"
+        >
+          <h2
+            id="building-now-heading"
+            class="text-2xl font-semibold tracking-tight text-fg sm:text-3xl"
+          >
+            What I am building now
+          </h2>
+          <p class="mt-5 text-[15px] leading-7 text-fg-muted">
+            I wanted to share a branching exercise with a class without setting up a whole learning
+            platform. In Cynario, I can write a scene, give the class two choices, and link each one
+            to what happens next. It also works like a small game engine: a rescue exercise can keep
+            score, track how much daylight the crew has left, and show a different ending if they
+            reach the hiker before dark.
+          </p>
+          <p class="mt-5 text-[15px] leading-7 text-fg-muted">
+            You can build and play the whole thing in your browser and keep the file yourself. The
+            file format is open: anyone can look up how the scenes and choices fit together. You can
+            ask your own AI assistant to draft a scenario or add a path to one you already have,
+            then open the file in Cynario and play it.
+          </p>
+        </section>
+
+        <section
+          data-about-cta
+          aria-labelledby="invitation-heading"
+          class="mt-14 border-t border-border pt-12"
+        >
+          <h2
+            id="invitation-heading"
+            class="text-2xl font-semibold tracking-tight text-fg sm:text-3xl"
+          >
+            See what a Scenario can make possible
+          </h2>
+          <p class="mt-4 text-[15px] leading-7 text-fg-muted">
+            Try one of the examples in the Marketplace, or open the canvas and start with your own
+            situation.
+          </p>
+          <div class="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+            <a
+              data-about-action="marketplace"
+              href="/marketplace"
+              class="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-5 py-2.5 text-center font-semibold text-accent-fg transition-colors hover:bg-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+            >
+              Browse marketplace
+            </a>
+            <a
+              data-about-action="builder"
+              href="/builder"
+              class="inline-flex min-h-11 items-center justify-center rounded-lg border border-border-strong bg-surface px-5 py-2.5 text-center font-semibold text-fg transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+            >
+              Open the builder
+            </a>
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</SiteLayout>

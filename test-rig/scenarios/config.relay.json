@@ -1,0 +1,11 @@
+{
+  "collab": {
+    "trackerUrls": ["ws://10.90.0.10:8000"],
+    "turn": {
+      "urls": ["turn:10.90.0.11:3478"],
+      "username": "cynario",
+      "credential": "test-rig-password"
+    },
+    "testOnlyIceTransportPolicy": "relay"
+  }
+}

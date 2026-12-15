@@ -1,0 +1,137 @@
+---
+title: Cynario Docs
+description: Documentation and working context for Cynario, a graph-based builder and player for workplace decision scenarios.
+template: splash
+editUrl: false
+hero:
+  title: Interactive, playable scenarios anyone can build.
+  tagline: |
+    <span class="cyn-badge">Cynario documentation</span>
+    <span class="cyn-hero-lead">A graph-based builder and player for workplace decision scenarios. Facilitated tabletop is the clearest first example; the same causal model supports training, onboarding, compliance, teaching, safety, support, and branching stories.</span>
+  image:
+    html: '<img src="/cynario/logo.svg" width="220" height="220" alt="Cynario" />'
+  actions:
+    - text: Start here
+      link: /cynario/start/what-is-this/
+      icon: right-arrow
+      variant: primary
+    - text: The authoring model
+      link: /cynario/architecture/authoring-model/
+      icon: open-book
+      variant: minimal
+---
+
+import JourneyCard from '../../components/JourneyCard.astro';
+
+export const icons = {
+  play: '<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
+  layers:
+    '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  users:
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  server:
+    '<rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/>',
+  shield: '<path d="M12 3l8 3v5c0 5-3.5 8.6-8 10-4.5-1.4-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  wand: '<path d="M15 4l5 5L8 21l-5-5z"/><path d="M14 5l5 5"/><path d="M6 4v3M4.5 5.5h3M18 15v4M16 17h4"/>',
+  fileCheck:
+    '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15l2 2 4-4"/>',
+};
+
+<p class="cyn-eyebrow reveal">What do you want to do?</p>
+
+> **Release status:** Scenario-owned portable covers, spoiler-safe Marketplace presentation, **Create with AI**, in-app **Protect & share** catalog v3 with uploaded media/covers, and portable result return/review are shipped on `main`.
+
+<div class="cyn-journeys">
+  <JourneyCard
+    href="/cynario/guides/marketplace/"
+    verb="play a scenario"
+    goal="Open a ready-made scenario in your browser and start making choices. No setup or account required."
+    steps={[
+      'Browse the Marketplace',
+      'Pick a scenario and hit Play',
+      "You're choosing outcomes: that's it",
+    ]}
+    icon={icons.play}
+  />
+  <JourneyCard
+    href="/cynario/architecture/authoring-model/"
+    verb="build one"
+    goal="Write your first branching scene with the one gesture every Mode shares."
+    steps={[
+      'Learn the authoring model',
+      'Write markup, place a block, wire what it does',
+      'Play it back and watch it branch',
+    ]}
+    icon={icons.layers}
+  />
+  <JourneyCard
+    href="/cynario/guides/collaboration/"
+    verb="run live sessions"
+    goal="Share a link or co-edit together in real time. Application content is encrypted before transport."
+    steps={[
+      'Open Share, or start a session',
+      'Send the link: any channel',
+      'Use direct WebRTC or an optional relay path',
+    ]}
+    icon={icons.users}
+  />
+  <JourneyCard
+    href="/cynario/guides/ai-context-pack/"
+    verb="create with AI"
+    goal="Copy ready-to-use Cynario instructions into the AI you already use without exposing your saved Scenario library."
+    steps={[
+      'Copy instructions immediately',
+      'Optionally add guidance or choose more context',
+      'Import the returned Scenario through the normal gate',
+    ]}
+    icon={icons.wand}
+  />
+  <JourneyCard
+    href="https://cynar.io/docs/protected-sharing"
+    verb="protect & share"
+    goal="Publish selected Scenarios and uploaded media as a password-protected ciphertext package."
+    steps={[
+      'Open Protect & share',
+      'Upload the generated static package',
+      'Send link, password, and publisher pin separately',
+    ]}
+    icon={icons.shield}
+  />
+  <JourneyCard
+    href="/cynario/guides/result-evidence/"
+    verb="share a result"
+    goal="Download privacy-minimized completion evidence and share it without a result server."
+    steps={[
+      'Finish a normal Player run',
+      'Open Save results and choose Download result file',
+      'Review returned files locally as facilitator',
+    ]}
+    icon={icons.fileCheck}
+  />
+  <JourneyCard
+    href="/cynario/guides/self-hosting/production-deployment/"
+    verb="put it on my website"
+    goal="Publish the static build or one app container from a private or public repository, then add infrastructure only when a real need appears."
+    steps={[
+      'Choose static hosting or one app container',
+      'Attach the domain and trusted TLS',
+      'Verify the real origin at desktop and 375px',
+    ]}
+    icon={icons.server}
+  />
+  <JourneyCard
+    href="/cynario/guides/enterprise/overview/"
+    verb="bring my org"
+    goal="Gate access with your IdP and pin your team's content: the honest ladder of what's here today."
+    steps={[
+      'Put an SSO proxy in front',
+      "Pin your org's marketplace sources",
+      "See what's shipped vs. still designed",
+    ]}
+    icon={icons.shield}
+  />
+</div>
+
+<p class="cyn-eyebrow reveal">Working in the open</p>
+
+These docs are the public, curated view of the product. The **[roadmap](/cynario/roadmap/)** tracks shipped, current-branch, and future work; **[design decisions](/cynario/decisions/)** explain the stable reasoning; and **[active work](/cynario/active/current-focus/)** names the branch focus without publishing private working notes. Start with the journeys above, then go deeper when you need the model or architecture.

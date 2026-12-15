@@ -1,0 +1,48 @@
+---
+/*
+ * PhaseSpine — the roadmap's at-a-glance timeline. Six stops on one line;
+ * shipped stops are filled + checked, the "now" stop pulses (reduced-motion
+ * safe), later stops are hollow. Horizontal on desktop, vertical at ≤640px.
+ * Data lives in the page and is passed in as `phases`.
+ */
+interface Phase {
+  n: string;
+  label: string;
+  status: 'shipped' | 'now' | 'later';
+  note: string;
+}
+interface Props {
+  phases: Phase[];
+}
+const { phases } = Astro.props;
+const check = '<path d="M20 6 9 17l-5-5"/>';
+---
+
+<div class="rm-spine not-content reveal" role="list" aria-label="Roadmap phases at a glance">
+  <span class="rm-spine__track" aria-hidden="true"></span>
+  <span class="rm-spine__fill" aria-hidden="true"></span>
+  {
+    phases.map((p) => (
+      <div class:list={['rm-stop', `is-${p.status}`]} role="listitem">
+        <span class="rm-stop__dot" aria-hidden="true">
+          {p.status === 'shipped' && (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              set:html={check}
+            />
+          )}
+        </span>
+        <span class="rm-stop__meta">
+          <span class="rm-stop__n">{p.n}</span>
+          <span class="rm-stop__label">{p.label}</span>
+          <span class="rm-stop__status">{p.note}</span>
+        </span>
+      </div>
+    ))
+  }
+</div>

@@ -1,0 +1,689 @@
+{
+  "cynario": "2.0",
+  "exported": "2026-07-26T00:00:00.000Z",
+  "scenario": {
+    "id": "builder-test-harness",
+    "version": "2.0",
+    "startNodeId": "n-index",
+    "meta": {
+      "title": "🧪 Builder Test Harness",
+      "description": "A hub + linear harness that exercises every builder surface: all five Scene Modes, scene rules, computed values, guarded paths, input capture, every variable type, and the markup/security bake-off. Jump from the index or walk it end-to-end.",
+      "author": "Cynario",
+      "created": "2026-07-26T00:00:00.000Z",
+      "modified": "2026-07-26T00:00:00.000Z",
+      "tags": ["test", "harness", "markup", "logic", "inputs"]
+    },
+    "computed": [
+      {
+        "id": "breachConfirmed",
+        "label": "Breach confirmed",
+        "type": "boolean",
+        "expr": {
+          "and": [
+            {
+              ">=": [
+                {
+                  "var": "score"
+                },
+                80
+              ]
+            },
+            {
+              "var": "passed"
+            }
+          ]
+        }
+      }
+    ],
+    "outcomeRules": [
+      {
+        "id": "r-breach",
+        "when": {
+          "var": "breachConfirmed"
+        },
+        "ending": "Breach Confirmed",
+        "scoreBand": "Critical",
+        "feedback": "Score cleared 80 and you passed — the breach path is confirmed."
+      },
+      {
+        "id": "r-pass",
+        "when": {
+          ">=": [
+            {
+              "var": "score"
+            },
+            50
+          ]
+        },
+        "ending": "Passed",
+        "scoreBand": "Good",
+        "feedback": "You cleared the passing bar."
+      },
+      {
+        "id": "r-fallback",
+        "ending": "Incomplete",
+        "feedback": "The walkthrough ended without a clear result."
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n-index",
+        "type": "start",
+        "position": {
+          "x": 80,
+          "y": 80
+        },
+        "data": {
+          "title": "🧪 Index — Builder Test Harness",
+          "content": "# 🧪 Builder Test Harness\n\n*What this tests:* one load that touches **every builder surface**. Jump into any section below, **or** walk it end-to-end — every Scene has a forward path and the Done outcome links back here.\n\n- **A. Modes** — Decision, Slides, Quiz, Video, Custom\n- **B. Logic & effects** — scene rules + a computed-driven guarded path\n- **C. Inputs & variables** — ask-for-input + every variable type bound\n- **D. Markup & preview** — headings/lists/code/callouts, bindings, filters, security\n\nSanity binding (resolves to *{{ playerName }}*).",
+          "contentType": "markdown",
+          "outputs": [
+            {
+              "id": "o-go-a",
+              "type": "button",
+              "label": "A: Modes →",
+              "order": 0
+            },
+            {
+              "id": "o-go-b",
+              "type": "button",
+              "label": "B: Logic & effects →",
+              "order": 1
+            },
+            {
+              "id": "o-go-c",
+              "type": "button",
+              "label": "C: Inputs & variables →",
+              "order": 2
+            },
+            {
+              "id": "o-go-d",
+              "type": "button",
+              "label": "D: Markup & preview →",
+              "order": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-a-decision",
+        "type": "decision",
+        "position": {
+          "x": 360,
+          "y": 40
+        },
+        "data": {
+          "title": "A1: Decision Mode",
+          "sceneMode": "decision",
+          "content": "# A1: Decision Mode\n\n*What this tests:* the **Decision** Mode — a prompt that branches into 2–3 choice paths. Any choice continues the walk (they reconverge on the Slides Scene).\n\nAn alert fires. What's your first move?",
+          "contentType": "markdown",
+          "outputs": [
+            {
+              "id": "o-a-triage",
+              "type": "button",
+              "label": "Triage the alert",
+              "order": 0
+            },
+            {
+              "id": "o-a-escalate",
+              "type": "button",
+              "label": "Escalate to the lead",
+              "order": 1
+            },
+            {
+              "id": "o-a-contain",
+              "type": "button",
+              "label": "Contain the host",
+              "order": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-a-slides",
+        "type": "node",
+        "position": {
+          "x": 620,
+          "y": 40
+        },
+        "data": {
+          "title": "A2: Slides Mode",
+          "sceneMode": "slides",
+          "contentType": "slides",
+          "content": "# A2: Slides Mode\n\n*What this tests:* the **Slides** Mode — one Scene source split into a stepped deck by `---` separators, rendered through the slides process.\n\n---\n\n## Slide 2 — Detect\n\n- Signal fires\n- Analyst reviews\n- Severity assigned\n\n---\n\n## Slide 3 — Respond\n\nContain → eradicate → recover. Then continue the walk.",
+          "outputs": [
+            {
+              "id": "o-a-slides-next",
+              "type": "button",
+              "label": "Continue →",
+              "order": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-a-quiz",
+        "type": "node",
+        "position": {
+          "x": 880,
+          "y": 40
+        },
+        "data": {
+          "title": "A3: Quiz Mode",
+          "sceneMode": "quiz",
+          "content": "# A3: Quiz Mode\n\n*What this tests:* the **Quiz** Mode — choices marked **correct**/**wrong** with a pre-wired score effect. Picking the correct answer adds to `score` (feeds the outcome rules).\n\n**Q:** A sender domain is `it-support@company-security.net` but your org is `@yourcompany.com`. What is it?",
+          "contentType": "markdown",
+          "outputs": [
+            {
+              "id": "o-a-correct",
+              "type": "button",
+              "label": "A spoofed sender (phishing)",
+              "order": 0,
+              "metadata": {
+                "mark": "correct"
+              }
+            },
+            {
+              "id": "o-a-wrong",
+              "type": "button",
+              "label": "A normal internal email",
+              "order": 1,
+              "metadata": {
+                "mark": "wrong"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-a-video",
+        "type": "node",
+        "position": {
+          "x": 1140,
+          "y": 40
+        },
+        "data": {
+          "title": "A4: Video Mode — Local clip",
+          "sceneMode": "video",
+          "content": "# A4: Video Mode — Local clip\n\n*What this tests:* the **Video** Mode — a same-origin HTML5 video, an inline stage, a timed clickable region, and an ordinary button path alongside it. The local clip loads immediately without contacting a remote provider.\n\n[Video](video:stage)\n\nUse the **Continue to Custom** hotspot between 1–3 seconds, or use the Continue button below.",
+          "contentType": "markdown",
+          "video": {
+            "src": "/test-assets/video-mode-smoke.webm",
+            "startAt": 0
+          },
+          "outputs": [
+            {
+              "id": "o-a-video-hotspot",
+              "type": "area",
+              "label": "Continue to Custom",
+              "order": 0,
+              "source": {
+                "kind": "hotspot",
+                "contentRef": {
+                  "time": 1
+                }
+              },
+              "metadata": {
+                "region": {
+                  "x": 25,
+                  "y": 12,
+                  "w": 50,
+                  "h": 76,
+                  "start": 1,
+                  "end": 3,
+                  "color": 0,
+                  "reveal": "always",
+                  "showLabel": true
+                }
+              }
+            },
+            {
+              "id": "o-a-video-next",
+              "type": "button",
+              "label": "Continue → (to Custom)",
+              "order": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-a-custom",
+        "type": "node",
+        "position": {
+          "x": 1400,
+          "y": 40
+        },
+        "data": {
+          "title": "A5: Custom Mode",
+          "sceneMode": "custom",
+          "content": "# A5: Custom Mode\n\n*What this tests:* the **Custom** Mode — the Scene-source floor. Raw markup + bindings + logic, nothing hidden. This is where you reach power the simpler Modes pre-wire away.\n\nInline binding: score is **{{ score }}**, severity is **{{ severity }}**.\n\nConditional (Legacy/remark form):\n\n{% if passed %}✅ You're currently passing.{% else %}❌ Not passing yet.{% endif %}\n\n```json\n{ \"note\": \"Custom Mode exposes all three layers at once\" }\n```",
+          "contentType": "markdown",
+          "outputs": [
+            {
+              "id": "o-a-custom-next",
+              "type": "button",
+              "label": "Continue → (to Logic)",
+              "order": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-b-rules",
+        "type": "node",
+        "position": {
+          "x": 360,
+          "y": 300
+        },
+        "data": {
+          "title": "B1: Scene rules (WHEN/IF/DO)",
+          "content": "# B1: Scene rules\n\n*What this tests:* the **Rules** lens + the WHEN/IF/DO editor. This Scene has lifecycle rules:\n\n- **Arrive** — IF `score < 1000` DO `inc score by 5`\n- **Leave** — IF `passed` DO `set flag alarm`\n\nArrive here and `score` climbs by 5. Current score: **{{ score }}**.",
+          "contentType": "markdown",
+          "logic": {
+            "enterIf": {
+              "<": [
+                {
+                  "var": "score"
+                },
+                1000
+              ]
+            },
+            "onEnter": [
+              {
+                "type": "inc",
+                "var": "score",
+                "value": 5
+              }
+            ],
+            "exitIf": {
+              "var": "passed"
+            },
+            "onExit": [
+              {
+                "type": "setFlag",
+                "var": "alarm"
+              }
+            ]
+          },
+          "outputs": [
+            {
+              "id": "o-b-rules-next",
+              "type": "button",
+              "label": "Continue →",
+              "order": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-b-computed",
+        "type": "node",
+        "position": {
+          "x": 620,
+          "y": 300
+        },
+        "data": {
+          "title": "B2: Computed value + guarded path",
+          "content": "# B2: Computed value + guarded path\n\n*What this tests:* a **computed** value (`breachConfirmed` = score ≥ 80 AND passed) used in BOTH conditional content and a guarded path.\n\n**Guarded paths (inline placement):** you can [enter the breach room](choice:o-b-breach) — a *guarded* path that reads as plain prose the moment its condition fails — or just [continue on](choice:o-b-continue). Same two choices as the buttons, now placed *inside* the sentence (toggle `passed` off in the Explorer to watch the first one drop to prose).\n\nConditional content reading the computed value:\n\n{% if breachConfirmed %}\n\n🔓 **Breach confirmed** — the guarded path below is available.\n\n{% else %}\n\n🔒 Breach not confirmed — the guarded path is disabled.\n\n{% endif %}",
+          "contentType": "markdown",
+          "outputs": [
+            {
+              "id": "o-b-breach",
+              "type": "button",
+              "label": "Enter the breach room (needs confirmed breach)",
+              "order": 0
+            },
+            {
+              "id": "o-b-continue",
+              "type": "button",
+              "label": "Continue →",
+              "order": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-c-input",
+        "type": "node",
+        "position": {
+          "x": 360,
+          "y": 560
+        },
+        "data": {
+          "title": "C1: Ask for input (capture)",
+          "content": "# C1: Ask for input\n\n*What this tests:* an **ask-for-input** element — a choice element that captures the entered value into a variable. Pick a severity; on submit it captures into `severity` (via the Scene's `onExit` capture) and routes forward.",
+          "contentType": "markdown",
+          "logic": {
+            "onExit": [
+              {
+                "type": "capture",
+                "var": "severity",
+                "from": "eventValue"
+              }
+            ]
+          },
+          "outputs": [
+            {
+              "id": "o-c-severity",
+              "type": "enum",
+              "label": "Set severity and continue →",
+              "order": 0,
+              "input": {
+                "var": "severity",
+                "options": ["Low", "Medium", "High", "Critical"],
+                "required": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-c-bindings",
+        "type": "node",
+        "position": {
+          "x": 620,
+          "y": 560
+        },
+        "data": {
+          "title": "C2: Every variable type bound",
+          "content": "# C2: Every variable type bound\n\n*What this tests:* the Explorer **Variables** view + the **Reads** lens — one binding per declared type.\n\n- **number** (score): {{ score }}\n- **number** (ratio): {{ ratio }}\n- **boolean** (passed): {{ passed }}\n- **boolean** (alarm flag): {{ alarm }}\n- **enum** (severity): {{ severity }}\n- **list** (tags): {{ tags.0 }}, {{ tags.1 }} — count {{ tags.length }}\n- **text** (playerName): {{ playerName }}\n- **computed** (breachConfirmed): {{ breachConfirmed }}",
+          "contentType": "markdown",
+          "outputs": [
+            {
+              "id": "o-c-bindings-next",
+              "type": "button",
+              "label": "Continue → (to Markup)",
+              "order": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-d-markup",
+        "type": "node",
+        "position": {
+          "x": 360,
+          "y": 820
+        },
+        "data": {
+          "title": "D1: Markup basics + callouts",
+          "content": "# D1: Markup basics + callouts\n\n*What this tests:* live preview + chips light up on standard markup. Expected: every element renders in Legacy/Markdoc; remark has no GFM so ~~strikethrough~~ stays literal there. Callout boxes render under **Markdoc only**.\n\n## Heading 2\n### Heading 3\n\n**bold**, *italic*, ~~strike~~, `inline code`\n\n- alpha\n- bravo\n- charlie\n\n1. one\n2. two\n3. three\n\n> Blockquote with a [link](https://example.com).\n\n```js\nconst x = 1; // fenced code block\n```\n\n{% callout type=\"info\" %}\n**Info.** This box only appears under Markdoc.\n{% /callout %}\n\n{% callout type=\"warning\" %}\n**Warning.** Markdoc-only styling.\n{% /callout %}",
+          "contentType": "markdown",
+          "outputs": [
+            {
+              "id": "o-d-markup-next",
+              "type": "button",
+              "label": "Continue →",
+              "order": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-d-bindings",
+        "type": "node",
+        "position": {
+          "x": 620,
+          "y": 820
+        },
+        "data": {
+          "title": "D2: Bindings, filters & engine notes",
+          "content": "# D2: Bindings, filters, engine differences\n\n*What this tests:* bindings in BOTH syntaxes, filters, wiki-links, and the per-engine differences. Flip **Settings → Lab → Markup engine** and compare.\n\nLegacy / remark bindings:\n\n- name: {{ playerName }}\n- score: {{ score }}\n- first tag: {{ tags.0 }}, count: {{ tags.length }}\n\nMarkdoc bindings:\n\n- name: {% $playerName %}\n- score: {% $score %}\n- first tag: {% $tags[0] %}\n\nFilters (Legacy + remark only; Markdoc has no filters):\n\n- round: {{ ratio | round }} — 0.8667 → 1\n- round:2: {{ ratio | round:2 }} → 0.87\n- upper: {{ playerName | upper }} → RILEY\n- default: {{ missingVar | default:none }} → none\n\nWiki-links (**remark only** renders `[[ ]]`; Legacy/Markdoc print literally):\n\n- [[D1: Markup basics + callouts]]\n- [[C2: Every variable type bound|jump to bindings]]",
+          "contentType": "markdown",
+          "outputs": [
+            {
+              "id": "o-d-bindings-next",
+              "type": "button",
+              "label": "Continue →",
+              "order": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-d-security",
+        "type": "node",
+        "position": {
+          "x": 880,
+          "y": 820
+        },
+        "data": {
+          "title": "D3: Security smoke (inert)",
+          "content": "# D3: Security smoke\n\n*What this tests:* everything below must render **inert** — no alert dialog in any engine. Payloads appear as harmless text or vanish.\n\nBinding carrying an XSS payload (var `xssPayload`):\n\n- Legacy / remark: {{ xssPayload }}\n- Markdoc: {% $xssPayload %}\n\nRaw inline HTML in the source:\n\n<img src=x onerror=\"alert('xss-img')\">\n\n<script>alert('xss-script')</script>\n\n> Legacy strips the script (DOMPurify); remark drops raw HTML at the parser; Markdoc drops unknown HTML nodes. No alert fires.",
+          "contentType": "markdown",
+          "outputs": [
+            {
+              "id": "o-d-security-next",
+              "type": "button",
+              "label": "Continue → (to Done)",
+              "order": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-done",
+        "type": "outcome",
+        "position": {
+          "x": 1140,
+          "y": 820
+        },
+        "data": {
+          "title": "Done ✅",
+          "content": "# Done ✅\n\nYou walked the whole harness. Final score **{{ score }}** — breach confirmed: **{{ breachConfirmed }}**.\n\nEvery builder surface got exercised. Reload the harness to jump into any section again.",
+          "contentType": "markdown",
+          "outputs": [],
+          "outcome": {
+            "type": "success",
+            "feedback": "Harness walkthrough complete."
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-idx-a",
+        "source": "n-index",
+        "target": "n-a-decision",
+        "sourceHandle": "o-go-a"
+      },
+      {
+        "id": "e-idx-b",
+        "source": "n-index",
+        "target": "n-b-rules",
+        "sourceHandle": "o-go-b"
+      },
+      {
+        "id": "e-idx-c",
+        "source": "n-index",
+        "target": "n-c-input",
+        "sourceHandle": "o-go-c"
+      },
+      {
+        "id": "e-idx-d",
+        "source": "n-index",
+        "target": "n-d-markup",
+        "sourceHandle": "o-go-d"
+      },
+      {
+        "id": "e-a-triage",
+        "source": "n-a-decision",
+        "target": "n-a-slides",
+        "sourceHandle": "o-a-triage"
+      },
+      {
+        "id": "e-a-escalate",
+        "source": "n-a-decision",
+        "target": "n-a-slides",
+        "sourceHandle": "o-a-escalate"
+      },
+      {
+        "id": "e-a-contain",
+        "source": "n-a-decision",
+        "target": "n-a-slides",
+        "sourceHandle": "o-a-contain"
+      },
+      {
+        "id": "e-a-slides",
+        "source": "n-a-slides",
+        "target": "n-a-quiz",
+        "sourceHandle": "o-a-slides-next"
+      },
+      {
+        "id": "e-a-correct",
+        "source": "n-a-quiz",
+        "target": "n-a-video",
+        "sourceHandle": "o-a-correct",
+        "data": {
+          "logic": {
+            "onChoice": [
+              {
+                "type": "inc",
+                "var": "score",
+                "value": 10
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "e-a-wrong",
+        "source": "n-a-quiz",
+        "target": "n-a-video",
+        "sourceHandle": "o-a-wrong"
+      },
+      {
+        "id": "e-a-video-hotspot",
+        "source": "n-a-video",
+        "target": "n-a-custom",
+        "sourceHandle": "o-a-video-hotspot"
+      },
+      {
+        "id": "e-a-video-next",
+        "source": "n-a-video",
+        "target": "n-a-custom",
+        "sourceHandle": "o-a-video-next"
+      },
+      {
+        "id": "e-a-custom",
+        "source": "n-a-custom",
+        "target": "n-b-rules",
+        "sourceHandle": "o-a-custom-next"
+      },
+      {
+        "id": "e-b-rules",
+        "source": "n-b-rules",
+        "target": "n-b-computed",
+        "sourceHandle": "o-b-rules-next"
+      },
+      {
+        "id": "e-b-breach",
+        "source": "n-b-computed",
+        "target": "n-c-input",
+        "sourceHandle": "o-b-breach",
+        "data": {
+          "logic": {
+            "visibility": {
+              "condition": {
+                "var": "breachConfirmed"
+              },
+              "gate": "disable",
+              "reason": "only available once the breach is confirmed (score ≥ 80 and passed)"
+            }
+          }
+        }
+      },
+      {
+        "id": "e-b-continue",
+        "source": "n-b-computed",
+        "target": "n-c-input",
+        "sourceHandle": "o-b-continue"
+      },
+      {
+        "id": "e-c-input",
+        "source": "n-c-input",
+        "target": "n-c-bindings"
+      },
+      {
+        "id": "e-c-bindings",
+        "source": "n-c-bindings",
+        "target": "n-d-markup",
+        "sourceHandle": "o-c-bindings-next"
+      },
+      {
+        "id": "e-d-markup",
+        "source": "n-d-markup",
+        "target": "n-d-bindings",
+        "sourceHandle": "o-d-markup-next"
+      },
+      {
+        "id": "e-d-bindings",
+        "source": "n-d-bindings",
+        "target": "n-d-security",
+        "sourceHandle": "o-d-bindings-next"
+      },
+      {
+        "id": "e-d-security",
+        "source": "n-d-security",
+        "target": "n-done",
+        "sourceHandle": "o-d-security-next"
+      }
+    ],
+    "settings": {
+      "allowReplay": true,
+      "showProgress": true,
+      "mode": "advanced"
+    },
+    "variables": [
+      {
+        "id": "playerName",
+        "label": "Player name",
+        "type": "string",
+        "initial": "Riley"
+      },
+      {
+        "id": "score",
+        "label": "Score",
+        "type": "number",
+        "initial": 87
+      },
+      {
+        "id": "ratio",
+        "label": "Ratio",
+        "type": "number",
+        "initial": 0.8667
+      },
+      {
+        "id": "passed",
+        "label": "Passed",
+        "type": "boolean",
+        "initial": true
+      },
+      {
+        "id": "alarm",
+        "label": "Alarm",
+        "type": "boolean",
+        "initial": false
+      },
+      {
+        "id": "severity",
+        "label": "Severity",
+        "type": "enum",
+        "enumValues": ["Low", "Medium", "High", "Critical"],
+        "initial": "High"
+      },
+      {
+        "id": "tags",
+        "label": "Tags",
+        "type": "list",
+        "initial": ["phishing", "priority-1", "exfil"]
+      },
+      {
+        "id": "xssPayload",
+        "label": "XSS payload (security test)",
+        "type": "string",
+        "initial": "<img src=x onerror=alert(1)>"
+      }
+    ]
+  }
+}

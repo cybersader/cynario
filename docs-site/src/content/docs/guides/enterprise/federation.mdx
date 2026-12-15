@@ -1,0 +1,265 @@
+---
+title: Federation story
+description: Operate Cynario's shipped static federation (signed sources, protected password-capability campaigns, source-qualified entries, deploy-pinned keys) and understand the future authenticated-service tier.
+sidebar:
+  label: Federation story
+  order: 4
+---
+
+import { Aside, Card, CardGrid, Steps } from '@astrojs/starlight/components';
+import StatusPill from '../../../../components/StatusPill.astro';
+
+"Federation" here means **multiple organizations' static sources sitting side
+by side, each added, verified, and trusted independently, with no Cynario
+control plane required.** A source is an `index.json` plus scenario files on an
+ordinary HTTP(S) host, a portable file bundle, or a deploy-time pin. Publishers
+and consumers share a versioned file contract rather than a server-to-server
+handshake.
+
+This is not a temporary mock of federation: the static source contract is the
+shipped model. The shipped password-capability campaign flow and future
+authenticated tiers add protection around the same source boundary instead of
+replacing it.
+
+## What's real today <StatusPill status="shipped" />
+
+<CardGrid>
+  <Card title="Add-by-URL" icon="external">
+    Point at any static index (a plain JSON file any host can serve): an intranet marketplace, a
+    community index, another org's public index. No account, no handshake, no server-to-server
+    protocol.
+  </Card>
+  <Card title="Add-by-file" icon="document">
+    Import a bundle someone handed you directly: email, Slack, a shared drive. The
+    zero-infrastructure path: content moves as a file, not through any server at all.
+  </Card>
+  <Card title="Trust tiers, per source" icon="approve-check">
+    Official / Community / Org. Trust is a property of *where content came from*, never of the
+    content itself: adding a source never auto-trusts it, and every scenario runs in the same
+    sandbox regardless of tier.
+  </Card>
+  <Card title="Deploy-time pinning" icon="setting">
+    A self-hosted deploy's `config.json` pins sources non-removably at the `org` tier. It can also
+    pin an independently distributed publisher key and require hashes or signatures before any
+    remote scenario is parsed. See [Org content
+    distribution](/cynario/guides/enterprise/content-distribution/).
+  </Card>
+</CardGrid>
+
+**The publishing side is real too.** Anyone can make a portable source file
+(**My scenarios → Make a source…**), publish one signed entry from the app,
+or generate a complete static source with the operator CLI below. Remote
+entries are hash-checked and can be signature-checked against a separately
+pinned key; every resolved scenario still crosses the ordinary import gate.
+That is the federation primitive: _your organization's source is a set of
+static files another organization's Cynario can add or pin._
+
+## Publish your org's source in one command <StatusPill status="shipped" />
+
+Exporting one bundle by hand is fine for a handful of scenarios; an org with
+a real library wants a proper **source**: an `index.json` plus one content
+file per scenario, hostable from any static server. `federation:publish`
+builds exactly that, in one command, from a folder of `.cynario`, `.json`, or `.cynario.zip` exports. Use the portable ZIP form when a public listing should carry its Scenario-owned cover.
+
+<Steps>
+
+1. **(Optional) Mint a signing identity.** Skip this for an unsigned
+   source: Cynario still checks each published fingerprint either way. Without secure hashing, unsigned publishing omits the fingerprint and warns by scenario name; signed publishing refuses instead of silently downgrading.
+
+   ```sh title="one time, per publisher"
+   bun run federation:keygen -- --out acme.federation-key.json
+   ```
+
+   This prints your **public** key (safe to hand out: recipients pin it to
+   require valid signatures from your source) and writes a keyfile holding
+   your **private** key. Treat that file like an SSH private key: there is
+   no recovery if you lose it (the same zero-infra custody tradeoff as every
+   other identity in this app: see `src/lib/identity.ts`).
+
+2. **Publish.** Point it at a folder of scenario exports and the URL you'll
+   host the result at:
+
+   ```sh title="whenever your library changes"
+   bun run federation:publish -- \
+     --in ./our-scenarios \
+     --out ./published \
+     --base-url https://acme.example/cynario-source \
+     --name "Acme Marketplace" \
+     --trust org \
+     --source-id acme/marketplace \
+     --revision 2026-08 \
+     --key acme.federation-key.json
+   ```
+
+   `--source-id` and `--revision` are optional for plain sources (give both or neither). They are a
+   recognition label (like an image name and tag) so consumers and mirrors can identify the same
+   source across locations; they are not authentication, which still comes from the URL you trust
+   and the optional pinned key.
+
+   This writes `./published/index.json` + `./published/content/<id>.json` and, when verified cover
+   bytes are available, `./published/assets/<sha256>.<png|jpg|webp|avif>`: a complete, valid source
+   directory. Canonical Scenario JSON remains the signed subject; each cover is independently
+   content-addressed. `--base-url` **must** be where you'll
+   actually host it: every entry's `contentUrl` is written as an absolute
+   URL against it (a relative path would resolve against the _browsing
+   app's_ origin instead of yours, and silently 404: a real footgun this
+   flag exists to close). Drop `--key` to publish unsigned **when you are not publishing lifecycle metadata**.
+
+   To publish a source-level lifecycle notice, add a signed state and a positive publisher-managed
+   sequence:
+
+   ```sh title="publish a replacement notice"
+   --lifecycle replaced \
+   --lifecycle-sequence 4 \
+   --successor-url https://acme.example/new-source/index.json \
+   --reason "Training moved to the new catalog." \
+   --stamped-at 2026-08-02T14:30:00Z
+   ```
+
+   Lifecycle has four informational states: `active`, `deprecated`, `replaced`, and `withdrawn`.
+   `replaced` alone requires `--successor-url`. Every lifecycle publication requires `--key`,
+   `--source-id`, and `--revision`; increase `--lifecycle-sequence` whenever the signed notice
+   changes. The sequence orders publisher statements against rollback, while `revision` binds the
+   statement to the index carrying it: the lifecycle state itself remains source-level. Plain
+   sources embed the signed `source-lifecycle/1` statement at `index.source.lifecycle`; the entry
+   list is not newly covered by a complete-index signature.
+
+3. **Host it.** Upload `./published/` to any static host: object storage, an intranet nginx, or a
+   folder behind Tailscale. Use HTTPS outside explicit local development, and serve the files at the
+   exact `--base-url` you gave. Public cover URLs must share the index origin. If the browsing app is
+   on another origin, the index, Scenario, and cover responses need CORS; same-origin hosting avoids
+   that requirement. Cynario refuses redirects/origin changes and renders covers only after bounded
+   MIME, file-magic, and SHA-256 verification into an owned Blob URL.
+
+4. **Add + trust + (optionally) pin.** In Cynario: **/marketplace/sources →
+   From a URL** with `https://acme.example/cynario-source/index.json`,
+   then **Trust**. If you signed the entries and any lifecycle statement,
+   recipients can also **Pin a publisher key…** with your public key: from
+   then on, every entry must carry a valid signature, and lifecycle wording can
+   be attributed to the verified publisher rather than only to the file at the source address.
+
+</Steps>
+
+**Round-tripped through the real client, not a separate format.** The
+directory `federation:publish` writes is read back by the exact same
+`fetchIndex()` / `resolveContent()` the app has always shipped: the
+publisher CLI and the verifying client share one contract
+(`src/lib/federationPublish.ts` reuses `makePublishArtifact`/the sha-256 +
+Ed25519 primitives from `marketplace.ts`, never a second implementation).
+`scripts/federation-e2e.ts` (`bun run test:federation`) proves the whole
+loop on a real, unmocked local run: portable ZIP publish → static serving → add → trust → pin →
+browse with a verified Blob cover and tampered-cover fallback → detail with no readable structure →
+explicit spoiler reveal with a **real** verified hash/signature → import → play, including a 375px
+viewport.
+
+## Publish a protected campaign <StatusPill status="shipped" />
+
+Use the same CLI with `--protected`, a stable source ID/revision, and a passphrase
+source that does not expose the secret in process arguments:
+
+```sh title="publish public ciphertext"
+bun run federation:publish -- \
+  --protected \
+  --in ./our-scenarios \
+  --out ./protected-campaign \
+  --base-url https://acme.example/security-month \
+  --source-id acme.security-month \
+  --revision 2026-10 \
+  --name "Security Awareness Month" \
+  --trust org \
+  --password-file ./campaign-password.txt \
+  --key acme.federation-key.json
+```
+
+The output is `index.json` plus opaque `objects/<random-id>.cynenc` files. Host
+that directory, distribute the passphrase separately, and send participants to
+`/campaign#source=<encoded-index-url>`. The password is entered locally and is
+never accepted from the URL. This CLI is the scenario-only catalog-v1 path.
+
+The same lifecycle flags work in protected mode. When present, the publisher
+writes the same signed `source-lifecycle/1` statement to a sibling
+`lifecycle.json` **before** the final `index.json` commit write. The protected
+bootstrap and encrypted catalog formats do not change, so old v1/v2/v3 readers
+remain compatible. The sidecar is public metadata: its reason and successor URL
+are visible to anyone who can fetch the source URL, while Scenario titles,
+tags, IDs, media metadata, password, and encryption keys remain absent. Browser
+controls for authoring lifecycle in **Protect & share** are intentionally
+deferred; lifecycle publication is CLI-first in this slice.
+
+### Operating lifecycle without a control plane
+
+The publisher owns the lifecycle of its source. The four states are source-level only: there is no
+per-entry yank and no per-revision status. Cynario checks lifecycle only while opening an existing
+source-bearing surface; this slice adds no polling, startup scan, or dedicated Refresh button. Every
+state is informational. Saved copies stay usable, and only a new Add from a withdrawn source receives
+one confirmation.
+
+Operators do not acquire lifecycle ownership merely by pinning a source in deployment configuration.
+They may filter what their deployment shows, or mirror and re-publish selected content under a
+different source identity: the same practical escape hatch as mirroring an upstream container image
+into an organization-controlled registry. A replacement address is shown but never followed
+automatically; **Open replacement** routes through the ordinary add, trust, and optional pin flow.
+
+> **Release status:** The scenario-only catalog-v1 CLI, in-app **Protect & share** catalog-v3 Scenario/media/cover workflow, and Governance Slices 1 to 2 all ship on `main`; readers remain compatible with catalog v1/v2. Signed lifecycle publishing and inform-only consumption are part of the shipped static federation model.
+
+For uploaded/non-YouTube media and Scenario-owned covers, use the in-app **Protect & share** workspace. It
+publishes strict catalog-v3 packages with deduplicated `asset:sha256-…`
+dependencies and cover metadata encrypted into source-relative authenticated static chunks. Readers
+remain compatible with catalog v1 and v2. The
+workspace verifies the real hosted source and keeps the participant link,
+password, and publisher pin separate.
+
+<Aside type="note" title="Moderation is source curation, not a platform function">
+  Each community or organization decides what to include in its own index. Creators can use the
+  [public GitHub form](https://github.com/cybersader/cynario/issues/new?template=scenario_submission.yml)
+  to request Marketplace review. Posts and attachments are public immediately. Only maintainers
+  approve listings. The official source is off by default. The offline Examples ship inside Cynario
+  and do not use the remote catalog.
+
+  If a deployment enables the official source, each downloaded scenario file must match the SHA-256
+  hash in its listing before Cynario opens or saves it. No curator key is pinned today: the hash
+  checks the download, not who published it. With an independently pinned curator key, Cynario also
+  requires a valid Ed25519 signature over the file. Neither check authenticates the listing metadata
+  or proves that anyone reviewed the scenario.
+</Aside>
+
+## The deployment tiers
+
+| Tier                           | Status                            | What it provides                                                                                                                                                                                                                                                                                          |
+| ------------------------------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Public signed source**       | <StatusPill status="shipped" />   | Static `index.json` + content files, sha-256 checks, optional Ed25519 signatures, source-qualified links, and normal import inspection. The host can read public plaintext.                                                                                                                               |
+| **Password-capability source** | Shipped on `main`                 | The scenario-only CLI, in-app Protect & share with authenticated catalog-v3 media/covers, compatibility `/campaign` route, Scenario-targeted links, protected-source registration in Manage Sources, and deployment-config support ship on `main`. Passwords remain separate from URLs and configuration. |
+| **Protected-origin source**    | <StatusPill status="shipped" />   | Put Cynario and a signed same-origin source behind TLS and reverse-proxy SSO; deploy-pin the URL, publisher key, and `signature-required` policy. This is the strongest current org posture.                                                                                                              |
+| **Authenticated service**      | <StatusPill status="exploring" /> | Future identity, assignments, per-user/group ACLs, revocation, audit, and result ingestion. Not part of static federation.                                                                                                                                                                                |
+
+The password-capability tier reuses static hosting: its public bootstrap exposes
+only bounded key-slot/object metadata, while catalog, Scenario, and uploaded-media
+objects remain encrypted. The in-app publisher, compatibility participant route,
+explicit Add/Play actions, exact production CSP, and catalog-v3 media path are
+browser-E2E and trusted-TLS deployment proven. The URL plus password remains a
+transferable bearer capability: it is not recipient identity, completion
+tracking, revocation, or DRM. Media stays binary in authenticated static chunks,
+never base64 inside catalog JSON.
+
+<Aside type="caution" title="Static policy has an honest ceiling">
+  Source trust, Play/Fork/Export/Download controls, and deployment defaults are client-side policy
+  after plaintext reaches a browser. They can guide the UI, but they cannot prevent DevTools
+  extraction, screenshots, manual copying, or redistribution. Reverse-proxy SSO enforces access to
+  an origin, not what an authorized browser user does with content after loading it.
+</Aside>
+
+## Why the static contract is enough
+
+A static source is durable, inspectable, and operator-owned. It can live on an
+intranet, object storage, GitHub Pages, or removable media; it can be added by
+URL or handed over as a file; and no Cynario service has to remain available.
+Private ciphertext and future authenticated delivery compose at the source
+boundary without turning today's public federation into a bespoke discovery or
+replication protocol.
+
+## See also
+
+- [Enterprise & SSO overview](/cynario/guides/enterprise/overview/): the full ladder this content model sits inside.
+- [Org content distribution](/cynario/guides/enterprise/content-distribution/): the config.json recipe for pinning a source.
+- [Marketplace, Sources & Trust](/cynario/guides/marketplace/): the end-user model: adding sources, granting trust, publishing.
+- [The deployment map](/cynario/guides/self-hosting/deployment-map/), where federation fits among every other deployable piece.

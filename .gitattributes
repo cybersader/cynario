@@ -1,0 +1,4 @@
+# Generated SCORM bundles contain literal whitespace inside template strings.
+public/scorm12-runtime/runtime/*.js whitespace=-trailing-space
+# Match the CSV export bytes, including its CRLF row endings.
+src/lib/runExport/__golden__/*.csv -text whitespace=cr-at-eol

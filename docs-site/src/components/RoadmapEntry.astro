@@ -1,0 +1,33 @@
+---
+/*
+ * RoadmapEntry — one fleshed item inside a <RoadmapEra>. Icon + title + an
+ * optional per-entry tag (for honest nuance, e.g. "Browse live, federation
+ * building"), then a prose body (the default slot). Icons are inline
+ * Lucide-style SVG paths — no external deps, air-gap safe.
+ */
+interface Props {
+  title: string;
+  icon: string; // inner <path>/<circle> markup
+  tag?: string;
+}
+const { title, icon, tag } = Astro.props;
+---
+
+<article class="rm-entry reveal">
+  <div class="rm-entry__top">
+    <span class="rm-entry__icon" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        set:html={icon}
+      />
+    </span>
+    <h3 class="rm-entry__title">{title}</h3>
+    {tag && <span class="rm-entry__tag">{tag}</span>}
+  </div>
+  <div class="rm-entry__body"><slot /></div>
+</article>

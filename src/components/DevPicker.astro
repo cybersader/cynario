@@ -1,0 +1,131 @@
+---
+// DEV-ONLY element picker. Click the "◎ pick" button (bottom-right), then click
+// any element to copy a selector + DOM path + text snippet to your clipboard —
+// so you can paste exactly where an issue is while running dev.bat.
+// Rendered only in dev (the caller guards with import.meta.env.DEV); never ships.
+// Uses inline styles so it still works even when the page's own CSS is broken.
+---
+
+<script is:inline>
+  (function () {
+    if (window.__cynPick) return;
+    window.__cynPick = true;
+
+    var active = false;
+
+    var hl = document.createElement('div');
+    hl.style.cssText =
+      'position:fixed;z-index:2147483646;pointer-events:none;border:2px solid #0d96e9;background:rgba(13,150,233,.12);border-radius:3px;display:none';
+    document.body.appendChild(hl);
+
+    var btn = document.createElement('button');
+    btn.setAttribute('data-dev-chrome', '');
+    btn.textContent = '◎ pick';
+    btn.title = 'Pick an element and copy its selector + path (dev only)';
+    btn.style.cssText =
+      'position:fixed;right:14px;bottom:14px;z-index:2147483647;font:600 12px system-ui,sans-serif;padding:7px 11px;border-radius:8px;border:1px solid #2a2a33;background:#16161c;color:#cfd2da;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)';
+    document.body.appendChild(btn);
+
+    var toast = document.createElement('div');
+    toast.style.cssText =
+      'position:fixed;right:14px;bottom:54px;z-index:2147483647;font:500 12px system-ui,sans-serif;padding:8px 12px;border-radius:8px;background:#0d96e9;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45);display:none;max-width:360px;word-break:break-word';
+    document.body.appendChild(toast);
+    var toastT;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      clearTimeout(toastT);
+      toastT = setTimeout(function () {
+        toast.style.display = 'none';
+      }, 2400);
+    }
+
+    function sel(el) {
+      var s = el.tagName.toLowerCase();
+      if (el.id) return s + '#' + el.id;
+      var cls = Array.prototype.slice.call(el.classList).filter(function (c) {
+        return c.indexOf('cyn-') !== 0;
+      });
+      if (cls.length) s += '.' + cls.slice(0, 3).join('.');
+      return s;
+    }
+    function pathOf(el) {
+      var chain = [],
+        node = el;
+      while (node && node.nodeType === 1) {
+        chain.unshift(node);
+        if (node.tagName.toLowerCase() === 'html') break;
+        node = node.parentElement;
+      }
+      return chain.map(sel).join(' > ');
+    }
+
+    function setActive(on) {
+      active = on;
+      btn.style.background = on ? '#0d96e9' : '#16161c';
+      btn.style.color = on ? '#fff' : '#cfd2da';
+      btn.textContent = on ? '◎ picking… (esc)' : '◎ pick';
+      document.body.style.cursor = on ? 'crosshair' : '';
+      if (!on) hl.style.display = 'none';
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setActive(!active);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && active) setActive(false);
+    });
+    document.addEventListener(
+      'mousemove',
+      function (e) {
+        if (!active) return;
+        var el = e.target;
+        if (el === btn || el === toast || el === hl) {
+          hl.style.display = 'none';
+          return;
+        }
+        var r = el.getBoundingClientRect();
+        hl.style.display = 'block';
+        hl.style.left = r.left + 'px';
+        hl.style.top = r.top + 'px';
+        hl.style.width = r.width + 'px';
+        hl.style.height = r.height + 'px';
+      },
+      true
+    );
+    document.addEventListener(
+      'click',
+      function (e) {
+        if (!active || e.target === btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var el = e.target;
+        var text = (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 70);
+        var payload =
+          'Selected on ' +
+          location.pathname +
+          ': ' +
+          sel(el) +
+          (text ? ' "' + text + '"' : '') +
+          '\n[path: ' +
+          pathOf(el) +
+          ']';
+        function done() {
+          showToast('Copied: ' + sel(el));
+          setActive(false);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(payload).then(done, function () {
+            window.prompt('Copy this:', payload);
+            setActive(false);
+          });
+        } else {
+          window.prompt('Copy this:', payload);
+          setActive(false);
+        }
+      },
+      true
+    );
+  })();
+</script>

@@ -1,0 +1,221 @@
+---
+title: The deployment map
+description: "Every deployable piece and distribution tier in one place: static app, signed and password-capability sources, SSO, collaboration relays, and future authenticated LMS services."
+sidebar:
+  label: Deployment map
+  order: 2
+---
+
+import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import StatusPill from '../../../../components/StatusPill.astro';
+import GuideGoal from '../../../../components/GuideGoal.astro';
+import WhatYouNeed from '../../../../components/WhatYouNeed.astro';
+import VerifyBlock from '../../../../components/VerifyBlock.astro';
+
+<GuideGoal goal="Know exactly which deployable piece (if any) your situation actually needs, before you build anything." />
+
+<WhatYouNeed>
+
+- Five minutes to read this once
+- A rough sense of what you're trying to do (try it out? pin content? gate
+  access? go air-gapped? fix a flaky live session?)
+
+</WhatYouNeed>
+
+Cynario has one default deployment model: **zero runtime containers on a static host, or one app
+container when you self-host**. Everything else is optional infrastructure around that app. Read this
+page once, then build only the piece your actual requirement points at.
+
+> **Release status:** Scenario-only catalog-v1 publishing and the in-app **Protect & share** catalog-v3 Scenario, media, and cover workflow ship on `main`.
+
+<Aside type="tip" title="The default is the app, not a stack">
+  Publishing `dist/` or running the one nginx app container is the whole product for most people. A
+  private source repository may still produce a public website. Start with [Production
+  deployment](/cynario/guides/self-hosting/production-deployment/); add another service only for a
+  requirement you can name.
+</Aside>
+
+## Every deployable piece
+
+<CardGrid>
+  <Card title="The app artifact" icon="rocket">
+    <StatusPill status="shipped" /> Publish the static build with zero runtime containers, or run
+    the same build behind nginx in one app container. The full security-header policy and
+    self-hosted fonts ship with the repository; everything else on this page is optional
+    infrastructure around the app.
+  </Card>
+  <Card title="Org-pinned signed source" icon="setting">
+    <StatusPill status="shipped" /> A mounted `config.json` pins your team's static URL index or
+    inline file bundle. URL sources can pin a publisher key and require hashes/signatures before
+    remote content is parsed.
+  </Card>
+  <Card title="External origin gate" icon="seti:lock">
+    <StatusPill status="shipped" /> A TLS edge and OIDC-authenticating proxy in front of the app
+    and, when needed, same-origin source files. It gates the origin; Cynario receives no
+    person/group identity and adds no in-app authorization or DRM.
+  </Card>
+  <Card title="Static multi-org federation" icon="open-book">
+    <StatusPill status="shipped" /> Add-by-URL and add-by-file sources, source-qualified entries,
+    separate trust grants, static publishing, hashes, and optional pinned-key signatures. See the
+    [federation story](/cynario/guides/enterprise/federation/).
+  </Card>
+  <Card title="Password-capability source" icon="seti:lock">
+    **On `main`:** <StatusPill status="shipped" /> The CLI publishes scenario-only catalog-v1
+    packages and `/campaign` provides participant unlock. In-app **Protect & share** ships with
+    uploaded media, encrypted Scenario-owned covers, entry-filtered participant links,
+    protected-source registration in Manage Sources, and deployment-config support. Entry filters
+    are presentation after package unlock, not per-Scenario authorization; passwords remain
+    separately distributed and are never stored in source configuration.
+  </Card>
+  <Card title="Encrypted live collaboration" icon="star">
+    <StatusPill status="shipped" /> Encrypted share links and live sessions, with direct
+    Trystero/WebRTC as the zero-infrastructure default and optional self-hosted relay paths for
+    restrictive networks.
+  </Card>
+  <Card title="The boring relay (recommended)" icon="rocket">
+    <StatusPill status="shipped" /> The Excalidraw model: a tiny E2E-encrypted WebSocket relay that
+    carries the ENTIRE live-collab session (no WebRTC/ICE at all), the fix to reach for FIRST when
+    live collab doesn't work on a hard network. `collab.relayUrl` in `config.json`, proven
+    end-to-end with real browsers and a real assertion that WebRTC was never invoked. See [The
+    boring relay](/cynario/guides/self-hosting/room-relay/).
+  </Card>
+  <Card title="Self-hosted signaling tracker" icon="external">
+    <StatusPill status="shipped" /> A container you can stand up if you'd rather not depend on
+    public trackers AND specifically want to keep using Trystero/WebRTC: Cynario's P2P layer is
+    wired to it (`collab.trackerUrls` in `config.json`), proven end-to-end with two real Trystero
+    clients. See [Signaling tracker](/cynario/guides/self-hosting/signaling-tracker/).
+  </Card>
+  <Card title="Self-hosted TURN relay" icon="random">
+    <StatusPill status="shipped" /> A `coturn` container for WebRTC on hard NATs (symmetric NAT,
+    restrictive corporate firewalls), with a `collab.turn` config path into Trystero's `turnConfig`.
+    A relay-only session is proven across the repository's NAT test rig; see [TURN
+    server](/cynario/guides/self-hosting/turn-server/) for the topology and limits.
+  </Card>
+  <Card title="Optional LMS service" icon="add-document">
+    <StatusPill status="exploring" /> A proposed service for users, groups, SCIM,
+    assignments, centralized result ingestion/reporting, retention, audit, and per-user/content
+    authorization. It is not required by any lower deployment tier: see the [enterprise
+    overview](/cynario/guides/enterprise/overview/#rung-b-optional-lms-service).
+  </Card>
+</CardGrid>
+
+<Aside type="caution" title="No-overclaim rule">
+  Status pills mean exactly what they say: **shipped** = running and tested today, **designed** = a
+  written proposal not yet shipped, **exploring** = a named horizon without a product build. The
+  collaboration paths are verified at different layers, described precisely in their own guides: the
+  room relay completed a full browser collaboration session with zero `RTCPeerConnection`
+  constructions; the self-hosted tracker carried real Trystero signaling without public relays; and
+  the NAT test rig forced relay-only ICE and completed a real TURN-relayed session. These proofs do
+  not turn transport metadata into a secret: relay and signaling operators still observe network
+  facts while application content stays encrypted.
+</Aside>
+
+## The decision tree
+
+Work down from the top. Stop at the first question that's actually "yes":
+everything below it is a deeper need, not a bigger version of the same one.
+
+**1. Are you just trying Cynario out locally?**
+Use the development server or `docker compose up` with no add-ons. Stop here.
+
+**2. Do you want Cynario at your own public or private URL?**
+→ Choose [Production deployment](/cynario/guides/self-hosting/production-deployment/). The output is
+just `dist/`: Cloudflare Pages, Netlify, GitHub Pages, or another static host can run zero containers;
+a Dockerfile platform such as Dokploy runs one app container. The source repository may remain
+private while the deployed website is public, subject to the provider's current repository rules.
+
+**3. Should only people on an existing LAN, VPN, or private overlay reach it?**
+→ Run the one app container on that network and do not expose its port publicly. Use trusted TLS when
+practical. This is coarse network-boundary access, not user identity, per-Scenario authorization, or
+completion attribution. Add proxy SSO only if the network boundary is not enough.
+
+**4. Do you want your team's Scenarios to show up automatically for everyone?**
+→ Mount a `config.json` that pins your organization's source: a static URL index or an inline file
+bundle. For a network source, pin the publisher key and require signatures. No relay, proxy, or new
+application service is required. See [Org content
+distribution](/cynario/guides/enterprise/content-distribution/).
+
+**5. Do you need to control _who can reach the app and private source files_?**
+→ Serve them behind the same TLS origin and put an OIDC-authenticating reverse proxy in front. This
+is coarse origin access, not in-app identity, per-Scenario authorization, or DRM. Read the honest
+ceiling in the [SSO gate guide](/cynario/guides/enterprise/sso-gate/).
+
+**6. Are you on a disconnected or classified network?**
+→ Self-host the app with a **file-bundle** config: never a network URL source, and turn off the public
+Marketplace default. The shell self-hosts its fonts and assets; authored remote media would still
+create content-directed requests. See [Docker & Compose →
+air-gapped](/cynario/guides/self-hosting/docker/#air-gapped-use-a-file-bundle).
+
+**7. Do you need a public static host to hold ciphertext, unlocked with a separately shared password?**
+→ Start with the audience-first [Protected sharing guide](https://cynar.io/docs/protected-sharing).
+Use **Protect & share** when selected Scenarios include uploaded media or Scenario-owned covers. It
+creates catalog-v3 encrypted objects and authenticated asset chunks, then verifies the hosted source
+before showing the participant link, password, and publisher pin separately: the link locates the
+package and optional entry, the password unlocks it, and the pin authenticates the signed bootstrap.
+The CLI remains the scenario-only catalog-v1 path. Protected bootstraps may be registered or pinned without storing a
+password, root key, or unlock capability. An entry-targeted link filters what the unlocked interface
+shows; it is not per-Scenario authorization or separate encryption. Publish separate packages with
+separate passwords when recipients require cryptographic isolation. The URL plus password remains a
+transferable bearer capability, not identity, revocation, DRM, or completion tracking.
+
+**8. Do people need to share or co-edit live, and it isn't working?**
+Almost everyone stops before this question. Ask, in order:
+
+- **Do connections fail for some people, especially on a corporate network?** → Self-host the [room
+  relay](/cynario/guides/self-hosting/room-relay/) first. It bypasses WebRTC/ICE entirely.
+- **Must signaling metadata stay on infrastructure you control while retaining WebRTC?** → Self-host
+  the [signaling tracker](/cynario/guides/self-hosting/signaling-tracker/).
+- **Are you committed to WebRTC but blocked by hard NAT or a restrictive firewall?** → Add the [TURN
+  server](/cynario/guides/self-hosting/turn-server/).
+- **None of those is true?** → You do not need a relay service.
+
+**9. Do you need centralized assignment tracking or completion reporting?**
+→ Nothing to deploy yet. The [optional LMS service](/cynario/guides/enterprise/overview/#rung-b-optional-lms-service)
+still needs maintainer approval. For now, use a privacy-minimized
+`cynario-result/1` file shared through an approved channel; the full local PlayLog is not returned.
+
+<VerifyBlock title="You're on the right track if...">
+  You stopped at a question above with a clear "yes" and a single linked guide to follow, not a
+  stack of pieces. Most people stop at question 1 or 2. If you're still unsure which piece applies,
+  you probably don't need one yet; the default app already covers you.
+</VerifyBlock>
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard
+    title="Production deployment"
+    href="/cynario/guides/self-hosting/production-deployment/"
+    description="Publish a reviewed build from a private repository through a static host or one app container, then verify the real HTTPS origin."
+  />
+  <LinkCard
+    title="Self-hosting overview"
+    href="/cynario/guides/self-hosting/#one-command"
+    description="The one-command bootstrap script, the config.json reference, and the guided setup wizard."
+  />
+  <LinkCard
+    title="The boring relay"
+    href="/cynario/guides/self-hosting/room-relay/"
+    description="The recommended default relay: one tiny container, the Excalidraw model, no WebRTC at all."
+  />
+  <LinkCard
+    title="Signaling tracker"
+    href="/cynario/guides/self-hosting/signaling-tracker/"
+    description="Self-host a BitTorrent-tracker-protocol relay for Trystero: compose file, tested."
+  />
+  <LinkCard
+    title="TURN server"
+    href="/cynario/guides/self-hosting/turn-server/"
+    description="Self-host a coturn TURN relay for hard-NAT WebRTC: compose + config, tested."
+  />
+  <LinkCard
+    title="Enterprise & SSO"
+    href="/cynario/guides/enterprise/overview/"
+    description="The two-rung identity model: an external origin gate now and a proposed optional LMS service later."
+  />
+  <LinkCard
+    title="Federation story"
+    href="/cynario/guides/enterprise/federation/"
+    description="Multi-org content federation as it exists today, and the designed direction."
+  />
+</CardGrid>

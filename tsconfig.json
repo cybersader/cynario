@@ -1,0 +1,25 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@components/*": ["src/components/*"],
+      "@lib/*": ["src/lib/*"],
+      "@stores/*": ["src/stores/*"],
+      "@types/*": ["src/types/*"]
+    }
+  },
+  "exclude": [
+    "dist",
+    "dist-scorm12",
+    "public/scorm12-runtime",
+    "public/runtime",
+    "node_modules",
+    "docs-site",
+    "knowledge-base",
+    "scripts",
+    "relays",
+    "src/lib/scenarioChanges/generated/validators.generated.js"
+  ]
+}

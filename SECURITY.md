@@ -14,12 +14,12 @@ Helpful details:
 
 - what you found and where (page, feature, or share-link flow)
 - steps to reproduce
-- the app version shown in the Builder menu (for example `Cynario v0.9.0-alpha.1 (abc1234)`)
+- the app version shown in the Builder menu (for example `Cynario v0.9.0-beta.1 (abc1234)`)
 
 Please don't include real sensitive Scenario content, live share links, or passwords. A
 minimal made-up example is enough.
 
 ## Supported versions
 
-Cynario is in alpha. Only the version currently deployed at [cynar.io](https://cynar.io) is
+Cynario is in beta. Only the version currently deployed at [cynar.io](https://cynar.io) is
 supported.

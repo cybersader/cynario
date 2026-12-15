@@ -1,0 +1,46 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import EncryptedCampaignShelf from '@/components/marketplace/EncryptedCampaignShelf.svelte';
+---
+
+<SiteLayout
+  protectedPage="campaign"
+  title="Protected source"
+  description="Unlock and add password-protected Cynario Scenarios locally in your browser."
+>
+  <!-- This recovery stays mounted even when the island's bundle is unavailable. -->
+  <section class="storage-recovery mx-auto max-w-xl px-5 py-12" aria-labelledby="storage-heading">
+    <h1 id="storage-heading" class="text-2xl font-bold text-fg">Protected source unavailable</h1>
+    <p class="blocked-message mt-3 text-fg-muted">
+      This browser is blocking site storage. Cynario needs it to open protected sources. Allow site
+      storage, then reopen your original participant link.
+    </p>
+    <p class="reopen-message mt-3 text-fg-muted">
+      This browser could not keep this protected link after you left the page. Reopen your original
+      participant link.
+    </p>
+    <a
+      href="/marketplace"
+      class="mt-5 inline-flex min-h-11 items-center font-semibold text-accent-strong"
+      >Go to Marketplace</a
+    >
+  </section>
+  <div class="campaign-shelf">
+    <EncryptedCampaignShelf client:only="svelte">
+      <p slot="fallback" class="mx-auto max-w-xl px-5 py-12">
+        Opening the protected source requires JavaScript. If it does not open, check that scripts
+        are allowed, then reopen your original participant link.
+      </p>
+    </EncryptedCampaignShelf>
+  </div>
+</SiteLayout>
+
+<style>
+  :global(html:not([data-campaign-storage-blocked]):not([data-campaign-reopen])) .storage-recovery,
+  :global(html:not([data-campaign-reopen])) .reopen-message,
+  :global(html[data-campaign-reopen]) .blocked-message,
+  :global(html[data-campaign-reopen]) .campaign-shelf,
+  :global(html[data-campaign-storage-blocked]) .campaign-shelf {
+    display: none;
+  }
+</style>

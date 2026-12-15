@@ -1,0 +1,301 @@
+---
+title: Roadmap
+description: "A release-aware view of Cynario today: six Scene Modes, Presenter facilitation, local-first distribution, Marketplace discovery, portable evidence, SCORM 1.2 export, and the optional organization-service horizon."
+template: splash
+editUrl: false
+hero:
+  title: A modern choose-your-own-adventure engine, built local-first
+  tagline: |
+    <span class="cyn-badge">Current main release: September 2026</span>
+    <span class="cyn-hero-lead">Cynario builds and plays interactive branching scenarios locally in the browser. The current release includes six Scene Modes, a same-device Presenter with a view-only Audience display, protected and federated distribution, the Marketplace Discover storefront, portable result files, and deterministic single-SCO SCORM 1.2 export. This page keeps shipped behavior, local conformance evidence, external compatibility, next work, and optional services visibly separate.</span>
+---
+
+import PhaseSpine from '../../components/PhaseSpine.astro';
+import RoadmapEra from '../../components/RoadmapEra.astro';
+import RoadmapEntry from '../../components/RoadmapEntry.astro';
+
+export const phases = [
+  { n: 'Phase 1', label: 'Authoring core', status: 'shipped', note: 'Shipped' },
+  { n: 'Phase 2', label: 'Distribution', status: 'shipped', note: 'Shipped' },
+  { n: 'Phase 3', label: 'Creation & evidence', status: 'shipped', note: 'Shipped' },
+  { n: 'Phase 4', label: 'SCORM export', status: 'shipped', note: 'Shipped with local proof' },
+  { n: 'Phase 5', label: 'Validate & mature', status: 'now', note: 'Next' },
+  { n: 'Phase 6', label: 'Org services', status: 'later', note: 'Horizon' },
+];
+
+export const icons = {
+  layers:
+    '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/>',
+  image:
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m5 17 4-4 3 3 2-2 5 5"/>',
+  play: '<circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/>',
+  store:
+    '<path d="M4 9h16l-1.2 10.5a1 1 0 0 1-1 .9H6.2a1 1 0 0 1-1-.9z"/><path d="M8 9V6.5a4 4 0 0 1 8 0V9"/>',
+  shield: '<path d="M12 3l8 3v5c0 5-3.5 8.6-8 10-4.5-1.4-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  users:
+    '<circle cx="9" cy="8" r="3.4"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3.4 3.4 0 0 1 0 6.8"/><path d="M18.5 20a6 6 0 0 0-3-5.2"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  clipboard:
+    '<rect x="8" y="4" width="8" height="4" rx="1"/><path d="M8 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2"/><path d="M9 13h6M9 17h4"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-5"/>',
+  phone: '<rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/>',
+  package: '<path d="m12 3 8 4-8 4-8-4 8-4Z"/><path d="M20 7v10l-8 4-8-4V7m8 4v10"/>',
+  server:
+    '<rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M8 7h.01M8 17h.01"/>',
+};
+
+<p class="cyn-eyebrow reveal">The arc at a glance</p>
+
+<PhaseSpine phases={phases} />
+
+<RoadmapEra
+  phase="Phase 1: Authoring core"
+  status="shipped"
+  title="One runtime, six ways to author"
+  lead="The graph editor, player, logic substrate, and mode system are working foundations rather than future promises."
+>
+  <RoadmapEntry title="Scenes, outputs, and lenses" icon={icons.layers} tag="Shipped">
+    Authors build Scenes, connect explicit Outputs, and edit Paths, Rules, Reads, and mode-specific
+    concerns in sidebar lenses. Behavior comes from structure and ordered effects rather than rigid
+    visual node types.
+  </RoadmapEntry>
+  <RoadmapEntry title="Six authoring modes" icon={icons.grid} tag="Shipped">
+    **Decision**, **Slides**, **Quiz**, **Video**, **Image**, and **Custom** are projections over
+    the same content substrate. Video uses timed regions; Image uses normalized rectangle, polygon,
+    or lasso regions on a still image. Both activate ordinary Outputs rather than introducing a
+    parallel routing model.
+  </RoadmapEntry>
+  <RoadmapEntry title="Image Mode alpha for maintainer testing" icon={icons.image} tag="Shipped and deployed">
+    Authors can upload a bounded passive raster, declare described or decorative accessibility, draw
+    and refine regions, and keep universal Paths and Rules available. Regions retain shared gating,
+    effects, routing, PlayLog, Back, and replay. When an image or region is unavailable, ordinary
+    accessible controls remain the fallback.
+  </RoadmapEntry>
+  <RoadmapEntry title="Local deterministic runtime" icon={icons.play} tag="Shipped">
+    The **PlayLog** is the player-owned local source of truth. Replay reconstructs state from
+    recorded steps and record-once values; imported content still passes fail-closed validation and
+    rendering boundaries.
+  </RoadmapEntry>
+</RoadmapEra>
+
+<RoadmapEra
+  phase="Phase 2: Distribution and storefront"
+  status="shipped"
+  title="Portable, protected, collaborative distribution"
+  lead="Files, signed sources, protected packages, live collaboration, source governance, and storefront discovery ship together without making a Cynario account mandatory."
+>
+  <RoadmapEntry title="Marketplace distribution foundation" icon={icons.store} tag="Shipped">
+    Add signed sources by URL or file, pin organization sources at deploy time, publish static
+    indexes, verify declared hashes and publisher signatures, preserve local saved copies, and keep
+    source lifecycle and exact opaque revision recognition separate from trust.
+  </RoadmapEntry>
+  <RoadmapEntry
+    title="Marketplace Discover storefront v1"
+    icon={icons.grid}
+    tag="Production-proven"
+  >
+    Featured, New, Updated, and Browse-all shelves use sanitized categories, tags, dates, durations,
+    Mode and Trust facets, merged-source badges, Scenario covers, and direct Marketplace ↔ My
+    Scenarios navigation. The endorsement boundary prevents community metadata from self-selecting
+    official featuring.
+  </RoadmapEntry>
+  <RoadmapEntry title="Storefront maturity remains iterative" icon={icons.store} tag="Boundary">
+    Real default catalog supply, exact per-entry release/update identity, whole-index sequence and
+    last-good state, publisher/project/version/compatibility surfaces, moderation, organization
+    curation, collection naming, mobile browse design, and the decision to keep Marketplace in alpha or move it
+    to beta remain open.
+  </RoadmapEntry>
+  <RoadmapEntry
+    title="Protect & share, including media and covers"
+    icon={icons.shield}
+    tag="Shipped"
+  >
+    The in-app workspace publishes selected Scenarios and uploaded dependencies as ciphertext-only
+    static packages. Hosted verification produces Scenario-targeted participant links while
+    passwords stay separately distributed. Protected sources can be registered or deploy-pinned
+    without storing passwords in configuration.
+  </RoadmapEntry>
+  <RoadmapEntry title="Encrypted sharing and live collaboration" icon={icons.users} tag="Shipped">
+    Capability links and live sessions encrypt application content in the browser. Direct WebRTC and
+    optional operator-run relay/signaling/TURN paths are available. Those services may observe
+    transport metadata; they do not receive Scenario plaintext from the encrypted flow.
+  </RoadmapEntry>
+</RoadmapEra>
+
+<RoadmapEra
+  phase="Phase 3: Creation and portable evidence"
+  status="shipped"
+  title="Creation help and evidence without an account"
+  lead="Creation can begin from a provider-neutral context pack, and completed runs can travel as deliberately small files without becoming a centralized tracking service."
+>
+  <RoadmapEntry title="Create with AI" icon={icons.clipboard} tag="Shipped">
+    **My scenarios → Create with AI** offers immediate **Copy instructions** and independent
+    **Import AI result** actions. Guidance and context are optional; saved Scenarios, protected
+    content, PlayLogs, responses, and assets stay out. Returned files still cross the ordinary
+    Import gate.
+  </RoadmapEntry>
+  <RoadmapEntry title="Share result by file" icon={icons.check} tag="Shipped">
+    A completed Player run can create one privacy-minimized `cynario-result/1` with route,
+    completion, selected summary fields, an optional self-asserted label, and a device signature.
+    Nothing is uploaded, and the file is not a serialized PlayLog.
+  </RoadmapEntry>
+  <RoadmapEntry title="Local facilitator review" icon={icons.file} tag="Shipped">
+    A facilitator can inspect multiple result files, verify signatures, compare Scenario
+    fingerprints, validate terminal routes when matching content is local, and review non-ranked
+    per-Scenario summaries. Review state remains local and portable.
+  </RoadmapEntry>
+  <RoadmapEntry title="Presenter facilitation" icon={icons.users} tag="Shipped">
+    **Present** on an owned Scenario Home opens a same-device participant window that the
+    facilitator drives from a Presenter shell, with confirmed Slides navigation, presenter notes, a
+    World reference, and an **AI facilitation** panel that prepares a disclosed context package for
+    manual copy. Cynario makes no provider call; the copied package includes the run's full recorded
+    shown history only after an explicit acknowledgement.
+  </RoadmapEntry>
+  <RoadmapEntry title="Audience display" icon={icons.play} tag="Shipped">
+    The facilitator can share a view-only `/audience` link. The invite stays in the URL fragment,
+    and the participant-visible view is end-to-end encrypted over the peer transport. Viewers cannot
+    choose or submit anything, and **Stop sharing** or **Replace link** ends access.
+  </RoadmapEntry>
+  <RoadmapEntry title="Recover and audit a presentation" icon={icons.file} tag="Shipped">
+    A local **Recover / audit** page reads surviving presentation records without changing them,
+    offers a consented JSON evidence bundle, and renders a readable report whose default
+    observer-safe view includes only what participants were shown.
+  </RoadmapEntry>
+  <RoadmapEntry
+    title="Portable evidence remains a separate tier"
+    icon={icons.shield}
+    tag="Constraint"
+  >
+    Result files are distinct from SCORM delivery packages. Authenticated attribution, trusted time,
+    assignments, centralized ingestion, reporting, and policy enforcement belong to later optional
+    services.
+  </RoadmapEntry>
+</RoadmapEra>
+
+<RoadmapEra
+  phase="Phase 4: Portable LMS export"
+  status="shipped"
+  title="One SCO, the existing Cynario runtime"
+  lead="SCORM is a generated delivery artifact around the canonical Scenario, not a second authoring model, a flattened graph, or an account-backed LMS platform."
+>
+  <RoadmapEntry title="Single-SCO SCORM 1.2 export" icon={icons.package} tag="Shipped on main">
+    **Export for LMS…** creates one deterministic, self-contained package with the existing Player,
+    canonical Scenario JSON, package-relative fonts, and one copy of each content-addressed asset.
+    Scenes are not duplicated or converted into separate SCOs; Cynario retains internal branching,
+    convergence, loops, state, effects, Image, Video, Back, and replay.
+  </RoadmapEntry>
+  <RoadmapEntry title="Aggregate LMS projection" icon={icons.clipboard} tag="Shipped">
+    The adapter projects completion/status, optional score, session time, location, and strict
+    bounded resume. It preserves the last host-verified checkpoint and refuses oversize state
+    instead of silently truncating or reconstructing exact state from a bookmark.
+  </RoadmapEntry>
+  <RoadmapEntry title="Local conformance evidence" icon={icons.check} tag="Proven locally">
+    Reproducible checks cover package/XML/ZIP integrity, deterministic rebuilds, fresh completion,
+    suspend, relaunch/resume, Back, changed input, Image and Video media, resumed completion, one
+    `LMSFinish`, one session-time write, and the exact 4,095 / 4,096 accepted versus 4,097 refused
+    resume boundary.
+  </RoadmapEntry>
+  <RoadmapEntry
+    title="External compatibility remains open"
+    icon={icons.server}
+    tag="Validation needed"
+  >
+    An earlier SCORM 1.2 package imported successfully into an LMS. Our automated tests use
+    a local emulator. We haven't tested every platform or verified the current package against
+    a specific LMS version. Try a sample Scenario and [report your results on GitHub](https://github.com/cybersader/cynario/issues).
+    Include the LMS and browser versions, import warnings, and whether launch, resume, completion
+    and scoring worked. Omit learner data and private content.
+  </RoadmapEntry>
+  <RoadmapEntry title="Reserved content-kind seam" icon={icons.layers} tag="Architecture only">
+    The package boundary reserves dispatch for a future learning-content kind. **Scenario is the
+    only implemented kind**, unknown kinds fail visibly, and Knowledge Apps are not
+    implemented. There is no Knowledge App model, authoring experience, runtime, storage/import path,
+    Marketplace entity, or exporter today.
+  </RoadmapEntry>
+</RoadmapEra>
+
+<RoadmapEra
+  phase="Phase 5: Validation and Marketplace maturation"
+  status="now"
+  title="Validate narrowly, mature from real use"
+  lead="We’ll test specific LMS workflows and use hands-on feedback to guide Marketplace changes before considering broader support or a redesign."
+>
+  <RoadmapEntry title="Repeatable LMS testing" icon={icons.package} tag="Next">
+    Freeze one immutable SCORM 1.2 package, then import and launch that unchanged ZIP in native
+    Moodle or SCORM Cloud. Preserve import warnings, lifecycle/API behavior, completion, score,
+    time, resume, browser details, and exact target configuration before making a named
+    compatibility claim.
+  </RoadmapEntry>
+  <RoadmapEntry title="Marketplace testing by maintainers" icon={icons.store} tag="Next product program">
+    Test the shipped storefront as a product, make the alpha-versus-beta milestone call, then select
+    one bounded maturation slice from observed use: likely catalog supply, exact release/update
+    identity, or a trust-complete signed-index boundary.
+  </RoadmapEntry>
+  <RoadmapEntry title="Later product depth" icon={icons.layers} tag="Later">
+    Facilitator-ready starter Scenarios, touch-native mobile authoring, collaborative Undo/Follow
+    and Share redesign, remaining source rotation/rewrap/reseal/freshness/key handover, Interactive
+    Blocks, and future Knowledge Apps remain later work.
+  </RoadmapEntry>
+</RoadmapEra>
+
+<RoadmapEra
+  phase="Phase 6: Organization services"
+  status="exploring"
+  title="Optional infrastructure where it earns its cost"
+  lead="Portable files, protected distribution, result evidence, and SCORM packages remain usable without a Cynario account or content backend."
+>
+  <RoadmapEntry title="Optional organization and LMS service" icon={icons.server} tag="Horizon">
+    A future service may add organization tenancy, users/groups, SSO, SCIM, roles, assignments,
+    centralized result ingestion, reporting, retention, and audit. That service is additive around
+    the local-first floor and is not part of portable SCORM export.
+  </RoadmapEntry>
+  <RoadmapEntry title="Later standards only for named needs" icon={icons.clipboard} tag="Horizon">
+    SCORM 2004, xAPI, cmi5, LTI, or vendor-specific integrations require separate profiles, real
+    target environments, and a named product requirement. Shipping SCORM 1.2 does not silently
+    commit Cynario to all of them.
+  </RoadmapEntry>
+  <RoadmapEntry title="Marketplace governance stays distinct" icon={icons.store} tag="Boundary">
+    Content distribution, publisher claims, cryptographic provenance, platform review, and
+    organization curation are not the same problem as learner identity, assignments, or central
+    reporting. The roadmap keeps those governance layers separate.
+  </RoadmapEntry>
+  <RoadmapEntry title="Touch-native authoring" icon={icons.phone} tag="Later">
+    Mobile remains a genuine interaction redesign: tap-first selection, layout-assisted graph
+    editing, and rich-media authoring, not a desktop canvas squeezed onto a phone.
+  </RoadmapEntry>
+</RoadmapEra>
+
+<footer class="rm-footer not-content reveal">
+  <h2 class="rm-footer__title">How this roadmap works</h2>
+  <p class="rm-footer__lead">
+    This is a hand-curated snapshot of the current `main` release. Status labels describe both the
+    capability and the evidence behind the claim.
+  </p>
+  <div class="rm-footer__grid">
+    <div class="rm-footer__item">
+      <h3>Release-aware</h3>
+      <p>Shipped code, deployed proof, next work, and optional-service horizons stay distinct.</p>
+    </div>
+    <div class="rm-footer__item">
+      <h3>Evidence-aware</h3>
+      <p>
+        Local conformance does not silently become final-origin or vendor compatibility evidence.
+      </p>
+    </div>
+    <div class="rm-footer__item">
+      <h3>Privacy scoped</h3>
+      <p>
+        Claims distinguish Scenario plaintext, encrypted payloads, LMS-visible fields, and
+        observable transport metadata.
+      </p>
+    </div>
+    <div class="rm-footer__item">
+      <h3>Local-first floor</h3>
+      <p>
+        Scenario files, local PlayLogs, result files, and portable packages remain usable without a
+        Cynario-operated account or content backend.
+      </p>
+    </div>
+  </div>
+</footer>

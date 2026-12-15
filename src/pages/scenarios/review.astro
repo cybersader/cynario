@@ -1,0 +1,60 @@
+---
+import '@/styles/tokens.css';
+import AppThemeBoot from '@/components/AppThemeBoot.astro';
+import RunReviewPage from '@/components/runs/RunReviewPage.svelte';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Run review | Cynario</title>
+    <AppThemeBoot />
+    <script>
+      import { initTheme } from '@/stores/themeStore';
+      import { installSiteTelemetry } from '@/lib/telemetry/startup';
+
+      installSiteTelemetry();
+      initTheme();
+    </script>
+  </head>
+  <body>
+    <main>
+      <RunReviewPage client:only="svelte">
+        <p slot="fallback" role="status">Loading local run review…</p>
+      </RunReviewPage>
+      <noscript>JavaScript is required to read evidence stored in this browser.</noscript>
+    </main>
+  </body>
+</html>
+
+<style>
+  html {
+    font-family: system-ui, sans-serif;
+    --review-paper: rgb(var(--surface));
+    --review-line: rgb(var(--border-strong));
+    background: rgb(var(--canvas));
+    color: rgb(var(--fg));
+  }
+  body {
+    margin: 0;
+  }
+  main {
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: clamp(1rem, 4vw, 2.5rem);
+  }
+  @media print {
+    html {
+      background: white;
+      color: black;
+    }
+    main {
+      max-width: none;
+      padding: 0;
+    }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+import AvailabilityBadge from './AvailabilityBadge.astro';
+import type { Availability, UseCaseProminence, UseCaseShapeItem } from './cases';
+
+interface Props {
+  color: string;
+  icon: string;
+  title: string;
+  prominence?: UseCaseProminence;
+  availability: Availability;
+  example: UseCaseShapeItem;
+}
+
+const { color, icon, title, prominence, availability, example } = Astro.props;
+const examplePrefix =
+  example.availability.kind === 'playable-starter' ? 'Playable starter' : 'Scenario idea';
+---
+
+<section class="relative overflow-hidden border-b border-border" data-use-case-hero>
+  <div
+    class="pointer-events-none absolute inset-0"
+    style="background: radial-gradient(680px 360px at 50% -16%, rgb(var(--accent) / 0.13), transparent 60%);"
+  >
+  </div>
+  <div class="relative mx-auto max-w-4xl px-5 py-16 sm:py-20">
+    <a
+      href="/use-cases"
+      class="inline-flex min-h-11 items-center text-sm text-fg-muted transition-colors hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+    >
+      ← Back to use cases
+    </a>
+    <div
+      class="mt-5 grid h-12 w-12 place-items-center rounded-2xl text-white"
+      style={`background:${color}`}
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        class="h-7 w-7"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <Fragment set:html={icon} />
+      </svg>
+    </div>
+    <div class="mt-4 flex flex-col items-start gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        {
+          prominence === 'lead' && (
+            <span class="inline-flex min-h-7 items-center rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-xs font-semibold leading-none text-fg">
+              Start here
+            </span>
+          )
+        }
+        <AvailabilityBadge {availability} />
+      </div>
+      <h1 class="max-w-full text-4xl font-bold leading-[1.06] tracking-tight text-fg sm:text-5xl">
+        {title}
+      </h1>
+    </div>
+    <div class="mt-5 max-w-[60ch] text-lg leading-relaxed text-fg-muted">
+      <slot />
+    </div>
+    <p class="mt-4 text-sm text-fg-muted" data-use-case-example>
+      <span class="font-semibold text-fg">{examplePrefix}:</span>
+      {example.title}
+    </p>
+    <div class="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <slot name="cta" />
+    </div>
+  </div>
+</section>

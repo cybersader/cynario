@@ -1,0 +1,12 @@
+---
+import Layout from '@/layouts/Layout.astro';
+---
+
+<!-- A static 404 also prevents Cloudflare Pages' implicit SPA fallback for absent metadata. -->
+<Layout title="Not found">
+  <main class="mx-auto max-w-xl p-8 text-fg">
+    <h1 class="text-xl font-semibold">Page not found</h1>
+    <p class="mt-3">This page or file is not available.</p>
+    <a href="/scenarios" class="mt-4 inline-block underline">My scenarios</a>
+  </main>
+</Layout>

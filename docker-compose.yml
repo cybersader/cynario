@@ -1,0 +1,38 @@
+# Cynario — single-service self-host (v1).
+#
+# `docker compose up -d --build` serves the app on http://localhost:8080 with the
+# full CSP/security headers baked into nginx. With NO config mounted this is the
+# public zero-infra app, exactly. To pin your org's marketplace sources + defaults,
+# create a cynario.config.json (see cynario.config.example.json) and UNCOMMENT the
+# volume below — it mounts read-only at the web root and is read at boot.
+#
+# Behind an SSO / TLS reverse proxy (v2), keep the app on an internal network and
+# let the proxy terminate TLS + enforce login in front. See the self-hosting guides.
+services:
+  cynario:
+    # Build locally, or pull the published image:
+    #   image: ghcr.io/cybersader/cynario:0.9.0-alpha.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '${PORT:-8080}:80'
+    restart: unless-stopped
+    # volumes:
+    #   # Your deploy config — read-only, same-origin at /config.json.
+    #   - ./cynario.config.json:/usr/share/nginx/html/config.json:ro
+    #   # Optional: a separately-mounted org bundle referenced by bundleUrl in the
+    #   # config (mount it UNDER the web root so it's fetched same-origin).
+    #   - ./org-pack.json:/usr/share/nginx/html/org-pack.json:ro
+    healthcheck:
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://localhost/health']
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+# Usage:
+# Build and run:   docker compose up -d --build
+# View logs:       docker compose logs -f
+# Stop:            docker compose down
+# Custom port:     PORT=3000 docker compose up -d

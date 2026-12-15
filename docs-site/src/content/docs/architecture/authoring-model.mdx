@@ -1,0 +1,132 @@
+---
+title: The authoring model
+description: The full author's loop (write markup, insert a block, see it placed, wire its does-face in a lens, and test the scene) the one gesture every Mode shares.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Walkthrough from '../../../components/Walkthrough.astro';
+import WalkStep from '../../../components/WalkStep.astro';
+import decisionAuthoring from '../../../assets/modes/decision-authoring.png';
+import decisionInsert from '../../../assets/modes/decision-insert-block.png';
+import decisionPlay from '../../../assets/modes/decision-play.png';
+
+Every [authoring Mode](../authoring-modes/) is a different face on **one gesture**:
+you write markup, place blocks in it, and wire what those blocks _do_ in the rail.
+Learn the loop once and it holds in Decision, Slides, Quiz, Video, and Custom alike.
+
+## The workspace, in three regions
+
+<Aside type="tip" title="Center, rail, preview">
+  The Scene editor has three regions. The **center** is pure markup: the source and its toolbar,
+  nothing below it. The **rail** on the right is the lens strip (Paths, Rules, Reads, plus any
+  Mode-contributed lens). The **preview** shows the Scene rendered as a learner will see it.
+</Aside>
+
+The split maps exactly onto a block's [two faces](../mode-render-pipeline/#blocks-the-two-faces):
+what a block **shows** is edited in the center where it sits; what a block **does**
+is edited in the rail lens that owns that kind of doing. Keep that one sentence and
+the rest follows.
+
+### How those regions are arranged
+
+The three regions are constant; their arrangement adapts to the Scene. By default the
+**preview owns a tab in the rail**, so the markup keeps its full width and the preview
+gets the rail's full height: the lenses are one click away under **Inspect**.
+
+**Image and Video Scenes open on the center stage instead**, with the preview in the
+middle and an Edit or Preview switch above it. That is not a cosmetic preference: a
+fixed-aspect stage is width-starved in any side rail, and in those Modes the stage _is_
+the editing surface. Choosing **Docked 3-pane** or **Split rail** in Settings overrides
+the arrangement for every Mode; a tablet-width window falls back to the tabbed rail
+because a center stage plus a rail does not fit.
+
+The preview itself has three levels of detail: **Authoring** (region overlays and
+drawing tools), **Clean** (the rendered result, no overlays), and **Full** (clean, with
+the editor chrome out of the way; `Esc` returns). All three are the same mounted
+preview. **Test this scene** is separate and unchanged: it runs the real Player.
+
+## The loop, step by step
+
+<Walkthrough>
+
+<WalkStep
+  title="Write the markup"
+  img={decisionAuthoring.src}
+  alt="Decision Mode workspace: the mode bar, the pure-markup center, and the Paths lens in the rail"
+  caption="The three regions at a glance: the <b>center</b> is pure markup, the <b>rail</b> (right) holds the lenses, and the <b>preview</b> renders what the learner sees.">
+
+Type the Scene's prose in the center editor: headings, lists, emphasis, code,
+callouts. This is the Scene's body; it renders through the Mode's
+[pipeline](../mode-render-pipeline/#render-pipelines) into the preview as you type.
+
+</WalkStep>
+
+<WalkStep
+  title="Insert a block"
+  img={decisionInsert.src}
+  alt="The Insert block menu, grouped by For this mode, Everywhere, and Place in this scene"
+  caption="Every row names what it is, with a quiet <b>shows X; does Y</b> hint: the two faces, in plain words.">
+
+Open the **Insert block** menu on the toolbar. It groups blocks _For this mode_
+(e.g. Quiz headlines _Multiple choice_), _Everywhere_ (Capture field, Callout, Card,
+Logic), and _Place in this scene_ (drop an existing choice or capture inline). Pick
+one and it drops into the markup at your cursor.
+
+</WalkStep>
+
+<WalkStep title="See it placed: the tie">
+
+The block lands as a marker in the source: `[label](choice:id)` for a choice,
+`[label](input:id)` for a capture, and _flashes_ in both the editor and the preview
+so you can see the tie. If the preview genuinely can't show it (it sits inside a
+conditional that's currently hiding it, say) an honest note tells you why instead of
+pretending it's visible. An unplaced element is labelled _unplaced: renders at the
+end_, so nothing ever silently disappears.
+
+</WalkStep>
+
+<WalkStep title="Wire its does-face in the lens">
+
+The block's _doing_ is edited in the rail, not the markup. A **choice** is a row in
+**Paths**: set where it leads. A **capture** splits: its placement and label are a
+row in **Paths** (`captures → var`), and its behaviour: variable, type, validation:
+is a capture-effect in **Rules** (`DO capture → var`). Arrive/leave logic and gating
+live in **Rules**; what the Scene reads is in **Reads**. Each Mode opens on its most
+relevant lens (`defaultLens`): Decision and Quiz land on Paths, Slides and Custom on
+Rules, Video on Regions.
+
+</WalkStep>
+
+<WalkStep
+  title="Test the scene"
+  img={decisionPlay.src}
+  alt="The play view for a single Scene, with a Testing badge"
+  caption="The play view is exactly what a learner sees: a <b>Testing: &lt;Scene&gt;</b> badge marks the scoped run.">
+
+Use **Test this scene** (in the mode bar, or the Test split in the toolbar) to play
+just this Scene (optionally with chosen starting variables) without spinning up the
+whole scenario.
+
+</WalkStep>
+
+</Walkthrough>
+
+## Why it holds everywhere
+
+Because the center is always markup and the rail is always the does-face surfaces,
+the loop doesn't change shape between Modes: a Mode only decides _which_ blocks it
+pre-wires and _which_ lens it opens on. Slides splits the same markup into a deck;
+Quiz adds a correct/wrong mark to each choice; Video draws its blocks as regions on a
+stage and manages them in the Regions lens. The gesture is identical; the foreground
+differs. And when a Scene grows something no simpler Mode can express, it falls to
+**Custom**: the same markup and the same lenses, with nothing hidden.
+
+## See also
+
+- [Worlds, timelines, and branches](../../guides/scenario-building/worlds-timelines-and-branches/): keep one coherent world across causal branches, delayed reveals, and alternate histories.
+- [Authoring Modes](../authoring-modes/): the shipped Modes shown in practice.
+- [Mode ⊥ Render Pipeline](../mode-render-pipeline/): the registries behind blocks,
+  pipelines, transitions, and lenses.
+- [Logic & Effects](../logic-and-effects/): the WHEN/IF/DO model the Rules lens edits.

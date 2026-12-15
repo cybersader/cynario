@@ -1,0 +1,115 @@
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cynario-enter] { animation-duration: 480ms; animation-timing-function: ease-out; animation-fill-mode: backwards; }
+  [data-cynario-pace="fast"] { animation-duration: 240ms; }
+  [data-cynario-pace="slow"] { animation-duration: 900ms; }
+  [data-cynario-enter="fade"] { animation-name: cy-fade; }
+  [data-cynario-enter="rise"] { animation-name: cy-rise; }
+  [data-cynario-enter="pop"] { animation-name: cy-pop; }
+  [data-cynario-enter="pulse"] { animation-name: cy-pulse; }
+  [data-cynario-enter="draw"] { animation-name: cy-draw; animation-timing-function: linear; }
+  [data-cynario-enter="slide-left"] { animation-name: cy-left; }
+  [data-cynario-enter="slide-right"] { animation-name: cy-right; }
+  [data-cynario-enter="highlight"] { animation-name: cy-highlight; }
+}
+@keyframes cy-fade { from { opacity: 0; } }
+@keyframes cy-rise { from { opacity: 0; translate: 0 .55em; } }
+@keyframes cy-pop { from { opacity: 0; scale: .85; } from, to { transform-box: fill-box; transform-origin: center; } }
+@keyframes cy-pulse { 50% { scale: 1.08; } from, to { transform-box: fill-box; transform-origin: center; } }
+@keyframes cy-draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+@keyframes cy-left { from { opacity: 0; translate: 1em 0; } }
+@keyframes cy-right { from { opacity: 0; translate: -1em 0; } }
+@keyframes cy-highlight { 50% { filter: drop-shadow(0 0 .18em currentColor); } }
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+.reveal { height: 100%; }
+[data-slide-scroll] { box-sizing: border-box; overflow-wrap: anywhere; overscroll-behavior: contain; }
+[data-slide-scroll] img, [data-slide-scroll] video, [data-slide-scroll] audio, [data-slide-scroll] svg { max-width: 100%; }
+[data-slide-scroll][data-measure-svg] svg[width][height] { max-width: none; }
+[data-slide-scroll] [data-slide-width-capped] { height: var(--slide-capped-height); }
+[data-slide-scroll] [data-slide-fit-media] { width: var(--slide-fit-width); height: var(--slide-fit-height); margin-inline: var(--slide-fit-margin); }
+[data-slide-scroll] pre, [data-slide-scroll] table { max-width: 100%; overflow-x: auto; }
+[data-slide-scroll] table { display: block; }
+[data-slide-scroll]:focus-visible { outline: 3px solid #609aab; outline-offset: -3px; }
+[data-slide-overflow-cue] { display:none; position:absolute; inset:auto 0 0; height:16px; z-index:5; pointer-events:none; font-size:0; color:var(--r-main-color, CanvasText); }
+html[data-slide-overflow] [data-slide-overflow-cue] { display:grid; place-items:center; }
+html[data-slide-scroll-end] [data-slide-overflow-cue]::after { visibility:hidden; }
+[data-slide-overflow-cue]::after { content:''; width:7px; height:7px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); }
+html[data-slide-overflow] [data-slide-scroll] { overflow-y:auto; scrollbar-gutter:stable; scrollbar-width:thin; scrollbar-color:color-mix(in srgb, currentColor 48%, transparent) transparent; }
+@media(forced-colors:active) { html[data-slide-overflow] [data-slide-scroll] {scrollbar-color:auto;} }
+/* Viewer Text size on every slide: scale the content's root font size, so text
+   sized in em or percent, or inherited, grows. Briefing slides
+   scale their section instead (theme CSS). Outer SVG resets the scale, so
+   diagram labels keep their size inside the viewBox; media keep their geometry.
+   Only matches when the viewer picked a size, so the default is untouched. */
+:root[data-view-text="large"] { --viewer-type-scale: 1.3; }
+:root[data-view-text="extra-large"] { --viewer-type-scale: 1.6; }
+:root[data-view-text]:not([data-cynario-theme="briefing-v1"]) [data-slide-content] { font-size: calc(1em * var(--viewer-type-scale)); }
+:root[data-view-text] [data-slide-content] :not(svg) > svg { font-size: calc(1em / var(--viewer-type-scale)); }
+html[data-cynario-theme="briefing-v1"] .reveal .slides {
+  width: 100% !important; height: 100% !important; position: absolute; inset: 0 !important;
+  margin: 0; transform: none !important; perspective: none;
+}
+html[data-cynario-theme="briefing-v1"] .reveal .slides > section {
+  box-sizing: border-box; width: 100%; height: 100%; top: 0 !important; padding: 0;
+  transform: none !important;
+}
+html[data-cynario-theme="briefing-v1"] [data-slide-scroll] { height: 100%; padding: clamp(20px, 3.5vw, 34px); overflow-y: auto; }
+html[data-cynario-theme="briefing-v1"][data-slide-overflow] [data-slide-scroll] { height: calc(100% - 16px); }
+/* A constant content width prevents a wrap/unwrap cycle at the scroll threshold. */
+html[data-cynario-auto-fit] [data-slide-scroll] { scrollbar-gutter: stable; scrollbar-width: thin; }
+html[data-cynario-auto-fit] [data-slide-content] { display: flow-root; }
+/* Fit all: when the content fits, no scrollbar and no reserved gutter, even if
+   rounding leaves the scroll box a fraction of a pixel short. Real overflow left
+   after the shrink floors still sets data-slide-overflow and scrolls. */
+html[data-cynario-fit-all]:not([data-slide-overflow]) [data-slide-scroll] { overflow-y: hidden; scrollbar-gutter: auto; }
+/* Fit all keeps later build steps in place, unseen, so the slide is sized once for
+   its final state. They take space but are never painted, focused or announced. */
+html[data-cynario-fit-all] [data-step-reserved], html[data-cynario-fit-all] [data-step-reserved] * { visibility: hidden !important; animation: none !important; transition: none !important; }
+/* "Use app colors": the host names the resolved app Appearance and these static
+   palettes (mirroring src/styles/tokens.css) recolor every theme. The frame paints
+   no background, so the app page shows through. Authored SVG artwork and media
+   keep their own paint; their meaning can depend on it. */
+:root[data-cynario-room="light"] { color-scheme: light; --r-main-color: #18181b; --r-heading-color: #18181b; --r-link-color: #004ab0; --r-link-color-hover: #034fa5; --r-selection-background-color: #045bd2; --r-selection-color: #ffffff; --room-muted: #4a4a54; --room-line: #e4e4e7; --room-panel: #ffffff; --room-inset: #f4f4f5; }
+:root[data-cynario-room="soft-light"] { color-scheme: light; --r-main-color: #262922; --r-heading-color: #262922; --r-link-color: #003c9c; --r-link-color-hover: #004394; --r-selection-background-color: #005bc5; --r-selection-color: #ffffff; --room-muted: #43483e; --room-line: #c7c1b3; --room-panel: #f2efe6; --room-inset: #e2ded3; }
+:root[data-cynario-room="dark"] { color-scheme: dark; --r-main-color: #fafafa; --r-heading-color: #fafafa; --r-link-color: #80d2ff; --r-link-color-hover: #9bdfff; --r-selection-background-color: #27adff; --r-selection-color: #04111a; --room-muted: #cdcdd6; --room-line: #27272a; --room-panel: #18181b; --room-inset: #27272a; }
+:root[data-cynario-room="dusk"] { color-scheme: dark; --r-main-color: #faf5ec; --r-heading-color: #faf5ec; --r-link-color: #adefff; --r-link-color-hover: #a2e2ff; --r-selection-background-color: #3fb5ff; --r-selection-color: #06131e; --room-muted: #e0dfeb; --room-line: #555e70; --room-panel: #323847; --room-inset: #353c49; }
+:root[data-cynario-room="high-contrast"] { color-scheme: dark; --r-main-color: #ffffff; --r-heading-color: #ffffff; --r-link-color: #8ceaff; --r-link-color-hover: #c5f5ff; --r-selection-background-color: #8ceaff; --r-selection-color: #030b12; --room-muted: #edf3fa; --room-line: #818e9e; --room-panel: #10171f; --room-inset: #1c242d; }
+:root[data-cynario-room] { --r-background-color: transparent; --r-heading-text-shadow: none; --r-heading1-text-shadow: none; }
+:root[data-cynario-room], :root[data-cynario-room] body, :root[data-cynario-room] .reveal-viewport, :root[data-cynario-room] .reveal { background: transparent; }
+:root[data-cynario-room] .reveal { color: var(--r-main-color); }
+:root[data-cynario-room] .reveal :is(h1,h2,h3,h4,h5,h6) { color: var(--r-heading-color); text-shadow: none; }
+:root[data-cynario-room] .reveal a { color: var(--r-link-color); }
+:root[data-cynario-room] .reveal a:hover { color: var(--r-link-color-hover); }
+:root[data-cynario-room] .reveal :is(th,td) { color: var(--r-main-color); border-color: var(--room-line); }
+:root[data-cynario-room] .reveal th { background: var(--room-inset); }
+:root[data-cynario-room] .reveal :is(pre,code) { color: var(--r-main-color); }
+:root[data-cynario-room] .reveal pre { box-shadow: none; }
+:root[data-cynario-room] .reveal :is(pre code,blockquote) { background: var(--room-inset); box-shadow: none; }
+:root[data-cynario-room] .reveal blockquote { border-color: var(--r-link-color); }
+:root[data-cynario-room] .reveal .briefing-card { background: var(--room-panel); border-color: var(--room-line); }
+:root[data-cynario-room] .reveal :is(.briefing-lead,.briefing-caption,.briefing-link,.briefing-facts > dt) { color: var(--room-muted); }
+:root[data-cynario-room] .reveal .briefing-time { color: var(--r-heading-color); }
+:root[data-cynario-room] [data-slide-scroll]:focus-visible { outline-color: var(--r-link-color); }
+/* Briefing accent families keep their meaning; dark Appearances use their dark pairs. */
+:root:is([data-cynario-room="dark"],[data-cynario-room="dusk"],[data-cynario-room="high-contrast"]) {
+  --briefing-accent: #8edbd5; --briefing-context: #8edbd5;
+  --briefing-accent-soft: #193936; --briefing-accent-line: #598d87;
+  --briefing-accent-ink: #d1f4ef; --briefing-callout-line: #598d87; --briefing-callout-surface: #202e2d;
+}
+:root:is([data-cynario-room="dark"],[data-cynario-room="dusk"],[data-cynario-room="high-contrast"]) .briefing-accent--blue {
+  --briefing-accent: #aacef6; --briefing-context: #aacef6; --briefing-accent-soft: #21374e;
+  --briefing-accent-line: #7094bc; --briefing-accent-ink: #e1eeff;
+  --briefing-callout-line: #7094bc; --briefing-callout-surface: #21374e;
+}
+:root:is([data-cynario-room="dark"],[data-cynario-room="dusk"],[data-cynario-room="high-contrast"]) .briefing-accent--violet {
+  --briefing-accent: #d5baf6; --briefing-context: #d5baf6; --briefing-accent-soft: #392e48;
+  --briefing-accent-line: #9d88b6; --briefing-accent-ink: #f1e6ff;
+  --briefing-callout-line: #9d88b6; --briefing-callout-surface: #392e48;
+}
+:root:is([data-cynario-room="dark"],[data-cynario-room="dusk"],[data-cynario-room="high-contrast"]) .briefing-accent--amber {
+  --briefing-accent: #f2cb92; --briefing-context: #f2cb92; --briefing-accent-soft: #403322;
+  --briefing-accent-line: #ae946d; --briefing-accent-ink: #ffecd2;
+  --briefing-callout-line: #ae946d; --briefing-callout-surface: #403322;
+}
+:root:is([data-cynario-room="dark"],[data-cynario-room="dusk"],[data-cynario-room="high-contrast"]) .reveal .briefing-callout--risk { border-color: #d8ad71; background: #403322; color: #ffecd2; }

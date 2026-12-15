@@ -1,0 +1,181 @@
+---
+title: AI Context Pack
+summary: Create a complete Scenario baseline, then continue the same AI conversation with targeted Scenario change sets.
+sidebar:
+  label: AI Context Pack
+  order: 2
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import GuideGoal from '../../../../components/GuideGoal.astro';
+
+<GuideGoal goal="Create a valid Cynario Scenario with the AI chat or model you already use, without giving it access to your Cynario library." />
+
+> **Release status:** Complete-baseline creation, the first four-operation continuation slice, and
+> local AI edit-kit preparation for existing owned Scenarios are implemented. The edit kit does not
+> add provider integration, broader operations, whole-Scenario merge, or ZIP-batch import.
+
+Open **My scenarios → Create with AI**. **Copy instructions** and **Import AI result** are both
+available immediately; there is no required briefing form or provider setup.
+
+<Steps>
+
+1. **Copy instructions.** Cynario prepares current, provider-neutral Scenario instructions plus a
+   compact capability guide and valid fictional example. You do not need to fill in any fields first.
+
+2. **Create in your AI chat.** Paste the instructions into the AI chat or model you already use and
+   describe the Scenario you want. The initial result is one complete wrapped `.cynario` baseline.
+
+3. **Import AI result.** Return to this Create with AI workspace and import the baseline. It enters the
+   ordinary untrusted Import gate, which shows what passed or failed before anything is saved. The
+   app-assigned continuation target is currently generated only after this successful baseline import.
+
+4. **Continue with AI changes.** Copy that exact Scenario ID, schema version, and content fingerprint
+   into the same conversation. A follow-up may return one or many loose `.cynario-change` Scenario
+   change-set files. Start local review from Scenario Home or Builder through **Apply AI changes**. A
+   later complete `.cynario` is never silently merged; Cynario does not ship a dedicated in-place
+   replacement flow.
+
+5. **Prepare context for any owned Scenario.** Open Scenario Home or the Builder app menu and choose
+   **Prepare AI edit kit**. Cynario checks protected-source handling and builds the current package in
+   memory. Nothing is copied, downloaded, or sent until you choose one transfer action. A stale batch
+   can prepare a fresh kit for the Scenario open now; a successful apply can prepare the exact saved
+   result for the next turn.
+
+</Steps>
+
+## Current follow-up boundary
+
+Cynario accepts only `scene.add`, `scene.update`, `output.add`, and `path.connect` in
+`cynario-scenario-change/1`. One or many loose `.cynario-change` files may be selected together when
+they share the same target and declare dependencies explicitly. If the file came back with another
+extension, select it as it is. Renaming a file does not change the target. **Paste changes** also
+accepts a single JSON change object. For several objects, paste each inside its own JSON code fence.
+
+Cynario checks the whole batch on this device and previews its effect before you confirm one save.
+Moving a Scene on the canvas does not invalidate a kit. If Scenario content changed, prepare a fresh
+kit, or choose **Review against the current Scenario**. Cynario checks the original batch again and
+lists the current and proposed values for each field it would change. Scene IDs distinguish same-titled Scenes. **Delete value** removes the field; **Set text** displays the literal text it will contain. The file’s own summary is shown separately. Applying the batch overwrites newer values in any fields it sets. Other
+validation failures cannot be bypassed. Undo restores the previous Scenario in one step.
+`.cynario-changes.zip` batch import is not supported.
+
+If the agent writes or edits slides, also give it [Slide rules for AI agents](../modes/slides-for-ai/).
+
+Existing owned Scenarios expose **Prepare AI edit kit** from Scenario Home and the Builder app menu.
+The action uses the exact currently saved app-owned Scenario ID, schema version, and content
+fingerprint. Builder first persists a dirty or new Scenario and stops if that save fails; it does not
+re-save a clean saved Scenario.
+
+## Existing-Scenario AI edit kit
+
+Opening **Prepare AI edit kit** dynamically loads the local packaging tools, reads only the separate
+protected-source classification, and clones the supplied Scenario. Preparation performs no provider
+or network call, copy, download, asset-byte read, Scenario/history mutation, or modal-owned storage
+write. Corrupt or inaccessible provenance fails closed before transfer controls appear.
+
+The complete `COPY-PASTE.txt` and deterministic ZIP carry the same logical context:
+
+```text
+README.md
+instructions.md
+COPY-PASTE.txt
+target.json
+scenario/current-scenario.json
+scenario/entity-index.json
+contract/cynario-v3.schema.json
+contract/cynario-scenario-change-v1.schema.json
+examples/minimal-follow-up.cynario-change
+manifest.json
+```
+
+The package includes the complete canonical plaintext Scenario, including authored prose, URLs, asset
+references, perspective context, presenter notes, AI guidance, and embedded support documents: plus
+exact structural coordinates, authoritative schemas and edit-only instructions, and one valid
+illustrative change set. Scene facilitation fields may be updated or cleared through `scene.update`;
+support documents and the runtime-sharing default are read-only comprehension context in change-set v1. It excludes asset binary bytes; protected provenance and
+Marketplace sidecars; play logs, current runs, runtime responses, learner answers/captures, and result
+evidence; browser-storage contents; provider settings, chat history, and credentials read from the
+app/browser; and unrelated local data. Cynario does not scan or redact authored Scenario content, so a
+secret-bearing URL or sensitive prose inside the Scenario is included as written.
+
+Copy and ZIP download are separate explicit gestures. A protected-source Scenario asks for a fresh
+plaintext-disclosure confirmation for every copy and every download. Cancelling transfers nothing and
+keeps the prepared kit available. The ZIP is context packaging: Cynario cannot import it, and it must
+not be renamed to or treated as a `.cynario-changes.zip` batch.
+
+## Optional guidance and context
+
+Open **Add guidance** if you want the copied instructions to carry a head start. Every guided field is
+optional, or you can use one freeform Scenario request. You can also describe everything in the AI
+chat instead.
+
+Open **Choose what to include** to adjust the payload:
+
+- **Cynario lifecycle and return rules**, the authoritative Scenario change set schema, instructions,
+  and follow-up example are always included.
+- **Your guidance** is included only when you entered it and left it selected.
+- **Capability guide**, **Valid example Scenario**, and **Full JSON Schema** are selected by default.
+
+The Create with AI pack never includes saved Scenarios, protected content, play logs, learner
+responses, assets, credentials, browser data, provider settings, or chat history.
+
+## Need files instead?
+
+**Download full kit** creates a deterministic **AI Context Pack ZIP** containing selected
+instructions, schemas, and examples. **Save as folder** writes the same selected context where the
+browser supports directory access. Packaging metadata adds a README and manifest, but it does not
+silently restore context you deselected. This ZIP is not a packaged Scenario-change batch and cannot
+be applied as `.cynario-change` input.
+
+The exact file tree depends on your selection:
+
+```text
+# Always present
+README.md
+instructions.md
+change-set-instructions.md
+contract/cynario-scenario-change-v1.schema.json
+examples/minimal-follow-up.cynario-change
+COPY-PASTE.txt
+manifest.json
+
+# Present when selected and available
+brief.md
+contract/capabilities.json
+contract/cynario-v3.schema.json
+examples/minimal-branching.cynario
+```
+
+The baseline example is fictional, deterministic, schema-valid, and tested through the ordinary
+Import authority. The follow-up example is checked against the exact Scenario change set schema.
+`manifest.json` records the effective selection plus each member's role, media type, size, SHA-256
+digest, and the combined payload fingerprint. **View files and fingerprints** keeps this technical
+detail out of the primary flow.
+
+<Aside type="caution" title="The external tool is outside Cynario's privacy boundary">
+  Copying or attaching the selected context gives that content to the service or person you chose.
+  They may retain, reinterpret, or redistribute it under their own terms. Instruction/data labels
+  help a compatible tool follow the contract, but they do not make prompt injection impossible. The
+  deterministic Import gate remains the real security boundary when the result returns.
+</Aside>
+
+## Guidance retention
+
+The open tab keeps guidance in memory. **Save guidance on this device** is optional and stores only
+non-empty normalized guidance for seven days, with visible expiry, restore, and clear controls.
+Cynario does not silently persist assembled instructions, context selection, copied payloads, AI
+results, saved Scenarios, or protected content.
+
+## Future structured worldbuilding is separate
+
+The current creation pack generates a runnable Scenario baseline. It does not generate a typed world
+knowledge graph, branching timeline model, Markwhen timeline, Obsidian note set, or other projection
+pack. Those remain a future configurable authoring direction: a simple author should be able to request
+Scenario-only output, while a more complex project may later opt into world-model, timeline, or full
+worldbuilding profiles. See [Worlds, timelines, and branches](../scenario-building/worlds-timelines-and-branches/).
+
+## What this does not claim
+
+A result that passes Import is **ready to review**. It is not automatically accurate, approved,
+authenticated, safe for a real environment, or proof of who created it. Cynario does not send context
+to a provider, host a chat pane, select a model, or bypass review for generated content.

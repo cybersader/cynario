@@ -1,0 +1,194 @@
+/* Preserve links to the former numbered headings without adding a line to the page. */
+.model-anchor {
+  display: block;
+  height: 0;
+  scroll-margin-top: 6rem;
+}
+
+.docs-prose p:has(> .model-anchor:only-child) {
+  margin: 0;
+}
+
+.model-graph {
+  margin-block: 1.25rem;
+}
+
+.model-graph figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.45rem;
+  color: rgb(var(--accent-strong));
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.model-graph figcaption::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid currentColor;
+}
+
+.model-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) clamp(2.6rem, 7vw, 6rem) minmax(0, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  padding: 0.25rem clamp(0.35rem, 2vw, 1.25rem);
+  border-radius: 0.5rem;
+  background-image: radial-gradient(rgb(var(--accent) / 0.24) 1px, transparent 1px);
+  background-size: 1rem 1rem;
+  color: rgb(var(--accent-strong));
+  font-size: clamp(0.8125rem, 1.25vw, 0.9375rem);
+  line-height: 1.35;
+}
+
+.model-node {
+  position: relative;
+  align-self: center;
+  margin-block: 0.55rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.55rem;
+  background: rgb(var(--surface));
+}
+
+.model-node__head {
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid rgb(var(--accent) / 0.35);
+  border-radius: 0.45rem 0.45rem 0 0;
+  background: rgb(var(--accent) / 0.1);
+}
+
+.model-node__head small {
+  font-size: 0.75rem;
+}
+
+.model-node__head b {
+  font-size: 1.06em;
+}
+
+.model-node__body,
+.model-node__choices {
+  padding: 0.35rem 0.5rem;
+}
+
+.model-node__choices {
+  display: grid;
+  gap: 0.22rem;
+  border-top: 1px solid rgb(var(--accent) / 0.35);
+}
+
+.model-node__choices span {
+  border: 1px solid rgb(var(--accent) / 0.6);
+  border-radius: 0.3rem 1rem 1rem 0.3rem;
+  padding: 0.12rem 0.35rem;
+}
+
+.model-node--entry {
+  grid-area: 1 / 1 / 3 / 2;
+}
+
+.model-node--entry::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: rgb(var(--surface));
+  transform: translate(60%, -50%);
+}
+
+.model-node--upper {
+  grid-area: 1 / 3;
+}
+
+.model-node--lower {
+  grid-area: 2 / 3;
+}
+
+.model-node--upper::before,
+.model-node--lower::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  border-block: 0.3rem solid transparent;
+  border-left: 0.45rem solid currentColor;
+  transform: translateY(-50%);
+}
+
+/* The two equal rows put the ending Scenes' input ports at 25% and 75%. */
+.model-wires {
+  position: relative;
+  grid-area: 1 / 2 / 3 / 3;
+  z-index: 0;
+}
+
+.model-wires svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.model-wires span {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  padding-inline: 0.2rem;
+  background: rgb(var(--surface));
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.model-capture figcaption {
+  margin-bottom: 0.45rem;
+  color: rgb(var(--fg-muted));
+  font-size: 0.875rem;
+}
+
+.model-capture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.model-rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.6rem 1rem;
+  margin-block: 1rem;
+}
+
+.model-rows dt {
+  color: rgb(var(--fg));
+  font-weight: 650;
+}
+
+.model-rule dt {
+  color: rgb(var(--accent-strong));
+}
+
+.docs-prose ol.model-trace {
+  margin-block: 1.2rem;
+  padding-left: 1.5rem;
+  border-left: 2px solid rgb(var(--accent));
+  list-style: none;
+}
+
+.model-detail summary {
+  width: fit-content;
+  padding-block: 0.4rem;
+  color: rgb(var(--accent-strong));
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.model-detail[open] summary {
+  color: rgb(var(--fg));
+}

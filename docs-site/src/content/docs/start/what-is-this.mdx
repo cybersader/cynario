@@ -1,0 +1,40 @@
+---
+title: What Is Cynario?
+description: Quick orientation for anyone returning to or joining the project
+sidebar:
+  order: 1
+---
+
+Cynario is a graph-based scenario creator and player for interactive learning. Think "Choose Your Own Adventure" for cybersecurity training, tabletop exercises, and workforce development.
+
+## Core Principle
+
+The editor, player, PlayLog, and saved Scenario library run client-side. No Cynario account or application backend is required for the local-first floor. Optional static hosts and collaboration services may carry ciphertext or observe transport metadata, but the documented encrypted flows do not send them scenario plaintext.
+
+## Two product surfaces
+
+- **Builder**: Visual graph editor for creating scenarios (Svelte Flow)
+- **Player**: Clean narrative interface for playing through scenarios
+
+Around those two, the app also ships Scenario Home, the Marketplace, Results review, Protect & share,
+and facilitation surfaces: the **Presenter** (`/presenter`) drives a same-device participant window
+(`/presenter/participant`), and the view-only **Audience** display (`/audience`) lets remote viewers
+watch the participant view through an encrypted link.
+
+A Scene's authoring **Mode** is a different concept. Each Scene independently uses **Decision**, **Slides**, **Quiz**, **Video**, **Image**, or **Custom** as a projection over the same underlying content and output model.
+
+## Use Cases
+
+- Cybersecurity awareness training (phishing sims, BEC scenarios)
+- Executive tabletop exercises (IR decision-making, crisis communication)
+- General training (onboarding, compliance, soft skills)
+
+## This Site
+
+This is the **dev-facing knowledge base**. For the app itself, visit [cynar.io](https://cynar.io). For local development, clone the [public repository](https://github.com/cybersader/cynario).
+
+Start exploring:
+
+- [What we're working on now](/cynario/active/current-focus/)
+- [Architecture overview](/cynario/architecture/tech-stack/)
+- [All design decisions](/cynario/decisions/)

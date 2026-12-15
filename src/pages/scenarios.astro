@@ -1,0 +1,57 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import ScenarioList from '@/components/ScenarioList.svelte';
+import { ICON } from '@/components/marketplace/icons';
+---
+
+<SiteLayout
+  title="My scenarios"
+  description="Your local library: everything you've built or imported, stored on this device."
+  active="scenarios"
+>
+  <section class="mx-auto max-w-6xl px-5 pb-8 pt-6 sm:pt-9">
+    <header
+      class="mb-5 flex flex-wrap items-center justify-between gap-x-5 border-b border-border pb-4"
+    >
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">My scenarios</h1>
+        <p class="mt-1 text-sm text-fg-muted">
+          Saved in this browser without an account. Export a copy to back it up or share it.
+        </p>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1" aria-label="Explore scenarios">
+        <a
+          href="/marketplace"
+          class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium text-fg-muted transition-colors focus-visible:outline-accent-mark hover:bg-surface-2 hover:text-fg"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="h-3.5 w-3.5"
+          >
+            <Fragment set:html={ICON.store} />
+          </svg>
+          Browse Marketplace
+        </a>
+        <a
+          href="/marketplace/sources"
+          class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium text-fg-muted transition-colors focus-visible:outline-accent-mark hover:bg-surface-2 hover:text-fg-muted"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="h-3.5 w-3.5"
+          >
+            <Fragment set:html={ICON.plus} />
+          </svg>
+          Add source
+        </a>
+      </nav>
+    </header>
+    <ScenarioList client:load />
+  </section>
+</SiteLayout>

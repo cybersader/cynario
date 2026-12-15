@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cynar.io/schemas/cynario-scenario-change-v1.schema.json",
+  "$ref": "#/$defs/ScenarioChangeSetV1",
+  "$defs": {
+    "UuidV4": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "CanonicalFingerprint": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "CanonicalIsoInstant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$"
+    },
+    "Target": {
+      "type": "object",
+      "properties": {
+        "scenarioId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "schemaVersion": { "type": "string", "const": "3.0" },
+        "baseFingerprint": { "$ref": "#/$defs/CanonicalFingerprint" }
+      },
+      "required": ["scenarioId", "schemaVersion", "baseFingerprint"],
+      "additionalProperties": false
+    },
+    "CanonicalNewOutput": {
+      "allOf": [
+        { "$ref": "https://cynar.io/schemas/cynario-v3.schema.json#/$defs/Output" },
+        {
+          "type": "object",
+          "properties": { "id": { "$ref": "#/$defs/UuidV4" } },
+          "required": ["id"]
+        }
+      ]
+    },
+    "CanonicalNewScene": {
+      "allOf": [
+        { "$ref": "https://cynar.io/schemas/cynario-v3.schema.json#/$defs/ScenarioNode" },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "$ref": "#/$defs/UuidV4" },
+            "data": {
+              "allOf": [
+                { "$ref": "https://cynar.io/schemas/cynario-v3.schema.json#/$defs/NodeData" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "outputs": {
+                      "type": "array",
+                      "items": { "$ref": "#/$defs/CanonicalNewOutput" }
+                    }
+                  },
+                  "required": ["outputs"],
+                  "not": {
+                    "anyOf": [
+                      { "required": ["choices"] },
+                      { "required": ["presentation"] },
+                      { "required": ["backPolicy"] },
+                      {
+                        "required": ["video"],
+                        "properties": { "video": { "required": ["requireWatch"] } }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "required": ["id", "data"]
+        }
+      ]
+    },
+    "SceneUpdateSet": {
+      "type": "object",
+      "properties": {
+        "type": { "$ref": "https://cynar.io/schemas/cynario-v3.schema.json#/$defs/NodeType" },
+        "position": { "$ref": "https://cynar.io/schemas/cynario-v3.schema.json#/$defs/Position" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "contentType": {
+          "$ref": "https://cynar.io/schemas/cynario-v3.schema.json#/$defs/ContentType"
+        },
+        "sceneMode": {
+          "type": "string",
+          "enum": ["decision", "slides", "quiz", "video", "image", "custom"]
+        },
+        "visualPreset": {
+          "$ref": "https://cynar.io/schemas/cynario-v3.schema.json#/$defs/VisualPreset"
+        },
+        "perspectiveContext": {
+          "anyOf": [{ "type": "string", "maxLength": 16384 }, { "type": "null" }]
+        },
+        "presenterNotes": {
+          "anyOf": [{ "type": "string", "maxLength": 65536 }, { "type": "null" }]
+        },
+        "aiGuidance": {
+          "anyOf": [{ "type": "string", "maxLength": 32768 }, { "type": "null" }]
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "Path": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/UuidV4" },
+        "fromSceneId": { "type": "string", "minLength": 1 },
+        "outputId": { "type": "string", "minLength": 1 },
+        "toSceneId": { "type": "string", "minLength": 1 },
+        "data": { "$ref": "https://cynar.io/schemas/cynario-v3.schema.json#/$defs/EdgeData" }
+      },
+      "required": ["id", "fromSceneId", "outputId", "toSceneId"],
+      "additionalProperties": false
+    },
+    "SceneAddOperation": {
+      "type": "object",
+      "properties": {
+        "operationId": { "$ref": "#/$defs/UuidV4" },
+        "op": { "type": "string", "const": "scene.add" },
+        "scene": { "$ref": "#/$defs/CanonicalNewScene" }
+      },
+      "required": ["operationId", "op", "scene"],
+      "additionalProperties": false
+    },
+    "SceneUpdateOperation": {
+      "type": "object",
+      "properties": {
+        "operationId": { "$ref": "#/$defs/UuidV4" },
+        "op": { "type": "string", "const": "scene.update" },
+        "sceneId": { "type": "string", "minLength": 1 },
+        "set": { "$ref": "#/$defs/SceneUpdateSet" }
+      },
+      "required": ["operationId", "op", "sceneId", "set"],
+      "additionalProperties": false
+    },
+    "OutputAddOperation": {
+      "type": "object",
+      "properties": {
+        "operationId": { "$ref": "#/$defs/UuidV4" },
+        "op": { "type": "string", "const": "output.add" },
+        "sceneId": { "type": "string", "minLength": 1 },
+        "output": { "$ref": "#/$defs/CanonicalNewOutput" }
+      },
+      "required": ["operationId", "op", "sceneId", "output"],
+      "additionalProperties": false
+    },
+    "PathConnectOperation": {
+      "type": "object",
+      "properties": {
+        "operationId": { "$ref": "#/$defs/UuidV4" },
+        "op": { "type": "string", "const": "path.connect" },
+        "path": { "$ref": "#/$defs/Path" }
+      },
+      "required": ["operationId", "op", "path"],
+      "additionalProperties": false
+    },
+    "Operation": {
+      "oneOf": [
+        { "$ref": "#/$defs/SceneAddOperation" },
+        { "$ref": "#/$defs/SceneUpdateOperation" },
+        { "$ref": "#/$defs/OutputAddOperation" },
+        { "$ref": "#/$defs/PathConnectOperation" }
+      ]
+    },
+    "ScenarioChangeSetV1": {
+      "type": "object",
+      "properties": {
+        "format": { "type": "string", "const": "cynario-scenario-change/1" },
+        "changeId": { "$ref": "#/$defs/UuidV4" },
+        "batchId": { "$ref": "#/$defs/UuidV4" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "dependsOn": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/UuidV4" },
+          "uniqueItems": true,
+          "maxItems": 32
+        },
+        "created": { "$ref": "#/$defs/CanonicalIsoInstant" },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "target": { "$ref": "#/$defs/Target" },
+        "operations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Operation" },
+          "minItems": 1,
+          "maxItems": 20000
+        }
+      },
+      "required": [
+        "format",
+        "changeId",
+        "batchId",
+        "sequence",
+        "dependsOn",
+        "created",
+        "summary",
+        "target",
+        "operations"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

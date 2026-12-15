@@ -1,0 +1,32 @@
+# Cynario — optional relay: self-hosted coturn TURN server for Trystero's
+# WebRTC data channel on hard NATs (symmetric NAT, restrictive corporate
+# firewalls — networks where a direct or STUN-only connection can't complete).
+#
+# You do NOT need this for Cynario to work day to day — most networks
+# connect directly or via STUN. "Hopefully never" is a fine answer. Stand
+# this up only once real users are failing to connect on a hard network and
+# you want a relay you control (TURN sees connection metadata — timing,
+# volume, IPs — never plaintext; the WebRTC channel stays end-to-end
+# encrypted regardless of who relays its bytes).
+#
+# Setup:
+#   cp turnserver.conf.example turnserver.conf
+#   # edit turnserver.conf: set external-ip + a real password, at minimum
+#   docker compose up -d
+# Verification: docs-site/src/content/docs/guides/self-hosting/turn-server.mdx
+services:
+  cynario-turn:
+    image: coturn/coturn:4.19.2-r0
+    restart: unless-stopped
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+    command: ['-c', '/etc/coturn/turnserver.conf']
+    ports:
+      - '3478:3478/udp'
+      - '3478:3478/tcp'
+      - '5349:5349/udp'
+      - '5349:5349/tcp'
+      # The relay port range — must match min-port/max-port in
+      # turnserver.conf. Narrower ranges mean fewer concurrent sessions but
+      # a smaller open-port footprint; widen both together if needed.
+      - '49160-49200:49160-49200/udp'

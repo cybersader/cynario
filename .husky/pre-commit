@@ -1,0 +1,4 @@
+# Develop-in-the-open guard: block infra/secrets in staged files before formatting.
+git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -r node scripts/check-sensitive.mjs
+bun run check:public-snapshot-paths --if-private --staged
+bunx lint-staged

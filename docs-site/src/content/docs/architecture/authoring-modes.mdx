@@ -1,0 +1,172 @@
+---
+title: Authoring Modes
+description: The shipped authoring Modes (Decision, Slides, Quiz, Video, Image) shown in practice, with the workspace and player render for each.
+sidebar:
+  order: 6
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+An **authoring Mode** is the friendly face a Scene wears while you build it. There
+is one Scene underneath: one markup source, one set of fields. A Mode only
+decides _what the workspace foregrounds_, _what it pre-wires_, and _which render
+pipeline the Scene plays through_. It is a projection over the substrate, never a
+new kind of Scene ([architecture →](../mode-render-pipeline/)).
+
+Five Modes ship (**Decision, Slides, Quiz, Video, Image**) plus **Custom**,
+the always-reachable as-code floor. This page shows each one _in practice_: what
+it is for, what its workspace foregrounds, and, for the first four, a screenshot pair
+(the authoring workspace and the player render of the same Scene).
+
+<Aside type="tip" title="Quiz is Decision plus grading">
+  **Quiz = Decision + grading semantics.** Marks (correct / wrong) and a score add are pre-wired;
+  the substrate is identical, the render pipeline is identical, and choices place exactly the same
+  way. Quiz is a Decision that also keeps score: nothing more.
+</Aside>
+
+## Differences in practice
+
+|                           | **Decision**                      | **Slides**                        | **Quiz**                                       | **Video**                              | **Image**                                |
+| ------------------------- | --------------------------------- | --------------------------------- | ---------------------------------------------- | -------------------------------------- | ---------------------------------------- |
+| **For**                   | Branch on a choice                | Present a stepped deck            | Ask, then grade the answer                     | Click regions on a video to branch     | Click regions on a still image to branch |
+| **Workspace foregrounds** | Prompt + its choices (Paths lens) | The deck, split by `---`          | Prompt + choices with **mark correct / wrong** | The video stage + the **Regions** lens | The image stage + the **Regions** lens   |
+| **Renders through**       | `default` pipeline                | `slides` pipeline (SlidesNG deck) | `default` pipeline                             | `video` pipeline                       | `image` pipeline                         |
+| **Choices are placed as** | Buttons                           | (deck advances via _Continue_)    | Buttons: **identical to Decision**            | `area` hotspots drawn on the stage     | Hotspot buttons drawn on the image       |
+| **Pre-wires**             | Nothing                           | Nothing                           | A mark per choice + a score add                | Timed, clickable regions               | Clickable regions (no timeline)          |
+| **Lens rail**             | Paths, Rules, Reads             | Paths, Rules, Reads             | Paths, Rules, Reads                          | Paths, Rules, Reads, **Regions**    | Paths, Rules, Reads, **Regions**      |
+| **Opens on lens**         | Paths                             | Rules                             | Paths                                          | Regions                                | Regions                                  |
+
+As the **Choices are placed as** row shows, Decision and Quiz place choices
+_the same way_. Quiz simply adds the two grading chips
+(`mark correct` / `mark wrong`) beside each choice and a pre-wired score effect:
+visible in the Quiz workspace shot below.
+
+## Placing blocks: the two faces
+
+Every Mode shares one authoring gesture: you **place blocks in the markup**, and each
+block has up to two faces. The whole model is one sentence:
+
+> **What a block _shows_ is edited where it sits (the center markup); what a block
+> _does_ is edited in the lens that owns that kind of doing (the rail).**
+
+| Face      | Edited                                             | Examples                                                            |
+| --------- | -------------------------------------------------- | ------------------------------------------------------------------- |
+| **Shows** | in the **center**: the markup, where you place it | a callout box, option cards, a choice link, the video stage         |
+| **Does**  | in the **rail**: the lens that owns that doing    | routes (**Paths**), captures / gates (**Rules**), reads (**Reads**) |
+
+So the center is **pure markup**: the old below-markup Paths and Inputs sections are
+gone. Blocks reach the markup through one consolidated **Insert block** menu on the
+toolbar, grouped _For this mode_, _Everywhere_, _Place in this scene_, each row
+named by what it is with a quiet `shows X; does Y` hint. The base lens rail
+(**Paths, Rules, Reads**) _is_ the set of does-face surfaces: which is why no Mode
+needs to invent a new lens for routing, capture, or gating.
+
+![The Insert block menu open: For this mode / Everywhere / Logic groups, each row named by what it is with a shows/does hint](../../../assets/modes/decision-insert-block.png)
+
+**Captures** show the split most clearly. A capture (a player input) is one element
+with two faces: its label and its **placement tie** live as a row in **Paths** (right
+beside the routing choices: a choice shows a _goes-to_, a capture shows
+`captures → var`), while its behaviour (the variable, type, validation) is a
+**capture-effect in Rules** (`DO capture → var`). "Capture" is the settled word
+throughout. Placing a block auto-inserts its marker and flashes it in both the editor
+and the preview; when the preview genuinely can't show it (it sits inside a
+conditional that's hiding it, say), an honest note says why rather than claiming it is
+visible. The full author's loop is walked in [The authoring model](../authoring-model/).
+
+## Decision
+
+**A branching decision point.** A prompt that forks into two or more choice paths.
+The workspace foregrounds the prompt (markup, left) and its choices in the **Paths**
+lens (right). Each path shows where it leads. This is the base shape; every other
+non-Custom Mode is a variation on it.
+
+![Decision Mode: authoring workspace: mode bar, markup source, Paths lens, and live preview](../../../assets/modes/decision-authoring.png)
+
+![Decision Mode: the player render: prompt and choice buttons](../../../assets/modes/decision-play.png)
+
+**Build one → [Decision walkthrough](../../guides/modes/decision/)**
+
+## Slides
+
+**A stepped deck over the same Scene.** One markup source is split into slides by
+`---` separators and rendered through the **slides** pipeline (the SlidesNG deck).
+Slides is the only Mode that targets a _different rendering_ of the Scene; every
+other Mode shares the default render. The deck advances with a single _Continue_
+affordance. It is a way of _showing_ the same Scene source, not a separate
+document type.
+
+![Slides Mode: authoring workspace: the deck source split by `---`, with the live deck preview](../../../assets/modes/slides-authoring.png)
+
+![Slides Mode: the player render: a reveal.js deck](../../../assets/modes/slides-play.png)
+
+**Build one → [Slides walkthrough](../../guides/modes/slides/)**
+
+## Quiz
+
+**Ask, then check the answer.** Same substrate as Decision, same render pipeline,
+choices placed identically: plus grading. Each choice carries a **mark** (correct
+or wrong) and a score add is pre-wired. In the workspace, the Paths lens shows the
+familiar choices with a `mark correct` / `mark wrong` chip on each: that grading
+metadata is the _only_ thing that distinguishes a Quiz Scene from a Decision Scene.
+
+![Quiz Mode: authoring workspace: choices with mark correct / wrong grading chips in the Paths lens](../../../assets/modes/quiz-authoring.png)
+
+![Quiz Mode: the player render: the question and its choices](../../../assets/modes/quiz-play.png)
+
+**Build one → [Quiz walkthrough](../../guides/modes/quiz/)**
+
+## Video
+
+**Interactive video with clickable regions.** The Scene plays a video, and you draw
+timed, clickable **regions** on the stage that branch the walk. Video contributes a
+Mode-specific **Regions** lens (region windows, colors, start-at) to the base lens
+rail: the first mode-contributed lens. The stage itself is the spatial editor
+(drawing a region needs the video); the Regions lens manages the regions you have
+drawn. Regions render through the `video` pipeline; if a region ever lacks a valid
+window it degrades safely to an ordinary button.
+
+![Video Mode: authoring workspace: the video stage, the Regions lens, and the region paths](../../../assets/modes/video-authoring.png)
+
+![Video Mode: the player render: the video stage with two clickable regions overlaid](../../../assets/modes/video-play.png)
+
+**Build one → [Video walkthrough](../../guides/modes/video/)**
+
+## Image
+
+**An interactive still image with clickable regions.** The Scene shows one uploaded
+raster image, declared either _described_ (with a text description) or _decorative_,
+and you draw **Rectangle**, **Polygon**, or **Lasso** regions on it that branch the
+walk: the same geometry tools as Video, with no timeline. Image contributes the same
+**Regions** lens and renders through the `image` pipeline. Each region activates an
+ordinary Output, so gating, effects, routing, Back, and replay behave as in any other
+Mode; if the image or a region cannot be shown, that Output falls back to an ordinary
+button.
+
+Image has no screenshot pair or walkthrough page yet.
+
+## Custom: the floor
+
+**Custom** edits the full Scene source: raw markup, bindings, and logic, nothing
+hidden. It is always reachable (switching _to_ Custom is lossless), and it is where
+a Scene lands when it grows something the simpler Modes can't express: a capture
+field, a per-path guard, or an extra lifecycle effect. The worst a Mode can ever do
+is hand you the full source.
+
+**Build one → [Custom walkthrough](../../guides/modes/custom/)**
+
+## When a Mode is offered
+
+Only one Mode is active per Scene. The active Mode's pill is always selectable;
+the others are offered **only while the Scene still fits their shape**, or when the
+[conversion engine](../mode-render-pipeline/#mode-transitions) can make the switch
+safely (a `⇄` on the pill). A Mode that neither fits nor converts is disabled with
+an honest, plain-language reason on hover: never a dead grey button.
+
+## See also
+
+- [The authoring model](../authoring-model/): the full loop: write markup → insert a
+  block → see it placed → wire its does-face → test the scene.
+- [Mode ⊥ Render Pipeline](../mode-render-pipeline/): how many Modes map onto one
+  render pipeline, the registries, constructs, transitions, and lenses.
+- [Logic & Effects](../logic-and-effects/): the WHEN/IF/DO rules the Rules lens edits.
+- [Data Model](../data-model/): the Scene substrate a Mode projects over.

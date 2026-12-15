@@ -1,0 +1,386 @@
+---
+title: Self-hosting Cynario
+description: Run Cynario as a static container, pin signed organization sources and integrity policy, deploy collaboration relays when needed, and put the app plus same-origin content behind SSO without claiming in-app identity or DRM.
+sidebar:
+  label: Overview
+  order: 1
+---
+
+import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import GuideGoal from '../../../../components/GuideGoal.astro';
+import WhatYouNeed from '../../../../components/WhatYouNeed.astro';
+import VerifyBlock from '../../../../components/VerifyBlock.astro';
+
+<GuideGoal goal="Choose the smallest deployment that fits: publish static files, run one app container, or add an optional service only for a need you can name." />
+
+Cynario's core is a **static app**: HTML, CSS, and JavaScript with no required
+application backend or database. A static host can publish the build with **zero runtime
+containers**. **Self-hosting runs the same app in one container**, plus an optional file that pins
+organization settings and content sources. Scenarios and PlayLogs still live in the browser. Sharing
+and collaboration encrypt application content before transport; configured relays can carry
+ciphertext and observe transport metadata, but the static app has no application backend that
+receives Scenario plaintext. Cynario itself requires no per-user app service, database, account
+system, central content store, or project-operated control plane; a static deployment may fit a
+provider free tier, while domains, hardware, bandwidth, IdP licensing, and operator time remain real
+costs.
+
+<CardGrid>
+  <Card title="Publish a website: the normal-person route" icon="external">
+    Start with [Production deployment](/cynario/guides/self-hosting/production-deployment/): build
+    `dist/` and place those files on Cloudflare Pages, Netlify, GitHub Pages, or another static
+    host. The guide compares the free-tier trade-offs, headers, domain/TLS, and final-origin
+    verification.
+  </Card>
+  <Card title="Run the app container" icon="rocket">
+    The repository Dockerfile builds the static app and serves it from one nginx container. The
+    default Compose deployment exposes port `80`, provides `/health`, and needs no database,
+    environment variables, or mounted config; an optional read-only config mount pins org settings.
+  </Card>
+  <Card title="Add an optional service" icon="setting">
+    Add SSO only for sign-in, or a collaboration relay only for a demonstrated network need. The
+    deployment map keeps those decisions separate.
+  </Card>
+</CardGrid>
+
+<span id="authenticated-collaborator-bootstrap" />
+
+## Bootstrap from source
+
+Clone the public repository and inspect the POSIX shell script before running it:
+
+```bash
+git clone https://github.com/cybersader/cynario.git
+cd cynario
+less scripts/bootstrap/cynario-up.sh
+sh scripts/bootstrap/cynario-up.sh --dir=.
+```
+
+It asks a handful of plain questions (host port and whether to add SSO, a signaling tracker, or a TURN
+relay) with sane defaults: Enter accepts every one. To skip the questions, run this from the same checkout:
+
+```bash
+sh scripts/bootstrap/cynario-up.sh --dir=. --yes --port=8080 --with-tracker
+```
+
+<Aside type="note" title="Why it builds locally by default">
+  The script builds the app image from the same `Dockerfile` the project ships, tagged
+  `cynario:local`, rather than pulling from GHCR: publishing there is a manual, separate release
+  step and isn't guaranteed to be flipped public for every ref. Pass `--pull` once you know the ref
+  you want is actually published. Either way it's the exact same image; behavior never depends on
+  which path you took.
+</Aside>
+
+Two companion scripts manage the stack afterward:
+
+```bash
+sh scripts/bootstrap/cynario-status.sh   # containers up? ports answering? headers ship?
+sh scripts/bootstrap/cynario-down.sh     # tear down (confirms before removing volumes)
+```
+
+Flags `--with-sso`, `--with-tracker`, `--with-turn`, `--with-room-relay`, and
+`--all` turn on the optional add-ons described below: all default OFF; see
+`--help` on any of the three scripts (`cynario-up.sh`, `cynario-down.sh`,
+`cynario-status.sh`, all under `scripts/bootstrap/`) for the complete
+flag/env-var reference. (`--with-room-relay` is an **alternative** to
+`--with-tracker`, not a stackable hardening add-on: see
+[the boring relay](/cynario/guides/self-hosting/room-relay/), so `--all`
+does not include it.)
+
+## Guided setup: interactive, field by field
+
+Already have a checkout, or want to walk every field (branding, marketplace
+sources, theme) one prompt at a time instead of flags? Run the wizard the
+one-command script above delegates to, directly:
+
+<WhatYouNeed>
+
+- [Docker](https://docs.docker.com/get-docker/) and Docker Compose
+- [Bun](https://bun.sh), for the guided setup wizard (skip it and hand-write a
+  compose file if you'd rather not install anything extra)
+- A checkout of the [public repository](https://github.com/cybersader/cynario)
+
+</WhatYouNeed>
+
+## Guided setup: the fastest path
+
+Answer a few colored prompts (deployment flavor, port, branding, your org's
+marketplace sources) and get back a ready `cynario.config.json` plus the exact
+compose file / run script / TrueNAS values sheet you need, and a copy-paste
+verify checklist at the end.
+
+1. **Clone the repository** if you haven't already, then pin the exact revision you reviewed.
+
+   ```bash
+   git clone https://github.com/cybersader/cynario.git
+   ```
+
+2. **Move into it:**
+
+   ```bash
+   cd cynario
+   ```
+
+3. **Run the wizard:**
+
+   ```bash
+   bun run setup:self-host
+   ```
+
+<VerifyBlock>
+  The wizard's last screen prints a copy-paste checklist: the exact `curl` or browser check to
+  confirm the container is up, serving your config, and showing the headers you'd expect. Run it
+  before moving on.
+</VerifyBlock>
+
+<Aside type="tip" title="Scripting it? There's a non-interactive mode">
+  `bun run setup:self-host -- --non-interactive --flavor=compose --port=8080
+  --source-url=https://intranet.example/marketplace/index.json` skips every prompt and takes flags
+  instead: see `bun run setup:self-host -- --help`. The same real config validation runs either
+  way, so the emitted `cynario.config.json` is guaranteed to load the way the wizard says it will.
+</Aside>
+
+The manual guides below (Docker & Compose, TrueNAS SCALE, Portainer) remain: the
+wizard's output is exactly the same files you'd hand-write from them, so they're
+still the reference for editing a config by hand or understanding what each field
+does.
+
+## What self-hosting gets you
+
+<CardGrid>
+  <Card title="Pin signed org sources" icon="setting">
+    Mount one `config.json` and your scenario sources load automatically: non-removable and
+    pre-trusted. Pin a publisher key, require hashes/signatures, or ship a starter pack inline and
+    fully offline.
+  </Card>
+  <Card title="Intranet & air-gap" icon="approve-check">
+    The application shell bundles its fonts and assets, and the full CSP ships in nginx. Pair the
+    container with file sources and locally stored media for a disconnected deployment; authored
+    remote URLs remain network-dependent.
+  </Card>
+  <Card title="Your brand, your defaults" icon="star">
+    Set the product name and accent, choose the default theme, and decide whether Cynario's curated
+    marketplace is even offered.
+  </Card>
+  <Card title="SSO in front" icon="seti:lock">
+    Put an OIDC-authenticating reverse proxy ahead of the container and every user signs in with
+    your IdP. The app stays untouched.
+  </Card>
+</CardGrid>
+
+## Pick the smallest tier that fits
+
+Auth and an identity provider are **optional**: you opt into them as you add users
+and expose the app beyond `localhost`.
+
+| Tier           | Who it's for                        | What you run                                                     | Auth                       |
+| -------------- | ----------------------------------- | ---------------------------------------------------------------- | -------------------------- |
+| **Personal**   | One person, on their own machine    | `docker compose up`: no config                                  | None (single trusted user) |
+| **Org-pinned** | A team with an intranet marketplace | The image + a mounted `config.json`                              | None, or a proxy           |
+| **SSO-gated**  | Org-wide origin access              | The image and private sources behind an OIDC reverse proxy + TLS | Full IdP at the proxy      |
+| **Air-gapped** | Disconnected / classified networks  | The image + a mounted config + **file** sources                  | Network-isolated           |
+
+<Aside type="note" title="Same image everywhere">
+  Every tier runs the **same** container image. Behavior is data (the mounted config), not a
+  rebuild. With no config mounted you get the default, unconfigured app.
+</Aside>
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard
+    title="Production deployment"
+    href="/cynario/guides/self-hosting/production-deployment/"
+    description="Put a reviewed build on a public website from a private repository, using a static host or one app container."
+  />
+  <LinkCard
+    title="The deployment map"
+    href="/cynario/guides/self-hosting/deployment-map/"
+    description="Every deployable piece of the platform in one place, and a decision tree for whether you need each one."
+  />
+  <LinkCard
+    title="Docker & Compose"
+    href="/cynario/guides/self-hosting/docker/"
+    description="The canonical guide: run it, mount a config, verify the headers. Start here."
+  />
+  <LinkCard
+    title="The boring relay"
+    href="/cynario/guides/self-hosting/room-relay/"
+    description="One tiny container, the Excalidraw model: the recommended default for live collab on hard networks."
+  />
+  <LinkCard
+    title="Signaling tracker"
+    href="/cynario/guides/self-hosting/signaling-tracker/"
+    description="Self-host a BitTorrent-tracker-protocol relay for Trystero: optional, tested."
+  />
+  <LinkCard
+    title="TURN server"
+    href="/cynario/guides/self-hosting/turn-server/"
+    description="Self-host a coturn TURN relay for hard-NAT WebRTC: optional, tested."
+  />
+  <LinkCard
+    title="TrueNAS SCALE"
+    href="/cynario/guides/self-hosting/truenas-scale/"
+    description="Deploy as a custom app with a host-path config mount."
+  />
+  <LinkCard
+    title="Portainer"
+    href="/cynario/guides/self-hosting/portainer/"
+    description="Deploy the stack from the Portainer UI, config and all."
+  />
+  <LinkCard
+    title="Enterprise & SSO"
+    href="/cynario/guides/enterprise/overview/"
+    description="The full auth ladder, the SSO gate walkthrough, and pinning content for a team."
+  />
+</CardGrid>
+
+## The `config.json` reference
+
+Mount a single JSON file read-only at the web root (`/config.json`). It is
+**fetched by the browser at boot, same-origin, and fail-safe**: a missing, unreachable, or malformed
+file falls back to the default app rather than breaking anything. Every key is optional; an empty
+`{}` is valid. Because an authorized browser can read this file, it is not a server-side secret store:
+never place private signing keys, provider credentials, protected-source passwords, root keys, or
+unlock capabilities in it.
+
+```jsonc
+{
+  "branding": {
+    "productName": "Acme SecOps Trainer",
+    "logoUrl": "/brand/logo.svg",
+    "accent": "13 150 233", // a design token, never raw CSS
+  },
+  "sources": [
+    {
+      "type": "url",
+      "id": "acme-internal",
+      "sourceKind": "marketplace",
+      "url": "https://intranet.example/marketplace/index.json",
+      "name": "Acme Internal",
+      "trust": "org",
+      "publicKey": "<64 hex characters from federation:keygen>",
+      "integrityPolicy": "signature-required",
+    },
+    {
+      "type": "url",
+      "id": "protected-training",
+      "sourceKind": "protected",
+      "url": "https://training.example/protected/index.json",
+      "name": "Protected Training",
+      "trust": "org",
+      "publicKey": "<64 hex characters from the publisher>",
+      "integrityPolicy": "signature-required",
+    },
+    {
+      "type": "file",
+      "id": "acme-starter-pack",
+      "name": "Acme Starter Pack",
+      "trust": "org",
+      "bundle": {
+        "cynario": "marketplace/1",
+        "source": { "name": "Acme Starter Pack", "trust": "org" },
+        "entries": [],
+      },
+    },
+  ],
+  "defaults": { "officialSourceEnabled": false, "theme": "dark" },
+  "vocabulary": { "cynarioCuratedTags": true },
+  "collab": {
+    // All optional, all off by default: public trackers + no TURN + no relay otherwise.
+    "trackerUrls": ["wss://tracker.acme.example"],
+    "turn": {
+      "urls": ["turn:turn.acme.example:3478"],
+      "username": "cynario",
+      "credential": "CHANGE-ME-a-strong-password",
+    },
+    // The boring relay (see below) WINS over trackerUrls/turn when set: pick
+    // one approach, not both; shown together here only to document the shape.
+    "relayUrl": "wss://relay.acme.example",
+    "relayToken": "CHANGE-ME-a-shared-admission-secret", // optional
+  },
+}
+```
+
+| Key                                           | Type                                                           | Status     | What it does                                                                                                                                                                                                                                                                              |
+| --------------------------------------------- | -------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sources[].type: "url"`                       | string                                                         | **Active** | Pins an absolute HTTP(S) source URL. Non-removable and pre-trusted at the configured tier.                                                                                                                                                                                                |
+| `sources[].type: "file"`                      | object                                                         | **Active** | Pins an **inline** scenario bundle (`bundle`) or a same-origin mounted file (`bundleUrl`). Runs through the same import gate as a hand-added bundle: offline-ready.                                                                                                                      |
+| `sources[].sourceKind`                        | `"marketplace"` \| `"protected"`                               | **Active** | URL sources only. Omitted safely defaults to `marketplace`. `protected` selects the encrypted-bootstrap and local unlock path instead of the plaintext Marketplace path; config still stores no password, root key, or unlock capability.                                                 |
+| `sources[].id`                                | string                                                         | **Active** | Optional but recommended stable operator ID: 1 to 128 lowercase letters, numbers, dots, underscores, or hyphens. Array order no longer defines identity once set. Legacy id-less entries remain valid and retain their positional `deploy-N` coordinate.                                     |
+| `sources[].publicKey`                         | string                                                         | **Active** | Independently distributed Ed25519 publisher key (32 raw bytes as 64 hex characters). When present, remote entries must carry a valid signature from this key.                                                                                                                             |
+| `sources[].integrityPolicy`                   | `"if-declared"` \| `"hash-required"` \| `"signature-required"` | **Active** | Controls fail-closed remote-content verification. `signature-required` also requires a valid pinned `publicKey` and matching declared hash.                                                                                                                                               |
+| `sources[].trust`                             | `"community"` \| `"org"`                                       | **Active** | The tier badge. `official` is reserved for shipped content and is never honored from config.                                                                                                                                                                                              |
+| `defaults.officialSourceEnabled`              | boolean                                                        | **Active** | Whether Cynario's own curated remote marketplace is offered. Off by default.                                                                                                                                                                                                              |
+| `collab.relayUrl`                             | string                                                         | **Active** | Self-hosted [boring relay](/cynario/guides/self-hosting/room-relay/) URL (ws/wss only). Present → this **replaces the entire live-collab transport** (no WebRTC/ICE at all on this path), taking precedence over `trackerUrls`/`turn` below. Absent → today's public defaults, unchanged. |
+| `collab.relayToken`                           | string                                                         | **Active** | Optional shared admission secret for the boring relay: never sent raw over the wire (the client derives an HMAC token from it). Leave unset for "anyone with the room id may connect."                                                                                                   |
+| `collab.trackerUrls`                          | string[]                                                       | **Active** | Self-hosted [signaling tracker](/cynario/guides/self-hosting/signaling-tracker/) URL(s) (ws/wss only), for Trystero/WebRTC signaling. Present & non-empty → **replaces** Trystero's public tracker defaults entirely: ignored if `relayUrl` is also set.                                 |
+| `collab.turn`                                 | object                                                         | **Active** | Self-hosted [TURN relay](/cynario/guides/self-hosting/turn-server/) (`urls`/`username`/`credential`, turn/turns only). **Adds** to (never replaces) Trystero's default STUN servers: ignored if `relayUrl` is set (there's no ICE to hand it to).                                        |
+| `branding.productName` / `logoUrl` / `accent` | string                                                         | _Reserved_ | Loaded and validated today; brand theming lands in a follow-up.                                                                                                                                                                                                                           |
+| `defaults.theme`                              | `"light"` \| `"dark"`                                          | _Reserved_ | Loaded today; boot-time theme default lands in a follow-up.                                                                                                                                                                                                                               |
+| `vocabulary.cynarioCuratedTags`               | boolean                                                        | _Reserved_ | Loaded today; toggling the curated tag facets lands in a follow-up.                                                                                                                                                                                                                       |
+
+For a URL source, `sourceKind` chooses the parser and user flow. `marketplace` reads a plaintext
+Marketplace index. `protected` reads an encrypted bootstrap, keeps the source outside the plaintext
+Marketplace shelf, and sends the browser through signature verification and local password unlock.
+It does not grant unlock by itself: the mounted config contains no password, root key, or unlock
+capability. See the audience-first [Protected sharing guide](https://cynar.io/docs/protected-sharing)
+for the participant handoff.
+
+New participant links put the bootstrap address and optional Scenario target after `#` (`/campaign#source=…&entry=…`). The app host receives neither in the campaign request. Older `?source=` links still open, but the app host and its access gate receive their query **before** the browser clears it. Reissue old links if the address is sensitive; clearing the URL cannot retract an earlier request or log entry. The package host still receives the bootstrap path and query; colocating the package and app does not hide that request from their shared host. Keep `Referrer-Policy: no-referrer` on app responses.
+
+Cynario clears the visible address only after the page responds and its JavaScript runs. With JavaScript disabled the fragment stays visible. Chromium can retain the originally opened URL in its own session history even when Back shows a clean address; Cynario cannot erase browser history or history sync. The source host receives the bootstrap path and query (including any tokens), and cross-origin fetches disclose the app’s Origin. Managed source IDs can be operator-chosen labels. Duplicated or opener-created tabs may inherit pending browser-session data.
+
+Omitting `sources[].id` remains backward compatible: Cynario keeps the legacy positional
+`deploy-N` coordinate. New sources should always set an ID. Inline file sources especially need one
+when their bundle will be updated in place.
+
+`config.json` does not define or override publisher lifecycle. Managed URL rows observe the same
+publisher-carried `active`, `deprecated`, `replaced`, or `withdrawn` statement as a user-added row.
+Configuration still controls only the local source coordinate, trust/visibility default, pinned
+publisher identity, and content-integrity posture. There is no lifecycle policy field, polling,
+startup sweep, or server-side lifecycle enforcement in this slice.
+
+<Aside type="caution" title="Migrating an existing source list">
+  Before reordering an existing id-less list, give every source the ID matching its current
+  position: the first source gets `"id": "0"`, the second gets `"id": "1"`, and so on. Deploy that
+  change first; those runtime coordinates remain `deploy-0`, `deploy-1`, etc. Afterward, reorder
+  freely. Never reorder and assign unrelated IDs in the same first rollout: old saved source
+  coordinates do not contain enough information to reconstruct that mapping safely.
+</Aside>
+
+<Aside type="caution" title="Trust still means trust">
+  A pinned source is one your **deploy** trusts on the user's behalf. An ordinary Marketplace source
+  appears in Browse without a per-user trust prompt; a protected source stays on its encrypted
+  unlock path. Content still plays sandboxed and imports still pass the fail-closed integrity gate:
+  pinning changes *visibility*, not the security pipeline. Only pin sources you control.
+</Aside>
+
+## The honest seam: SSO is a proxy, not a feature
+
+The static Cynario app has **no built-in login, account store, or application
+session service**. When an org needs "everyone signs in with Okta," that is _not_
+a switch inside the app; it is a **reverse proxy in front** of the container that
+authenticates the request before it reaches the static origin. The container speaks plain HTTP on an internal
+network; the proxy terminates TLS and enforces the login.
+
+For the strongest current organization posture, put both the app and its static source
+files behind that protected origin, then pin the source URL, publisher key, and
+`signature-required` integrity policy. The proxy enforces who can fetch the origin;
+Cynario independently verifies provenance and safety.
+
+The [Docker guide](/cynario/guides/self-hosting/docker/#sso--tls-in-front) shows the
+worked `oauth2-proxy` example; the dedicated [SSO gate
+guide](/cynario/guides/enterprise/sso-gate/) walks it end-to-end with both an Okta and
+a generic-OIDC variant. The ceiling is explicit: the static app still has no in-app
+identity, per-scenario ACLs, completion attribution, or DRM, and an authorized browser
+can copy rendered plaintext.
+
+<Aside type="tip" title="What's deliberately not in the app container">
+  Optional collaboration relays are shipped as separate operator-run services, but there is no
+  account database, assignment service, completion store, or authorization API in the static app.
+  The focused scenario-only password-capability publisher and `/campaign` consumer ship on `main`.
+  On `main`, Manage Sources and deployment configuration also recognize protected bootstraps through
+  `sourceKind: "protected"` without storing passwords, root keys, or unlock capabilities. See the
+  [Enterprise & SSO overview](/cynario/guides/enterprise/overview/) for the full release-status
+  ladder: what is shipped and what still requires a future authenticated service.
+</Aside>

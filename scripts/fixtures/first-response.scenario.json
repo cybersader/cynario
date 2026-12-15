@@ -1,0 +1,90 @@
+{
+  "id": "demo-tabletop-ransomware",
+  "version": "2.0",
+  "startNodeId": "n-start",
+  "meta": {
+    "title": "Ransomware Tabletop: First 30 Minutes",
+    "description": "A ransomware notice hits the SOC. Walk the first half hour: containment, notification, and the call on paying vs restoring.",
+    "author": "Acme Security Team",
+    "created": "2026-07-02T00:00:00.000Z",
+    "modified": "2026-07-02T00:00:00.000Z",
+    "tags": ["incident-response", "tabletop"]
+  },
+  "nodes": [
+    {
+      "id": "n-start",
+      "type": "start",
+      "position": {
+        "x": 60,
+        "y": 120
+      },
+      "data": {
+        "title": "The Notice",
+        "content": "Three servers show a ransom note. What do you do first?",
+        "contentType": "markdown",
+        "outputs": [
+          {
+            "id": "o-isolate",
+            "type": "button",
+            "label": "Isolate the segment",
+            "order": 0
+          },
+          {
+            "id": "o-notify",
+            "type": "button",
+            "label": "Notify leadership first",
+            "order": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "n-isolate",
+      "type": "outcome",
+      "position": {
+        "x": 420,
+        "y": 40
+      },
+      "data": {
+        "title": "Contained",
+        "content": "The other servers stay online.",
+        "contentType": "markdown",
+        "outcome": {
+          "type": "success"
+        },
+        "outputs": []
+      }
+    },
+    {
+      "id": "n-notify",
+      "type": "outcome",
+      "position": {
+        "x": 420,
+        "y": 220
+      },
+      "data": {
+        "title": "Spread Continues",
+        "content": "Another server shows the note.",
+        "contentType": "markdown",
+        "outcome": {
+          "type": "failure"
+        },
+        "outputs": []
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-isolate",
+      "source": "n-start",
+      "target": "n-isolate",
+      "sourceHandle": "o-isolate"
+    },
+    {
+      "id": "e-notify",
+      "source": "n-start",
+      "target": "n-notify",
+      "sourceHandle": "o-notify"
+    }
+  ]
+}

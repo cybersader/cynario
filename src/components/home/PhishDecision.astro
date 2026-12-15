@@ -1,0 +1,123 @@
+---
+import { createSampleScenario } from '@/lib/sampleScenario';
+import { getNodeOutputs } from '@/types/scenario';
+import HomeIcon from './HomeIcon.astro';
+
+const scenario = createSampleScenario();
+const entry = scenario.nodes.find((node) => node.id === scenario.startNodeId);
+if (!entry) throw new Error('Spot the Phish excerpt needs a start scene');
+
+const choices = getNodeOutputs(entry)
+  .filter((output) => output.type === 'button')
+  .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  .map((output) => {
+    const edge = scenario.edges.find(
+      (edge) => edge.source === entry.id && edge.sourceHandle === output.id
+    );
+    const scene = scenario.nodes.find((node) => node.id === edge?.target);
+    if (!scene) throw new Error(`Spot the Phish excerpt needs a target for ${output.id}`);
+    const paragraphs = scene.data.content.split('\n\n').map((paragraph) => paragraph.split('`'));
+    return { output, title: scene.data.title, paragraphs };
+  });
+
+const scenarioHref = `/scenario?source=examples&id=${scenario.id}`;
+---
+
+<article
+  class="min-w-0 overflow-hidden rounded-[9px] border border-border-strong bg-surface shadow-[0_16px_32px_-22px_rgb(7_42_68_/_60%)]"
+  aria-labelledby="phish-prompt"
+  data-phish-decision
+>
+  <div
+    class="flex items-center gap-2.5 border-b border-border-strong bg-surface-2 px-4 py-2.5 text-xs font-semibold text-fg-muted sm:px-6 sm:py-3 sm:text-[13px]"
+  >
+    <HomeIcon name="inbox" class="h-[18px] w-[18px]" />
+    Monday morning
+    <span class="ml-auto font-mono text-[10px] uppercase tracking-wider">Inbox / 01</span>
+  </div>
+  <div class="px-4 py-4 sm:px-6 sm:py-5">
+    <div class="flex items-center gap-2.5 text-xs leading-tight sm:text-[13px]">
+      <span
+        class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-accent-tint/15 text-accent-mark"
+      >
+        <HomeIcon name="mail" class="h-[22px] w-[22px]" />
+      </span>
+      <span
+        ><strong>IT Support</strong><small class="mt-0.5 block text-[11px] text-fg-muted"
+          >To: you</small
+        ></span
+      >
+    </div>
+    <h2
+      id="phish-prompt"
+      class="mt-3 text-[23px] font-semibold leading-tight tracking-[-0.04em] sm:mt-4 sm:text-[32px]"
+    >
+      Would you click the link?
+    </h2>
+    <p class="mt-1 max-w-[43ch] text-[13px] leading-snug text-fg-muted sm:text-[15px]">
+      A security update asks you to verify your credentials. The email looks official, but something
+      feels off.
+    </p>
+    <div class="choices mt-3 flex-wrap gap-2 sm:mt-4" data-phish-choices hidden>
+      {
+        choices.map(({ output }) => (
+          <button
+            type="button"
+            class="inline-flex min-h-11 items-center gap-2 rounded border border-border-strong px-2.5 text-xs font-semibold hover:border-accent-mark hover:text-accent-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-mark sm:px-3 sm:text-[13px]"
+            data-phish-choice={output.id}
+            aria-controls="phish-result"
+          >
+            <HomeIcon name={output.id === 'o-click' ? 'external' : 'user'} class="h-4 w-4" />
+            {output.label}
+          </button>
+        ))
+      }
+    </div>
+    <div id="phish-result" role="status" aria-live="polite" aria-atomic="true"></div>
+    <button
+      type="button"
+      data-phish-reset
+      hidden
+      class="mt-2 min-h-11 rounded px-1.5 text-sm font-semibold text-accent-strong hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-mark"
+    >
+      Try again
+    </button>
+    {
+      choices.map(({ output, title, paragraphs }) => (
+        <template id={`phish-result-${output.id}`}>
+          <div class="mt-4 border-l-2 border-accent-mark pl-3">
+            <p class="text-sm font-semibold">{title}</p>
+            {paragraphs.map((paragraph) => (
+              <p class="mt-1 break-words text-sm text-fg-muted">
+                {/* A tag around "@" keeps Cloudflare Email Obfuscation from rewriting the page. */}
+                {paragraph.map((segment, index) => (
+                  <span class:list={{ 'font-mono': index % 2 === 1 }}>
+                    {segment.split('@').map((part, at) => (
+                      <Fragment>
+                        {at > 0 && <span>@</span>}
+                        {part}
+                      </Fragment>
+                    ))}
+                  </span>
+                ))}
+              </p>
+            ))}
+          </div>
+        </template>
+      ))
+    }
+  </div>
+  <a
+    href={scenarioHref}
+    class="flex min-h-11 flex-wrap items-center gap-x-2.5 border-t border-border-strong px-4 py-1 text-xs text-fg-muted hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-mark sm:px-6"
+  >
+    <HomeIcon name="branch" class="h-4 w-4" />
+    <span>From <strong class="ml-1 text-fg">{scenario.meta.title}</strong></span>
+  </a>
+</article>
+
+<style>
+  .choices:not([hidden]) {
+    display: flex;
+  }
+</style>

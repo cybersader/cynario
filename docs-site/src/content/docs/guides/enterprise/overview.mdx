@@ -1,0 +1,163 @@
+---
+title: Enterprise & SSO
+description: "How Cynario separates external access control today from a proposed, optional LMS service for individual users."
+sidebar:
+  label: Overview
+  order: 1
+---
+
+import { Aside, CardGrid, Card, LinkCard } from '@astrojs/starlight/components';
+import StatusPill from '../../../../components/StatusPill.astro';
+
+Cynario stays **local-first** at the enterprise floor: there is no required
+Cynario-operated backend or account system. An organization can deploy the
+static artifact, signed or password-capability sources, optional collaboration
+infrastructure, and an external TLS/OIDC gate without changing the application.
+An optional LMS service could add person-level capabilities later. Work on that
+service requires separate approval from the maintainers.
+
+## What an org gets today <StatusPill status="shipped" />
+
+Everything below is **built and shipped**. The application remains the same
+static build documented in [the self-hosting guides](/cynario/guides/self-hosting/).
+
+<CardGrid>
+  <Card title="External access control" icon="seti:lock">
+    Put the app and, when needed, same-origin private sources behind a network boundary and/or an
+    OIDC-authenticating reverse proxy. The operator's IdP decides who may reach the origin; Cynario
+    receives no person or group identity. See the [SSO gate
+    guide](/cynario/guides/enterprise/sso-gate/).
+  </Card>
+  <Card title="Pinned, signed org sources" icon="setting">
+    Mount one `config.json` and organization sources load automatically: non-removable and
+    pre-trusted. Pin an Ed25519 publisher key and require hashes/signatures for remote content, or
+    ship a starter pack inline for a disconnected network. See [Org content
+    distribution](/cynario/guides/enterprise/content-distribution/).
+  </Card>
+  <Card title="Static governance" icon="approve-check">
+    Governance Slices 1 to 2 ship stable source composition and signed source-level lifecycle. Notices
+    inform rather than restrict: saved copies stay usable, replacement addresses are never followed
+    automatically, and a new Add from a withdrawn source receives one confirmation.
+  </Card>
+  <Card title="Air-gap / intranet" icon="approve-check">
+    The application shell self-hosts its fonts and assets, the full CSP ships in nginx, and
+    file-bundle sources need no content service. Use locally stored media rather than authored
+    remote URLs on a disconnected network.
+  </Card>
+</CardGrid>
+
+**The trust model, unchanged.** Scenarios execute in the browser. Files,
+encrypted share links, static Marketplace sources, direct WebRTC, and the
+self-hosted encrypted room relay keep application content out of a Cynario
+control plane. An origin gate controls who can _reach protected bytes_; it does
+not tell the app who they are or prevent an authorized browser from copying
+plaintext. Publisher identity authenticates source bytes against an
+independently pinned key. It never becomes person, account, group, or tenant
+identity.
+
+## Private campaign distribution
+
+> **Release status:** Protected publishing, participant unlock, the in-app **Protect & share** catalog-v3 Scenario/media/cover workflow, and signed source lifecycle ship on `main`.
+
+The password-capability flow has two compatible forms. The in-app **Protect &
+share** workspace publishes selected Scenarios plus uploaded image/video
+dependencies and Scenario-owned covers as a catalog-v3 static package. Cover
+metadata and bytes remain encrypted until unlock, while readers remain
+compatible with catalog v1 and v2. The public host receives bounded bootstrap
+metadata, encrypted catalog/Scenario objects, and encrypted authenticated media
+chunks. The workspace verifies the hosted source before it reveals the
+participant link, password, and publisher pin as separate handoff artifacts.
+
+The CLI remains the scenario-only catalog-v1 path, and `/campaign` remains the
+participant compatibility route. Protected bootstrap URLs can be registered in
+**Manage Sources** or pinned as deployment URL sources with `sourceKind:
+"protected"`; passwords remain separately distributed and publisher keys remain
+independently pinnable. These sources do not provide recipient identity,
+assignments, completion attribution, revocation, or DRM; the URL plus password
+remains a transferable bearer capability.
+
+## The two-rung identity model
+
+We separate access to the site from identity inside the application. Both
+approaches leave the static app usable on its own.
+
+### Rung A: external origin gate
+
+<StatusPill status="shipped" />
+
+The operator runs the network boundary, TLS edge, and optional reverse-proxy
+OIDC flow. The gate can apply whole-origin admission policy using the
+organization's IdP, then proxy accepted requests to the static Cynario
+container. Cynario receives no forwarded person/group identity and does not
+create an application session. This rung answers **who may reach this origin**,
+not who completed a Scenario or which content an individual may see.
+
+The [Tier-2 SSO recipe](/cynario/guides/enterprise/sso-gate/) uses the production
+shape directly: TLS edge → internal oauth2-proxy → internal Cynario. The app and
+auth proxy expose no host ports; only the TLS edge owns `80` and `443`.
+
+### Rung B: optional LMS service
+
+<StatusPill status="exploring" />
+
+We propose a separately deployable service for users and groups, OIDC login,
+SCIM provisioning, assignments and cohorts, centralized
+`cynario-result/1` ingestion, reporting, retention, audit, and per-user or
+per-content authorization. It would consume Cynario's existing portable formats
+rather than redefine them, and the static app would remain fully usable when the
+service is absent.
+
+<Aside type="caution" title="Future service, not an implied dependency">
+  We support this direction, but maintainers must approve a separate design and scope before
+  development starts. Nothing in today's authoring, play, file exchange, federation, governance, or origin-gate
+  deployment depends on it.
+</Aside>
+
+There is no intermediate claim-only identity layer in the static client. Reading
+claims without a service able to enforce their authorization semantics would
+mix two identity trust levels in one interface. Person and tenant identity
+therefore stays on the future service side of the seam; source and publisher
+identity stays in static governance.
+
+## Guides in this section
+
+<CardGrid>
+  <LinkCard
+    title="SSO gate (external origin gate)"
+    href="/cynario/guides/enterprise/sso-gate/"
+    description="A production-shaped TLS edge → oauth2-proxy → Cynario recipe, with Okta and generic-OIDC setup, exact boundaries, and honest verification evidence."
+  />
+  <LinkCard
+    title="Org content distribution"
+    href="/cynario/guides/enterprise/content-distribution/"
+    description="Pin a marketplace for your team: config.json org-sources, the file-bundle flow, and the intranet/air-gap posture."
+  />
+  <LinkCard
+    title="Federation story"
+    href="/cynario/guides/enterprise/federation/"
+    description="Operate shipped static federation and signed lifecycle without introducing a control plane."
+  />
+  <LinkCard
+    title="Self-hosting"
+    href="/cynario/guides/self-hosting/"
+    description="The static artifact and one-container floor: Docker, TrueNAS SCALE, Portainer, and the config.json reference."
+  />
+  <LinkCard
+    title="The deployment map"
+    href="/cynario/guides/self-hosting/deployment-map/"
+    description="Every deployment tier, from zero containers through the optional future LMS service."
+  />
+</CardGrid>
+
+## Keep the status boundaries visible
+
+The public [roadmap](/cynario/roadmap/) is the current release-status map. Use it
+with the deployment guides above: shipped controls have operating instructions;
+the proposed service has no deployment instructions yet.
+
+<Aside type="caution" title="No-overclaim rule">
+  **Shipped** means repository behavior and operator instructions exist today. **Exploring** marks a
+  proposal that still needs approval. It is neither a current feature nor a hidden dependency. An
+  external origin gate protects access to an origin; it does not create in-app identity, completion
+  attribution, per-user authorization, revocation, or DRM.
+</Aside>

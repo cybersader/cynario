@@ -1,0 +1,133 @@
+---
+title: Determinism & Security
+description: 'Log-as-truth replay (record-once, seeded RNG, Back = drop the tail) and the fail-closed security model for untrusted scenarios.'
+draft: false
+sidebar:
+  order: 5
+---
+
+The [logic substrate](/cynario/architecture/logic-and-effects/) is wrapped in two guarantees:
+**deterministic, log-as-truth replay**, and a **fail-closed security model** for untrusted input.
+
+## Determinism: the log is the source of truth
+
+Cynario does **not** store runtime state in a save slot. State is **reconstructed** from an
+append-only, ordered **PlayLog** by replaying every effect through the same sandboxed runtime
+(`src/lib/runtime/playLog.ts`).
+
+### How it works
+
+- A run is a list of `LoggedStep`s: the node visited and, once closed, the choice taken leaving
+  it. The final step is **open**. That is the player's current position.
+- `rebuildStateFromLog` walks the steps start→current and replays each one through the shipped
+  runtime (`enterNode` / `chooseOutput`). Routing is taken **from the log** (the recorded next
+  node), not recomputed.
+
+### Record-once: the non-deterministic bits
+
+The only values that aren't pure functions of prior state are RNG rolls, captured player input,
+and (later) timer reads. These are computed **once** on live play and **written into the step's
+payload**; replay re-reads the stored value and never recomputes (`RecordKind` in
+`src/lib/logic/types.ts`).
+
+- **RNG is seeded.** Each session records a single `seed`; the generator is a small deterministic
+  PRNG (`makeRng`, mulberry32). The rng stream is positional: `advancedRng(seed, countRolls)`
+  fast-forwards past prior draws so the stream is fully determined by `(seed, log)`.
+- **Live play** draws from the seeded rng and stamps the value via `onRecord` (`recordHooks`).
+- **Replay** passes the recorded values and **no rng at all** (`replayHooks`). A `roll` with a
+  recorded value re-reads it; a `roll` with no recorded value and no rng is a no-op. There is
+  **no reachable path to an uncontrolled source** like `Math.random` or `Date.now`.
+
+The result: **the same log produces the same variables and the same path, bit-for-bit.**
+
+### Back = drop the tail
+
+The default undo model is **linear** (`undoModel`, per-scenario setting; `tree` is reserved but
+not yet implemented). Going Back **truncates the log tail**: `undo` pops the open step, re-opens
+the previous one (clearing its choice and its _exit-phase_ records while keeping `onEnter`
+records), then rebuilds state from the shortened log. Because the log is the source of truth,
+effects rewind for free.
+
+### The log is player-owned and local
+
+- The log is persisted to **localStorage**, keyed per scenario (`saveLog` / `loadLog`, key
+  `cynario_playlog_<id>`).
+- It is **never baked into the `.cynario` file.** The log belongs to the _player_ (their run,
+  their score), not the scenario author. It also stays out of portable result evidence:
+  `cynario-result/1` is a separate privacy-minimized completion summary, not a serialized PlayLog.
+  Centralized result ingestion remains later optional service work.
+- On load, logs are **version-stamped and fail closed**: a version mismatch or malformed payload
+  returns `null` rather than loading partial state (`deserializeLog`).
+
+_(diagram forthcoming)_
+
+## Security: untrusted input, fail closed
+
+Scenarios arrive **untrusted**: over P2P, from a file, or pasted JSON. The substrate treats all
+of it as hostile and defends at the sink.
+
+### The import gate
+
+Before a scenario is accepted, `validateScenario` (`src/lib/validateScenario.ts`) walks **every**
+embedded logic AST: node `onEnter`/`onExit`, edge `guard`/`visibility`/`onChoice`,
+scenario-level `computed`/`segments`/`outcomeRules`/`variables`, and the value-bearing fields of
+every action: through `validateAst`. It also caps structural size (`MAX_NODES_PER_SCENARIO`,
+`MAX_EDGES_PER_SCENARIO`). Anything the evaluator couldn't safely run is **hard-failed** on
+import.
+
+**Share by QR code** sends an encrypted copy to a receiving device while the sender's room is
+open. It does not grant live editing access. The browser checks the complete copy through the
+same import gate before saving it under a new ID. No server stores the scenario. Anyone with the
+code while the room is open can receive a copy or offer a different scenario, so the displayed
+title is not proof of the sender's identity. Uploaded media is not part of this transfer.
+
+### Allow-list everything
+
+- **Operators** must be in `ALLOWED_OPS`; **functions** must be in `ALLOWED_FNS`. Unknown,
+  non-string, or prototype-named (`__proto__`, `constructor`, …) names fail closed: in
+  `validateAst`, in the evaluator's dispatch, and again in the formula mapper.
+- **No `eval` / `Function` / `with`** is ever reached, including through jsep (it only tokenizes).
+- **Depth and size caps** (`MAX_DEPTH`, `MAX_NODES`) plus no loops guarantee termination.
+
+### Fail closed everywhere
+
+- A malformed condition resolves **falsy**, never throwing (`cond` in
+  `src/lib/runtime/playerRuntime.ts`, `evaluateCondition`).
+- A bad value expression yields a **fallback** (`safeEvaluate`).
+- A type-mismatched effect verb is a **no-op** rather than a corruption.
+- Player input is coerced fail-closed at the input sink (e.g. a non-number in a number field is
+  rejected, not captured) before a `capture` ever writes it.
+- Routing can't silently jump: an ambiguous edge resolves to `undefined` (`resolveEdge`), and the
+  auto-route chase is bounded by a visited-set plus a hard hop cap (`MAX_AUTO_HOPS`) so a cyclic
+  graph can never spin forever.
+
+### The shared sanitize sink
+
+All **rendered** content: whether from markup, templated interpolation, or a Content effect:
+passes the **same** fail-closed sanitization chokepoint: `renderMarkdownSafe` → `sanitizeHtml`
+(`src/lib/sanitize.ts`). The pipeline is `markdown --marked--> raw HTML
+--DOMPurify(allow-list)--> safe HTML`. It strips `<script>`, inline event handlers, and dangerous
+URL schemes; auto-fetching attributes (`src`, `poster`, …) are restricted to inline
+`data:`/`blob:`/relative targets to close the zero-click beacon vector (`installUrlHook`). If
+ever called without a DOM, it strips all tags rather than emit unsanitized HTML: **fail closed,
+never open.** Logic blocks get **no bypass**: safety tier is decided by _what_ is rendered, not
+_where_ it came from.
+
+_(diagram forthcoming)_
+
+## Summary
+
+The Cynario logic substrate is a small, deterministic, sandboxed computation layer:
+
+- **Three Effects**: Memory (durable, the only thing written), Context (derived per step),
+  Content (emitted output): with the rule that **logic reads Memory/Context and outputs Content,
+  never mutating in place.**
+- **Logic blocks**: self-contained `WHEN / IF / DO` units, mode-agnostic, with 11 effect verbs
+  composed strictly sequentially across `onEnter → onChoice → onExit`.
+- **An expression language**: readable formulas compiled to a JSON AST, with ~25 operators and
+  13 functions, run by a no-`eval`, always-terminating, prototype-safe evaluator.
+- **Log-as-truth determinism**: state is reconstructed from a record-once, seeded PlayLog;
+  replay is bit-for-bit; Back drops the tail; logs are player-owned, local, and never in
+  `.cynario`.
+- **Fail-closed security**. Every untrusted AST is allow-list-validated at import, every read
+  fails closed at runtime, and all rendered content passes one shared sanitize sink.

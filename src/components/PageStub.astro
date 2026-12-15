@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  eyebrow?: string;
+}
+const { title, eyebrow = 'scaffold, placeholder' } = Astro.props;
+---
+
+<section class="mx-auto max-w-3xl px-5 py-24 text-center">
+  <span
+    class="inline-block rounded-full border border-border bg-surface px-3 py-1 text-xs font-mono text-fg-faint"
+  >
+    {eyebrow}
+  </span>
+  <h1 class="mt-5 text-3xl font-bold text-fg">{title}</h1>
+  <div class="mt-4 text-fg-muted leading-relaxed"><slot /></div>
+</section>

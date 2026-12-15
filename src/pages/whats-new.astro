@@ -1,0 +1,113 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import FeatureCopy from '@/components/FeatureCopy.astro';
+import { WHATS_NEW, WHATS_NEW_AREA_LABELS, releaseDay, type WhatsNewArea } from '@/lib/whatsNew';
+import { WHATS_NEW_AREA_ICONS } from '@/lib/whatsNewIcons';
+
+const monthFormat = new Intl.DateTimeFormat('en', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const months: { label: string; entries: typeof WHATS_NEW }[] = [];
+for (const entry of WHATS_NEW) {
+  const label = monthFormat.format(new Date(`${entry.date}T00:00:00Z`));
+  const last = months.at(-1);
+  if (last?.label === label) last.entries.push(entry);
+  else months.push({ label, entries: [entry] });
+}
+const label = (area: WhatsNewArea) => WHATS_NEW_AREA_LABELS[area];
+---
+
+<SiteLayout
+  title="What's new"
+  description="Plain-language notes on what changed in Cynario, newest first."
+  active="whats-new"
+>
+  <section class="border-b border-border">
+    <div class="mx-auto max-w-3xl px-5 py-14 sm:py-16">
+      <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">What's new</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+        What changed in Cynario
+      </h1>
+      <p class="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-fg-muted">
+        Changes you can see or use, newest first. For what's coming next, see the
+        <a href="/roadmap" class="font-medium text-accent-strong underline-offset-2 hover:underline"
+          >roadmap</a
+        >.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="mx-auto max-w-3xl px-5 py-10 sm:py-12">
+      {
+        months.map((month) => (
+          <section
+            class="mb-10 last:mb-0"
+            aria-labelledby={`m-${month.label.replace(/\W+/g, '-')}`}
+          >
+            <h2
+              id={`m-${month.label.replace(/\W+/g, '-')}`}
+              class="sticky top-14 z-10 -mx-5 bg-canvas/90 px-5 py-2 text-sm font-semibold text-fg-faint backdrop-blur"
+            >
+              {month.label}
+            </h2>
+            <ol class="mt-2">
+              {month.entries.map((entry) => (
+                <li
+                  id={entry.id}
+                  class="grid scroll-mt-24 grid-cols-[2.25rem_1fr] gap-x-3 py-5 sm:grid-cols-[4.5rem_2.25rem_1fr] sm:gap-x-4"
+                >
+                  <time
+                    datetime={entry.date}
+                    class="col-span-2 mb-2 text-xs font-medium text-fg-faint sm:col-span-1 sm:mb-0 sm:pt-2"
+                  >
+                    {releaseDay(entry.date)}
+                  </time>
+                  <span
+                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/10 text-accent-strong"
+                    title={label(entry.area)}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      class="h-[18px] w-[18px]"
+                    >
+                      <Fragment set:html={WHATS_NEW_AREA_ICONS[entry.area]} />
+                    </svg>
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-faint">
+                      {label(entry.area)}
+                    </p>
+                    <h3 class="mt-0.5 text-[17px] font-semibold leading-snug text-fg">
+                      {entry.title}
+                    </h3>
+                    <p class="mt-1.5 text-[14px] leading-relaxed text-fg-muted">
+                      <FeatureCopy copy={entry.summary} />
+                    </p>
+                    {entry.points && (
+                      <ul class="mt-2.5 flex flex-col gap-1.5">
+                        {entry.points.map((point) => (
+                          <li class="flex gap-2.5 text-[13.5px] leading-snug text-fg-muted">
+                            <span class="mt-[0.5em] h-1.5 w-1.5 flex-none rounded-full bg-accent/50" />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</SiteLayout>

@@ -1,0 +1,424 @@
+---
+import { buildIssueUrl } from '@/lib/issueLink';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import FeatureCopy from '@/components/FeatureCopy.astro';
+import { WHATS_NEW, WHATS_NEW_AREA_LABELS, type FeatureCopy as Copy } from '@/lib/whatsNew';
+import { WHATS_NEW_AREA_ICONS } from '@/lib/whatsNewIcons';
+
+const recent = WHATS_NEW.slice(0, 3);
+const shortDate = new Intl.DateTimeFormat('en', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const I: Record<string, string> = {
+  people:
+    '<circle cx="9" cy="8" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 20a6 6 0 0 1 12 0M16 5h5v6h-5M18.5 11v3"/>',
+  check: '<path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>',
+  arrow: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>',
+  image:
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="m5 17 4-4 3 3 2-2 5 5"/>',
+  store:
+    '<path stroke-linecap="round" stroke-linejoin="round" d="M4 10h16l-1 10H5L4 10Zm2-6h12l2 6H4l2-6Zm3 0v6m6-6v6"/>',
+  package:
+    '<path stroke-linecap="round" stroke-linejoin="round" d="m12 3 8 4-8 4-8-4 8-4Zm8 4v10l-8 4-8-4V7m8 4v10"/>',
+  horizon:
+    '<path stroke-linecap="round" stroke-linejoin="round" d="M4 17h16M6 14a6 6 0 0 1 12 0M9 14a3 3 0 0 1 6 0"/>',
+};
+
+type ReleaseCard = {
+  eyebrow: string;
+  title: string;
+  icon: string;
+  status: string;
+  copy: Copy;
+  boundary: string;
+};
+
+const releaseCards: ReleaseCard[] = [
+  {
+    eyebrow: 'Run it live',
+    title: 'Facilitate and review',
+    icon: 'people',
+    status: 'Shipped',
+    copy: [
+      'Present from one window while participants see a locked second screen, with slides, choices and private notes. When the run ends, ',
+      { text: 'review what participants saw', href: '/docs/player#present-and-review-a-run' },
+      ': an observer-safe debrief first, a timeline of every visit, and Print/PDF or Markdown. Earlier runs stay on your device.',
+    ],
+    boundary:
+      'Everything stays in your browser; there is no shared server-side history or team reporting yet.',
+  },
+  {
+    eyebrow: 'Find and share',
+    title: 'A Marketplace you control',
+    icon: 'store',
+    status: 'Shipped',
+    copy: [
+      { text: 'Browse built-in examples', href: '/marketplace' },
+      ' and ',
+      { text: 'add sources you trust', href: '/docs/sharing#adding-a-marketplace-source' },
+      '. Official content is checked before use, badges show what each scenario is, and you can add one to your library without playing it. Protected sources and links keep their contents private.',
+    ],
+    boundary:
+      'You can submit a fictional scenario on GitHub for review. Posts are public immediately. A Marketplace listing requires maintainer approval. Most built-in examples are still preview-only.',
+  },
+  {
+    eyebrow: 'Play anywhere',
+    title: 'Phones, slides and SCORM 1.2 export',
+    icon: 'package',
+    status: 'Shipped',
+    copy: [
+      'Slides fit the screen with controls at the bottom, ',
+      { text: 'arrow keys work in four directions', href: '/docs/player#move-through-slides' },
+      ', and choices stay explicit. Any scenario can export as one self-contained ',
+      { text: 'SCORM 1.2 module', href: '#scorm-validation' },
+      ' for a learning platform.',
+    ],
+    boundary:
+      'Not yet checked on physical phones or with screen readers. One SCORM import succeeded on an earlier build. Testing across learning platforms is still open.',
+  },
+];
+
+type SequenceColumn = {
+  heading: string;
+  label: string;
+  icon: string;
+  tone: string;
+  items: Copy[];
+};
+
+const sequence: SequenceColumn[] = [
+  {
+    heading: 'Now',
+    label: 'Prove what shipped',
+    icon: 'check',
+    tone: 'text-success',
+    items: [
+      'Check the mobile Player on real phones and with screen readers',
+      'Open the curated public scenario catalog: licence, takedown process and signing keys',
+      'Make more of the built-in examples fully playable',
+    ],
+  },
+  {
+    heading: 'Next',
+    label: 'Easier authoring',
+    icon: 'arrow',
+    tone: 'text-accent-strong',
+    items: [
+      'A clear way back from the Builder to your scenarios, and saving you can see',
+      'A richer Explorer that follows what you are editing',
+      'Let organizations choose how their Marketplace is displayed',
+    ],
+  },
+  {
+    heading: 'Later',
+    label: 'Depth and reach',
+    icon: 'clock',
+    tone: 'text-fg-muted',
+    items: [
+      [
+        'Add ready-to-run scenarios and templates for more ',
+        { text: 'use cases', href: '/use-cases' },
+        ', beyond existing starters such as ',
+        { text: 'Security drills', href: '/use-cases/security-drills' },
+        '.',
+      ],
+      'Touch-first authoring on phones and tablets',
+      'Interactive learning blocks beyond branching choices',
+    ],
+  },
+  {
+    heading: 'Horizon',
+    label: 'Optional organization services',
+    icon: 'horizon',
+    tone: 'text-fg-faint',
+    items: [
+      'Identity, users/groups, SSO/SCIM, assignments, centralized results, reporting, and audit',
+      'Later standards only when a named requirement justifies them',
+      'Additive services around the local-first floor, not part of portable SCORM export',
+    ],
+  },
+];
+---
+
+<SiteLayout
+  title="Roadmap"
+  description="What is shipped in Cynario, what has been proven, what comes next, and what remains an optional-service horizon."
+  active="roadmap"
+>
+  <section class="relative overflow-hidden border-b border-border">
+    <div
+      class="pointer-events-none absolute inset-0"
+      style="background: radial-gradient(680px 320px at 50% -16%, rgb(var(--accent) / 0.12), transparent 60%);"
+    >
+    </div>
+    <div class="relative mx-auto max-w-6xl px-5 py-16 text-center sm:py-20">
+      <span
+        class="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent-strong"
+      >
+        Solo project with a public roadmap
+      </span>
+      <h1
+        class="mx-auto mt-4 max-w-[20ch] text-4xl font-bold leading-[1.06] tracking-tight text-fg sm:text-5xl"
+      >
+        Where Cynario is headed.
+      </h1>
+      <p class="mx-auto mt-5 max-w-[65ch] text-lg leading-relaxed text-fg-muted">
+        Cynario builds and plays branching scenarios in six Scene Modes (Decision, Slides, Quiz,
+        Video, Image, and Custom) right in your browser, with no accounts and no server holding your
+        work. Here is what it does today, what still needs proof, and what comes next.
+      </p>
+    </div>
+  </section>
+
+  <section class="border-b border-border bg-surface/20" aria-labelledby="recently-shipped">
+    <div class="mx-auto max-w-6xl px-5 py-10 sm:py-12">
+      <div class="mx-auto max-w-[1010px]">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+              Recently shipped
+            </p>
+            <h2 id="recently-shipped" class="mt-2 text-2xl font-semibold tracking-tight text-fg">
+              Latest changes
+            </h2>
+          </div>
+          <a
+            href="/whats-new"
+            class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-accent-strong underline-offset-2 hover:underline"
+            >See all changes
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              class="h-4 w-4"><Fragment set:html={I.arrow} /></svg
+            ></a
+          >
+        </div>
+        <ul class="mt-6 grid gap-5 md:grid-cols-3">
+          {
+            recent.map((entry) => (
+              <li class="flex min-w-0 gap-3">
+                <span class="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-accent/10 text-accent-strong">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    class="h-[18px] w-[18px]"
+                  >
+                    <Fragment set:html={WHATS_NEW_AREA_ICONS[entry.area]} />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="flex flex-wrap gap-x-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-faint">
+                    <span>{WHATS_NEW_AREA_LABELS[entry.area]}</span>
+                    <time datetime={entry.date}>
+                      {shortDate.format(new Date(`${entry.date}T00:00:00Z`))}
+                    </time>
+                  </p>
+                  <h3 class="mt-0.5 text-[15px] font-semibold leading-snug text-fg">
+                    {entry.title}
+                  </h3>
+                  <p class="mt-1 text-[13px] leading-relaxed text-fg-muted">
+                    <FeatureCopy copy={entry.summary} />
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-b border-border">
+    <div class="mx-auto max-w-6xl px-5 py-14 sm:py-16">
+      <div class="mx-auto max-w-[1010px]">
+        <div class="max-w-[650px]">
+          <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">Today</p>
+          <h2 class="mt-2 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+            What Cynario does now
+          </h2>
+          <p class="mt-3 text-[14px] leading-relaxed text-fg-muted">
+            Each card also says what is not proven yet, so shipped never quietly means finished.
+          </p>
+        </div>
+
+        <div class="mt-8 grid gap-4 lg:grid-cols-3">
+          {
+            releaseCards.map((card) => (
+              <article class="flex min-w-0 flex-col rounded-2xl border border-border bg-surface/50 p-5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-faint">
+                      {card.eyebrow}
+                    </p>
+                    <h3 class="mt-1.5 text-lg font-semibold text-fg">{card.title}</h3>
+                  </div>
+                  <span class="flex h-9 w-9 flex-none items-center justify-center rounded-xl border border-accent/30 bg-accent/10 text-accent-strong">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      class="h-[18px] w-[18px]"
+                    >
+                      <Fragment set:html={I[card.icon]} />
+                    </svg>
+                  </span>
+                </div>
+                <p class="mt-4 text-[13.5px] leading-relaxed text-fg-muted">
+                  <FeatureCopy copy={card.copy} />
+                </p>
+                <div class="mt-5 border-t border-border pt-4">
+                  <p class="text-xs font-semibold text-success">{card.status}</p>
+                  <p class="mt-1.5 text-[12.5px] leading-relaxed text-fg-faint">{card.boundary}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-b border-border bg-surface/20">
+    <div class="mx-auto max-w-6xl px-5 py-14 sm:py-16">
+      <div class="mx-auto max-w-[1010px]">
+        <div class="max-w-[650px]">
+          <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+            Sequence from here
+          </p>
+          <h2 class="mt-2 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+            Prove it, then go deeper
+          </h2>
+        </div>
+
+        <div class="mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {
+            sequence.map((column) => (
+              <article class="min-w-0 rounded-2xl border border-border bg-surface/50 p-4 pb-[18px]">
+                <div class="flex items-start gap-2.5">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    class={`mt-0.5 h-[16px] w-[16px] flex-none ${column.tone}`}
+                  >
+                    <Fragment set:html={I[column.icon]} />
+                  </svg>
+                  <div class="min-w-0">
+                    <p class="text-[13px] font-bold text-fg">{column.heading}</p>
+                    <p class="mt-0.5 text-[11.5px] font-medium leading-snug text-fg-faint">
+                      {column.label}
+                    </p>
+                  </div>
+                </div>
+                <ul class="mt-4 flex flex-col gap-3">
+                  {column.items.map((item) => (
+                    <li class="flex gap-2.5 text-[12.5px] leading-snug text-fg-muted">
+                      <span class="mt-[0.45em] h-1.5 w-1.5 flex-none rounded-full bg-border" />
+                      <span>
+                        <FeatureCopy copy={item} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-b border-border">
+    <div class="mx-auto max-w-6xl px-5 py-12">
+      <div
+        class="mx-auto mb-4 max-w-[1010px] rounded-2xl border border-border bg-surface/35 p-5 sm:p-6"
+      >
+        <p class="text-xs font-semibold uppercase tracking-wider text-fg-faint">
+          Future content kinds
+        </p>
+        <h2 class="mt-2 text-lg font-semibold text-fg">Knowledge Apps are not implemented</h2>
+        <p class="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
+          The learning-package boundary reserves an extension seam, but Scenario is the only
+          implemented content kind today. Unknown kinds fail visibly; a Knowledge App model,
+          authoring experience, runtime, storage/import path, Marketplace entity, and exporter
+          remain future work.
+        </p>
+      </div>
+      <div
+        class="mx-auto grid max-w-[1010px] gap-4 rounded-2xl border border-border bg-surface/50 p-5 sm:grid-cols-2 sm:p-6"
+      >
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-success">Proven locally</p>
+          <h2 id="scorm-validation" class="mt-2 scroll-mt-20 text-lg font-semibold text-fg">
+            SCORM package and runtime conformance
+          </h2>
+          <p class="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
+            Deterministic packaging, internal XML/ZIP validation, browser emulator journeys, and the
+            exact 4,095 / 4,096 accepted and 4,097 refused resume boundary are reproducible.
+          </p>
+        </div>
+        <div class="border-t border-border pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+          <p class="text-xs font-semibold uppercase tracking-wider text-fg-faint">Still open</p>
+          <h2 class="mt-2 text-lg font-semibold text-fg">External LMS compatibility</h2>
+          <p class="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
+            We’ve successfully imported an earlier SCORM 1.2 package into an LMS. We haven’t tested
+            every platform. Try a sample Scenario in yours and
+            <a class="underline" href="https://github.com/cybersader/cynario/issues"
+              >report your results</a
+            >. Include the LMS version and whether launch, resume, completion and scoring worked.
+            Leave out learner data and private content.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-surface/25">
+    <div class="mx-auto max-w-6xl px-5 py-12">
+      <div class="mx-auto max-w-[1010px] rounded-2xl border border-border bg-surface/50 p-5 sm:p-6">
+        <p class="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+          Project participation
+        </p>
+        <h2 class="mt-3 text-xl font-semibold text-fg">A solo project with a public roadmap</h2>
+        <p class="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
+          Cynario is a solo project for now. This page shows what is planned and what has shipped.
+          You can already
+          <a
+            href={buildIssueUrl('bug')}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-accent-strong hover:underline">report a bug</a
+          >,
+          <a
+            href={buildIssueUrl('feature')}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-accent-strong hover:underline">request a feature</a
+          >
+          or
+          <a
+            href="https://github.com/cybersader/cynario/discussions"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-accent-strong hover:underline">start a discussion</a
+          >
+          on GitHub. Ways to contribute code and example scenarios will open later.
+        </p>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

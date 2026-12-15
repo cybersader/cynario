@@ -1,0 +1,25 @@
+{
+  "format": "cynario-scorm12-runtime/1",
+  "runtimeVersion": "0.9.0-beta.1",
+  "index": "index.html",
+  "runtime": [
+    "runtime/entry-4d0ce7a4.js",
+    "runtime/slides-controlled-4b4e994634c3.js",
+    "runtime/slides-deck-f5a00f1f8286.css",
+    "runtime/slides-fonts-5a879ec7a9f2.css",
+    "runtime/slides-frame-fit-dda0a94b0aea.js",
+    "runtime/slides-frame-keys-930d5e3aea61.js",
+    "runtime/slides-initialize-522ef1618549.js",
+    "runtime/slides-reveal-3fb84c30d2e6.js",
+    "runtime/slides-reveal-style-64e6203ee204.css",
+    "runtime/slides-surface-e19fc7aabc37.css",
+    "runtime/slides-system-fonts-f639280a967b.css",
+    "runtime/slides-theme-black-0b3b5c396ec1.css",
+    "runtime/slides-theme-briefing-v1-901e26664fcd.css",
+    "runtime/slides-theme-league-a314c7ea9dc7.css",
+    "runtime/slides-theme-night-86c31f86aa4e.css",
+    "runtime/slides-theme-simple-8ecdd9743dca.css",
+    "runtime/slides-theme-white-503f764ac2aa.css",
+    "runtime/styles-ddaf4221.css"
+  ]
+}

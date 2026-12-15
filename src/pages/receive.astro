@@ -1,0 +1,18 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import HandoffReceiver from '@/components/HandoffReceiver.svelte';
+---
+
+<SiteLayout
+  title="Receive a scenario copy"
+  description="Receive a private copy of a Cynario scenario from another device."
+>
+  <script is:inline>
+    // Capture the bearer code in memory and strip it before the island loads.
+    window.__cynarioHandoffFragment = window.location.hash;
+    if (window.location.hash) {
+      history.replaceState(history.state, '', window.location.pathname + window.location.search);
+    }
+  </script>
+  <HandoffReceiver client:only="svelte" />
+</SiteLayout>

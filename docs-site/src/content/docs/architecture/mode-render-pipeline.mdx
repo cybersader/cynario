@@ -1,0 +1,327 @@
+---
+title: Mode ⊥ Render Pipeline
+description: "The architecture behind the authoring Modes: how many Modes map onto one render pipeline, plus the registries, constructs, transitions, and lenses."
+sidebar:
+  order: 7
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+The Scene editor separates two axes that are easy to conflate. Getting them apart
+is the whole architecture.
+
+- **Authoring Mode**: the projection an author works in (Decision, Slides, Quiz,
+  Video, Image, Custom). It owns the workspace, the Mode bar, fit-checking, and which
+  affordances are pre-wired. See [Authoring Modes](../authoring-modes/).
+- **Render Pipeline**: how the shared Scene substrate becomes a rendered view plus
+  its runtime affordances. It is keyed _independently_ of the Mode.
+
+<Aside type="note" title="Design decision">
+  **Mode ⊥ Pipeline** (adopted 2026-07-06). Many Modes map onto one pipeline: Decision, Quiz,
+  and Custom all render through `default`; only Slides, Video, and Image diverge. A Mode references
+  a pipeline by id; it earns a bespoke one only when it genuinely renders differently.
+</Aside>
+
+## Many Modes, one pipeline
+
+<figure>
+  <svg
+    viewBox="0 0 760 350"
+    role="img"
+    aria-labelledby="mrp-title"
+    style="width:100%;height:auto;font-family:var(--sl-font);color:var(--sl-color-white)"
+  >
+    <title id="mrp-title">
+      Authoring Modes map onto render pipelines, which name an affordance surface
+    </title>
+    <defs>
+      <marker
+        id="mrp-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto-start-reverse"
+      >
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+      </marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <g>
+        <rect x="10" y="20" width="120" height="34" rx="17" />
+        <rect x="10" y="66" width="120" height="34" rx="17" />
+        <rect x="10" y="112" width="120" height="34" rx="17" />
+        <rect x="10" y="176" width="120" height="34" rx="17" />
+        <rect x="10" y="230" width="120" height="34" rx="17" />
+        <rect x="10" y="284" width="120" height="34" rx="17" />
+      </g>
+      <rect x="330" y="60" width="150" height="48" rx="8" />
+      <rect x="330" y="152" width="150" height="48" rx="8" />
+      <rect x="330" y="220" width="150" height="48" rx="8" />
+      <rect x="330" y="284" width="150" height="48" rx="8" />
+      <rect x="600" y="130" width="150" height="48" rx="8" />
+      <path d="M130,37 C240,37 240,84 330,84" marker-end="url(#mrp-arrow)" />
+      <path d="M130,83 C240,83 240,84 330,84" marker-end="url(#mrp-arrow)" />
+      <path d="M130,129 C240,129 240,84 330,84" marker-end="url(#mrp-arrow)" />
+      <path d="M130,193 C240,193 240,176 330,176" marker-end="url(#mrp-arrow)" />
+      <path d="M130,247 C240,247 240,244 330,244" marker-end="url(#mrp-arrow)" />
+      <path d="M130,301 C240,301 240,308 330,308" marker-end="url(#mrp-arrow)" />
+      <path d="M480,84 C560,84 560,154 600,154" marker-end="url(#mrp-arrow)" />
+      <path d="M480,176 C540,176 560,154 600,154" marker-end="url(#mrp-arrow)" />
+      <path d="M480,244 C560,244 560,154 600,154" marker-end="url(#mrp-arrow)" />
+      <path d="M480,308 C570,308 570,154 600,154" marker-end="url(#mrp-arrow)" />
+    </g>
+    <g fill="currentColor" font-size="13" text-anchor="middle">
+      <text x="70" y="42">
+        Decision
+      </text>
+      <text x="70" y="88">
+        Quiz
+      </text>
+      <text x="70" y="134">
+        Custom
+      </text>
+      <text x="70" y="198">
+        Slides
+      </text>
+      <text x="70" y="252">
+        Video
+      </text>
+      <text x="70" y="306">
+        Image
+      </text>
+      <text x="405" y="82" font-weight="600">
+        default
+      </text>
+      <text x="405" y="97" font-size="10">
+        markup body
+      </text>
+      <text x="405" y="174" font-weight="600">
+        slides
+      </text>
+      <text x="405" y="189" font-size="10">
+        SlidesNG deck
+      </text>
+      <text x="405" y="242" font-weight="600">
+        video
+      </text>
+      <text x="405" y="257" font-size="10">
+        video stage
+      </text>
+      <text x="405" y="306" font-weight="600">
+        image
+      </text>
+      <text x="405" y="321" font-size="10">
+        still-image stage
+      </text>
+      <text x="675" y="152" font-weight="600">
+        standard
+      </text>
+      <text x="675" y="167" font-size="10">
+        affordances
+      </text>
+    </g>
+    <g fill="currentColor" font-size="11" text-anchor="middle" opacity="0.7">
+      <text x="70" y="12">
+        Authoring Mode
+      </text>
+      <text x="405" y="45">
+        Render Pipeline
+      </text>
+      <text x="675" y="118">
+        Affordance surface
+      </text>
+    </g>
+  </svg>
+  <figcaption>
+    Authoring Mode → Render Pipeline → affordance surface. All four shipped pipelines name the same{' '}
+    <code>standard</code> surface today; <code>none</code> is reserved for a future self-navigating
+    pipeline.
+  </figcaption>
+</figure>
+
+The render path is Mode-agnostic up to the mount:
+`content → applyTemplate (bindings) → renderMarkup(engine) → sanitize → mount`.
+`pipelineForNode(node)` is the single selector that both the player and the preview
+consult, so they never diverge: a node's persisted Mode names its pipeline, and
+the pipeline names the body renderer and affordance surface.
+
+## The registries and where they live
+
+Every registry mirrors the markup-engine registry shape (`src/lib/markup/parser.ts`):
+a closed id union, an entry interface, an ordered table, and a `getX(id)` resolver
+with a fail-safe fallback. They are co-located under `scene-editor/airy/` so
+"add a Mode / add a pipeline / add a block / add a lens" are one neighborhood.
+
+| Registry                        | Owns                                                                                   | Lives in                          |
+| ------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------- |
+| `MODE_REGISTRY`                 | The authoring Modes (label, intent, shape, fit-check, pipeline id, contributed lenses) | `airy/modes.ts`                   |
+| `RENDER_PIPELINES`              | How a node body renders + which affordance surface it uses                             | `airy/renderPipeline.ts`          |
+| `AUTHORING_CONSTRUCTS`          | How a contributor _inserts_ a block (label, blurb, snippet)                            | `airy/constructs.ts`              |
+| `LENSES` / `CONTRIBUTED_LENSES` | The right-rail lens strip (base + mode-contributed)                                    | `airy/sceneLenses.ts`             |
+| `TRANSITIONS`                   | The mode-to-mode conversion resolvers                                                  | `scene-editor/modeTransitions.ts` |
+
+`MODE_REGISTRY` _references_ a pipeline id; `RENDER_PIPELINES` resolves it. That
+reference is the whole coupling: a Mode entry stays a small authoring definition,
+and the render fork lives in exactly one registered place.
+
+## Render pipelines
+
+A pipeline says _which body renderer_ and _which affordance surface_ a node uses.
+
+| Pipeline  | Body renderer                              | Affordance surface | Used by                |
+| --------- | ------------------------------------------ | ------------------ | ---------------------- |
+| `default` | `markup` → sanitized HTML → `<Markdown>`   | `standard`         | Decision, Quiz, Custom |
+| `slides`  | `slides` → reveal.js deck → `<SlidesView>` | `standard`         | Slides                 |
+| `video`   | `video` → the interactive video stage      | `standard`         | Video                  |
+| `image`   | `image` → the passive still-image stage    | `standard`         | Image                  |
+
+All four name the `standard` affordance surface: the choice / input / continue /
+outcome chain (`StandardAffordances`), mounted live by the player and inert by the
+preview. Even Slides uses it: its _Continue_ is the only way to advance the deck.
+The `none` surface is reserved for a future self-navigating pipeline; it exists as
+the divergence hook, not a live difference.
+
+## Blocks: the two faces
+
+:::note
+**Vocabulary:** author-facing surfaces (the Insert-block menu, this guide) say
+**blocks** (internally: constructs: the code identifiers `AUTHORING_CONSTRUCTS` /
+`STATIC_CONSTRUCTS` keep their names).
+:::
+
+A **block** is a thing you place _in the content_ (a Markdoc tag or placement
+marker), the render pipeline renders and hydrates it, and the authoring Mode gives
+you the way to insert it. Blocks live in the same substrate as logic (`{% if %}`
+chips) and choices (`[label](choice:id)` markers), not off to the side as inspector
+node data.
+
+The whole model is one sentence:
+
+> **You place markup blocks in the content; what a block _shows_ is edited where it
+> sits; what a block _does_ is edited in the lens that owns that kind of doing.**
+
+Every block has up to **two faces** ([taxonomy →](../authoring-model/)):
+
+| Face                    | What it is                                                                            | Where it's authored                                    |
+| ----------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **Shows** (render)      | what it renders in preview/player: a styled box, option cards, a link, a video stage | **the center**: the markup, where the block is placed |
+| **Does** (logic/action) | what it does to the world: routes, captures into memory, gates content, reads state  | **the rail**: the lens that owns that kind of doing   |
+
+A block can be a **render block** (shows-only), a **logic block** (does-mostly), or
+**both**: the interesting ones are both. "Logic block" and "render block" are ends
+of one spectrum, not separate systems: a logic block may grow a shows face, and a
+presentational block stays does-less. Today's inventory, mapped:
+
+| Block                                         | Shows                  | Does                | Does-face lens                                       |
+| --------------------------------------------- | ---------------------- | ------------------- | ---------------------------------------------------- |
+| Callout / Card                                | a styled box           | N/A                   |: |
+| Choice `[label](choice:id)`                   | a link / pill          | routes              | **Paths**                                            |
+| Capture / Multiple choice `[label](input:id)` | a field / option cards | captures → variable | **Rules** (behaviour), row in **Paths** (placement) |
+| Logic `{% if %}`                              | its children, gated    | gates content       | **Rules**                                            |
+| Binding `{% $var %}`                          | live text              | reads memory        | **Reads**                                            |
+| (Video / Image) region / hotspot              | the stage overlay      | routes / captures   | **Regions**                                          |
+
+This is why the base lens rail needs no new members: **Paths, Rules, Reads are
+exactly the does-face authoring surfaces** (routing, effects/capture/gating,
+reads). Clicking a block's chip in the center is the bridge to its does-face in the
+rail.
+
+Two classes fall out of the sanitize boundary (interactive HTML is stripped
+fail-closed: `input` / `button` / `form` are forbidden tags):
+
+- **Static / presentational** (callout, card): the Markdoc tag renders directly to
+  styled, sanitize-safe HTML. No hydration.
+- **Interactive** (multiple-choice, capture field, video hotspots): the tag or
+  marker renders a sanitize-safe **placeholder** (an inert element carrying escaped
+  `data-*`) that the trusted app **hydrates** into the real component. This is the
+  shipped choice-marker pattern generalized: `[label](choice:id)` and
+  `[label](input:id)` are placement markers referencing inspector-authored, trusted
+  node data, so untrusted content can never name its own write target.
+
+The authoring registry (`AUTHORING_CONSTRUCTS`) owns _insertion_; the render
+registry (`src/lib/markup/constructs.ts`) owns _how the tag renders to safe HTML_.
+Adding a block is a two-step contribution: a render entry, then an authoring entry.
+
+### The Insert-block menu
+
+Every block reaches the markup through **one consolidated "Insert block" menu** on
+the markup toolbar (the old callout / choice / logic popovers collapsed into it).
+It groups blocks by relevance, names each by _what it is_, and carries a quiet
+`shows X; does Y` hint on every row: the two faces, in plain words:
+
+- **For this mode**: the mode-affine one-click blocks. Quiz and Decision headline
+  _Multiple choice_ here; Slides contributes none, so the group is hidden.
+- **Everywhere**: universal blocks: _Capture field_, _Callout_, _Card_, and the
+  _Logic_ presets (which open the guided builder in the right rail).
+- **Place in this scene**. Drop an _existing_ choice or capture inline. The marker
+  only relocates where the trusted, inspector-authored element renders; it carries
+  no config.
+
+Mode affinity is data-driven (`CAPTURE_BLOCKS` / `captureBlocksForMode` beside
+`AUTHORING_CONSTRUCTS`), so "which blocks does this Mode headline?" is a registry
+lookup, not a hardcoded toolbar branch. A one-click block like _Multiple choice_
+composes `addPlacedInput`: it mints the capture **and** auto-places its marker as
+one undoable step.
+
+## Mode transitions
+
+`modeFit` (the fit oracle) answers "can this Scene be authored in Mode X _as-is_,
+with zero change?" The **conversion engine** (`modeTransitions.ts`) layers on top,
+adding the middle ground the bare oracle can't express: a pair where a small,
+honest, data-preserving conversion makes the switch safe even though the shapes
+don't match byte-for-byte.
+
+Every `from → to` switch resolves to one of three outcomes:
+
+| Outcome    | Meaning                                                                                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lossless` | `to` already fits: a plain Mode switch, nothing changes.                                                                                                |
+| `convert`  | Doesn't fit as-is, but a declared conversion makes it safe; the author is told what happens (`describe`) and the patch (`convert`) applies in one write. |
+| `blocked`  | No fit and no declared conversion: the oracle's honest reason is shown.                                                                                 |
+
+**The dev contract:** `TRANSITIONS` is keyed `${from}->${to}`. A resolver returns a
+`ModeTransition` to override, or `null` to defer to the default (fit ⇒ lossless,
+else blocked). A Mode added with no entry and no fit is **blocked**: the safe
+default, so you never have to remember to block a pair. Conversions must be minimal
+and reversible; a `convert` that returns `{}` (a pure Mode switch leaning on
+existing fail-safe degradation) is preferred over one that mutates data. For
+example, `video->decision` degrades region hotspots to plain buttons and keeps the
+prompt: curing the Decision→Video→Decision one-way trap.
+
+## Lenses
+
+The right-rail **lens strip** is a set of views over the one Scene substrate,
+registered like the pipelines. It is where every block's **does-face** is authored
+(see [Blocks: the two faces](#blocks-the-two-faces)). The base lenses are
+universal across every Mode, one per kind of _doing_:
+
+| Lens      | Owns the _doing_         | Shows                                                                                                                                  |
+| --------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Paths** | routing                  | Where each choice leads: targets, guard/effect summaries. Also lists **captures** as rows (label, placement tie, `captures → var`). |
+| **Rules** | effects, capture, gating | When things happen: the arrive/leave (WHEN/IF/DO) lifecycle, and each capture's behaviour as a `DO capture → var` effect.             |
+| **Reads** | reads                    | What this Scene reads from state.                                                                                                      |
+
+The center stays **pure markup**: the old below-markup Paths and Inputs sections
+are retired. A **capture** (player input) is split across its two faces: its
+placement tie and label are a **row in Paths** (like any placed element), while its
+behaviour (the variable, type, validation) is a **capture-effect in Rules**
+(`DO capture → var`). "Capture" is the settled vocabulary throughout (rows read
+`captures → var`; Rules reads `DO capture → var`).
+
+Each Mode declares a **`defaultLens`**: the tab a Scene lands on when it opens
+(Decision/Quiz → Paths; Slides/Custom → Rules; Video and Image → Regions). A Mode may also
+**contribute** extra lenses for its own constructs, appended to the base strip
+(`ModeEntry.lenses` → `resolveLenses`). Video and Image contribute the **Regions** lens:
+the region browser (for Video also windows, colors, start-at, reveal/label) that the stage's
+drawing feeds. This is the same registered-not-hardcoded discipline as pipelines
+and constructs: the base set stays universal, contributed lenses are the per-Mode
+escape hatch.
+
+## See also
+
+- [Authoring Modes](../authoring-modes/): the shipped Modes shown in practice.
+- [Logic & Effects](../logic-and-effects/): the WHEN/IF/DO model behind the Rules lens.
+- [Determinism & Security](../determinism-and-security/): the sanitize boundary
+  constructs are built around.

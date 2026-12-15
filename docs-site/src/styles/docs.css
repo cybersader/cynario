@@ -1,0 +1,1269 @@
+/*
+ * Cynario docs theme layer.
+ *
+ * Loads AFTER starlight-theme-flexoki (flexoki appends user customCss last),
+ * and is UNLAYERED, so it wins the cascade over flexoki's @layer rules without
+ * needing !important. Two jobs:
+ *   1. Re-brand the accent from flexoki's muted cyan to the product's cyan
+ *      (#0d96e9) so the docs feel like Cynario.
+ *   2. Provide the reusable design primitives the landing + walkthrough pages
+ *      consume (entry cards, stepped walkthrough, scroll-reveal, rhythm).
+ *
+ * No external fonts or assets — air-gap safe. Both themes are first-class.
+ */
+
+/* ── 1. Brand accent (product cyan #0d96e9) ─────────────────────────────── */
+
+:root,
+::backdrop {
+  /* dark is the product's canonical surface */
+  --sl-color-accent-low: #0a2f49;
+  --sl-color-accent: #1f9ee8;
+  --sl-color-accent-high: #7cc9f6;
+  --sl-color-text-accent: #5cbdf3;
+  --sl-color-bg-accent: #0d96e9;
+
+  /* product token echoes for our own components */
+  --cyn-accent: #0d96e9;
+  --cyn-accent-strong: #38b0f0;
+  --cyn-radius: 0.875rem;
+  --cyn-ring: 0 0 0 1px color-mix(in srgb, var(--sl-color-accent) 22%, transparent);
+}
+
+:root[data-theme='light'],
+[data-theme='light'] ::backdrop {
+  --sl-color-accent-low: #e6f4fd;
+  --sl-color-accent: #0b78c4;
+  --sl-color-accent-high: #0b78c4;
+  --sl-color-text-accent: #0b6fb8;
+  --sl-color-bg-accent: #0d96e9;
+  --cyn-accent-strong: #0b78c4;
+}
+
+/* ── 2. Typographic rhythm ──────────────────────────────────────────────── */
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+h1.hero-title {
+  letter-spacing: -0.018em;
+}
+
+/* a touch more air between major content blocks */
+.sl-markdown-content :is(h2) {
+  margin-top: 2.4rem;
+}
+
+/* accented, no-underline links that underline on hover (product feel) */
+.sl-markdown-content a:not(:where(.not-content *)) {
+  text-decoration-color: color-mix(in srgb, var(--sl-color-text-accent) 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+/* ── 3. Landing: hero (brands Starlight's native splash hero) ────────────── */
+
+/* a soft brand glow behind the hero band */
+[data-has-hero] .hero {
+  position: relative;
+  /* the glow below bleeds -20% past each side on purpose; clip it so that
+   * bleed never forces horizontal scroll on narrow (mobile) viewports. */
+  overflow-x: hidden;
+}
+[data-has-hero] .hero::before {
+  content: '';
+  position: absolute;
+  inset: -6rem -20% auto -20%;
+  height: 26rem;
+  background: radial-gradient(
+    640px 300px at 50% 0%,
+    color-mix(in srgb, var(--cyn-accent) 16%, transparent),
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+[data-has-hero] .hero h1 {
+  font-size: clamp(2rem, 1.2rem + 3.2vw, 3.15rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+[data-has-hero] .hero .hero-html img,
+[data-has-hero] .hero .hero-html svg {
+  filter: drop-shadow(0 10px 30px color-mix(in srgb, var(--cyn-accent) 32%, transparent));
+}
+/* tagline holds the badge + lead line (rendered as HTML) */
+.cyn-badge {
+  display: inline-block;
+  border: 1px solid color-mix(in srgb, var(--sl-color-accent) 40%, transparent);
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+  border-radius: 999px;
+  padding: 0.28rem 0.85rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.cyn-hero-lead {
+  display: block;
+  line-height: 1.6;
+}
+
+/* ── 4. Landing: entry-card grid ────────────────────────────────────────── */
+
+.cyn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 1.75rem 0;
+}
+.cyn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: var(--cyn-radius);
+  background: color-mix(in srgb, var(--sl-color-gray-6) 55%, transparent);
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    transform 0.16s ease;
+}
+.cyn-card:hover {
+  border-color: color-mix(in srgb, var(--sl-color-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--sl-color-accent) 7%, transparent);
+  transform: translateY(-2px);
+}
+.cyn-card__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.7rem;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+}
+.cyn-card__icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+.cyn-card__title {
+  font-size: 1.02rem;
+  font-weight: 650;
+  color: var(--sl-color-white);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.cyn-card__title .arrow {
+  transition: transform 0.16s ease;
+  color: var(--sl-color-text-accent);
+}
+.cyn-card:hover .cyn-card__title .arrow {
+  transform: translateX(3px);
+}
+.cyn-card__desc {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--sl-color-gray-3);
+  margin: 0;
+}
+.cyn-card__kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-color-text-accent);
+}
+
+/* landing section eyebrow */
+.cyn-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-text-accent);
+  margin: 2.5rem 0 0.15rem;
+}
+
+/* ── 4b. Landing: task-first journey cards ──────────────────────────────── */
+
+/* Fewer, bigger tiles than the old card grid — each previews the actual
+ * goal → steps → verify journey instead of a one-line category blurb, so
+ * a visitor knows what they're getting into before they click in. */
+.cyn-journeys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.1rem;
+  margin: 1.75rem 0;
+}
+.cyn-journey {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.4rem 1.4rem 1.5rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: var(--cyn-radius);
+  background: color-mix(in srgb, var(--sl-color-gray-6) 55%, transparent);
+  text-decoration: none;
+  color: inherit;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    transform 0.16s ease;
+}
+.cyn-journey:hover {
+  border-color: color-mix(in srgb, var(--sl-color-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--sl-color-accent) 7%, transparent);
+  transform: translateY(-2px);
+}
+.cyn-journey__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.cyn-journey__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 0.7rem;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+}
+.cyn-journey__icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+.cyn-journey__verb {
+  font-size: 1.05rem;
+  font-weight: 680;
+  color: var(--sl-color-white);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  line-height: 1.3;
+}
+.cyn-journey__verb .arrow {
+  transition: transform 0.16s ease;
+  color: var(--sl-color-text-accent);
+  flex: none;
+}
+.cyn-journey:hover .cyn-journey__verb .arrow {
+  transform: translateX(3px);
+}
+.cyn-journey__goal {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--sl-color-gray-2);
+}
+.cyn-journey__steps {
+  margin: 0.15rem 0 0;
+  padding-left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.cyn-journey__steps li {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--sl-color-gray-3);
+  padding-left: 0.15rem;
+}
+.cyn-journey__steps li::marker {
+  font-weight: 700;
+  color: var(--sl-color-text-accent);
+}
+.cyn-journey__steps li:last-child {
+  color: var(--sl-color-gray-1);
+  font-weight: 560;
+}
+.cyn-journey__steps li:last-child::marker {
+  color: #2f9e6b;
+}
+
+/* ── 4c. Page anatomy: goal / what-you-need / verify ────────────────────── */
+
+/* GuideGoal — the one-line "here's what you'll have" lede under the H1. */
+.cyn-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 1.6rem;
+  padding: 0.9rem 1.1rem;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--sl-color-white);
+  background: var(--sl-color-accent-low);
+  border: 1px solid color-mix(in srgb, var(--sl-color-accent) 30%, transparent);
+  border-left: 3px solid var(--cyn-accent);
+  border-radius: 0.6rem;
+}
+.cyn-goal__label {
+  flex: none;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-text-accent);
+  background: color-mix(in srgb, var(--cyn-accent) 20%, transparent);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+}
+
+/* WhatYouNeed — the compact prerequisite checklist. */
+.cyn-needs {
+  margin: 0 0 1.6rem;
+  padding: 1rem 1.2rem 1.1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: var(--cyn-radius);
+  background: color-mix(in srgb, var(--sl-color-gray-6) 45%, transparent);
+}
+.cyn-needs__label {
+  margin: 0 0 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+.cyn-needs ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.cyn-needs li {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--sl-color-gray-1);
+}
+.cyn-needs li::marker {
+  color: var(--sl-color-text-accent);
+}
+
+/* VerifyBlock — the closing "here's how you know it worked" callout. */
+.cyn-verify {
+  margin: 1.8rem 0;
+  padding: 1.1rem 1.3rem 1.2rem;
+  border: 1px solid color-mix(in srgb, #2f9e6b 38%, transparent);
+  border-radius: var(--cyn-radius);
+  background: color-mix(in srgb, #2f9e6b 8%, transparent);
+}
+.cyn-verify__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #2f9e6b;
+}
+:root[data-theme='dark'] .cyn-verify__title {
+  color: #5fd39c;
+}
+.cyn-verify__title svg {
+  flex: none;
+}
+.cyn-verify__body {
+  color: var(--sl-color-gray-1);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.cyn-verify__body > :first-child {
+  margin-top: 0;
+}
+.cyn-verify__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* ── 5. Flagship walkthrough (stepped scenes) ───────────────────────────── */
+
+.wt {
+  margin: 2rem 0;
+  counter-reset: wt;
+}
+.wt-step {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  gap: 0 1rem;
+  padding-bottom: 2.5rem;
+  position: relative;
+}
+/* the connecting spine */
+.wt-step::before {
+  content: '';
+  position: absolute;
+  left: 1.1rem;
+  top: 2.6rem;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--sl-color-accent) 45%, transparent),
+    transparent
+  );
+}
+.wt-step:last-child {
+  padding-bottom: 0.5rem;
+}
+.wt-step:last-child::before {
+  display: none;
+}
+.wt-step__num {
+  counter-increment: wt;
+  grid-row: 1 / span 2;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+  background: var(--cyn-accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--cyn-accent) 40%, transparent);
+  z-index: 1;
+}
+.wt-step__num::before {
+  content: counter(wt);
+}
+.wt-step__head {
+  align-self: center;
+  font-size: 1.15rem;
+  font-weight: 680;
+  color: var(--sl-color-white);
+  margin: 0;
+  min-height: 2.2rem;
+  display: flex;
+  align-items: center;
+  /* grid item in the 1fr track — without this, a long unbroken title can
+   * force the track (and the whole page) wider than the viewport. */
+  min-width: 0;
+}
+.wt-step__body {
+  grid-column: 2;
+  /* same fix: a code block or long URL inside must not force this 1fr
+   * track past the viewport — its own overflow-x should scroll instead. */
+  min-width: 0;
+}
+.wt-step__body > p:first-child {
+  margin-top: 0.4rem;
+}
+.wt-step__body p {
+  color: var(--sl-color-gray-2);
+  line-height: 1.62;
+}
+.wt-figure {
+  margin: 0.9rem 0 0;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: var(--cyn-radius);
+  overflow: hidden;
+  background: var(--sl-color-gray-6);
+  box-shadow: var(--sl-shadow-md);
+}
+.wt-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.wt-figure figcaption {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--sl-color-gray-3);
+  border-top: 1px solid var(--sl-color-gray-5);
+  background: color-mix(in srgb, var(--sl-color-gray-6) 60%, transparent);
+}
+.wt-figure figcaption b {
+  color: var(--sl-color-text-accent);
+  font-weight: 650;
+}
+
+/* ── 6. Scroll-reveal (motion, tasteful; reduced-motion safe) ───────────── */
+
+/* Hidden state is gated behind `:root[data-reveal]`, which the head script sets
+ * only when JS is live and motion is allowed. So no-JS and reduced-motion users
+ * always see fully-visible content — the animation is pure enhancement. */
+:root[data-reveal] .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+  will-change: opacity, transform;
+}
+:root[data-reveal] .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cyn-card:hover {
+    transform: none;
+  }
+}
+
+/* ── 7. Roadmap page (phase spine, era cards, status pills) ────────────── */
+
+/* Status pill — one vocabulary for "how real is this?" */
+.rm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.26rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  line-height: 1;
+}
+.rm-pill::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+  flex: none;
+}
+.rm-pill--shipped {
+  color: #2f9e6b;
+  background: color-mix(in srgb, #2f9e6b 13%, transparent);
+  border-color: color-mix(in srgb, #2f9e6b 32%, transparent);
+}
+.rm-pill--now {
+  color: var(--sl-color-text-accent);
+  background: var(--sl-color-accent-low);
+  border-color: color-mix(in srgb, var(--sl-color-accent) 38%, transparent);
+}
+.rm-pill--next {
+  color: #c1863a;
+  background: color-mix(in srgb, #c1863a 13%, transparent);
+  border-color: color-mix(in srgb, #c1863a 32%, transparent);
+}
+.rm-pill--designed {
+  color: #8a7ff0;
+  background: color-mix(in srgb, #8a7ff0 14%, transparent);
+  border-color: color-mix(in srgb, #8a7ff0 34%, transparent);
+}
+.rm-pill--exploring {
+  color: var(--sl-color-gray-2);
+  background: color-mix(in srgb, var(--sl-color-gray-3) 12%, transparent);
+  border-color: var(--sl-color-gray-5);
+}
+:root[data-theme='dark'] .rm-pill--shipped {
+  color: #5fd39c;
+}
+:root[data-theme='dark'] .rm-pill--next {
+  color: #e0a75a;
+}
+:root[data-theme='dark'] .rm-pill--designed {
+  color: #ada2f7;
+}
+
+/* Header (hero-driven; a little extra rhythm under it) */
+.rm-header {
+  text-align: center;
+}
+
+/* The phase spine — the now/next/later at-a-glance timeline */
+.rm-spine {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+  margin: 1.5rem 0 3.5rem;
+  padding-top: 0.35rem;
+}
+.rm-spine__track,
+.rm-spine__fill {
+  position: absolute;
+  top: calc(0.35rem + 0.75rem);
+  height: 2px;
+  border-radius: 2px;
+  z-index: 0;
+}
+.rm-spine__track {
+  left: 8.333%;
+  right: 8.333%;
+  background: var(--sl-color-gray-5);
+}
+.rm-spine__fill {
+  left: 8.333%;
+  width: 16.667%;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, #2f9e6b 75%, transparent),
+    var(--cyn-accent)
+  );
+}
+.rm-stop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55rem;
+}
+.rm-stop__dot {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--sl-color-gray-4);
+  background: var(--sl-color-bg);
+  color: #fff;
+  flex: none;
+}
+.rm-stop__dot svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.rm-stop.is-shipped .rm-stop__dot {
+  background: #2f9e6b;
+  border-color: #2f9e6b;
+}
+.rm-stop.is-now .rm-stop__dot {
+  background: var(--cyn-accent);
+  border-color: var(--cyn-accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--cyn-accent) 18%, transparent);
+  animation: rm-pulse 2.6s ease-out infinite;
+}
+.rm-stop.is-now .rm-stop__dot::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #fff;
+}
+.rm-stop.is-later .rm-stop__dot {
+  background: color-mix(in srgb, var(--sl-color-gray-6) 80%, transparent);
+  border-color: var(--sl-color-gray-4);
+}
+.rm-stop__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.rm-stop__n {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+.rm-stop__label {
+  font-size: 0.84rem;
+  font-weight: 660;
+  line-height: 1.25;
+  color: var(--sl-color-white);
+}
+.rm-stop__status {
+  font-size: 0.7rem;
+  color: var(--sl-color-gray-3);
+}
+.rm-stop.is-now .rm-stop__status {
+  color: var(--sl-color-text-accent);
+  font-weight: 700;
+}
+@keyframes rm-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--cyn-accent) 32%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 11px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rm-stop.is-now .rm-stop__dot {
+    animation: none;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--cyn-accent) 18%, transparent);
+  }
+}
+
+/* Era section — header + fleshed entries */
+.rm-era {
+  margin: 3.5rem 0;
+  scroll-margin-top: 5rem;
+}
+.rm-era__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.85rem;
+  margin-bottom: 0.35rem;
+}
+.rm-era__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-text-accent);
+}
+.rm-era__title {
+  font-size: clamp(1.45rem, 1rem + 1.7vw, 1.95rem);
+  font-weight: 720;
+  letter-spacing: -0.016em;
+  line-height: 1.15;
+  color: var(--sl-color-white);
+  margin: 0 0 0.4rem;
+}
+.rm-era__lead {
+  max-width: 46rem;
+  font-size: 1rem;
+  line-height: 1.62;
+  color: var(--sl-color-gray-2);
+  margin: 0;
+}
+.rm-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+}
+.rm-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: var(--cyn-radius);
+  background: color-mix(in srgb, var(--sl-color-gray-6) 55%, transparent);
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    transform 0.16s ease;
+}
+.rm-entry:hover {
+  border-color: color-mix(in srgb, var(--sl-color-accent) 42%, transparent);
+  background: color-mix(in srgb, var(--sl-color-accent) 5%, transparent);
+  transform: translateY(-2px);
+}
+.rm-entry__top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.rm-entry__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.6rem;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+  flex: none;
+}
+.rm-entry__icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.rm-entry__title {
+  font-size: 1rem;
+  font-weight: 660;
+  line-height: 1.25;
+  color: var(--sl-color-white);
+  margin: 0;
+}
+.rm-entry__tag {
+  margin-left: auto;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 999px;
+  padding: 0.16rem 0.52rem;
+  white-space: nowrap;
+  flex: none;
+}
+.rm-entry__body > :first-child {
+  margin-top: 0;
+}
+.rm-entry__body > :last-child {
+  margin-bottom: 0;
+}
+.rm-entry__body p {
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--sl-color-gray-2);
+  margin: 0.5rem 0 0;
+}
+.rm-entry__body strong {
+  color: var(--sl-color-gray-1);
+  font-weight: 650;
+}
+
+/* Footer — how this roadmap works */
+.rm-footer {
+  margin-top: 3.75rem;
+  padding: 1.85rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: var(--cyn-radius);
+  background: color-mix(in srgb, var(--sl-color-gray-6) 45%, transparent);
+}
+.rm-footer__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sl-color-white);
+  margin: 0 0 0.35rem;
+}
+.rm-footer__lead {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--sl-color-gray-2);
+  margin: 0;
+  max-width: 44rem;
+}
+.rm-footer__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem 1.5rem;
+  margin-top: 1.4rem;
+}
+.rm-footer__item h3 {
+  font-size: 0.92rem;
+  font-weight: 660;
+  color: var(--sl-color-white);
+  margin: 0 0 0.3rem;
+}
+.rm-footer__item p {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--sl-color-gray-2);
+  margin: 0;
+}
+.rm-footer__item a {
+  color: var(--sl-color-text-accent);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-entry:hover {
+    transform: none;
+  }
+}
+
+/* ── Roadmap: mobile (≤640px) — spine goes vertical ─────────────────────── */
+@media (max-width: 640px) {
+  .rm-spine {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-top: 0;
+    margin-bottom: 2.5rem;
+  }
+  .rm-spine__track,
+  .rm-spine__fill {
+    display: none;
+  }
+  .rm-stop {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.85rem;
+    padding-bottom: 1.5rem;
+  }
+  .rm-stop::before {
+    content: '';
+    position: absolute;
+    left: 0.72rem;
+    top: 1.7rem;
+    bottom: 0;
+    width: 2px;
+    background: var(--sl-color-gray-5);
+  }
+  .rm-stop.is-shipped::before {
+    background: color-mix(in srgb, #2f9e6b 55%, transparent);
+  }
+  .rm-stop:last-child {
+    padding-bottom: 0;
+  }
+  .rm-stop:last-child::before {
+    display: none;
+  }
+  .rm-stop__meta {
+    padding-top: 0.05rem;
+  }
+}
+
+/* ── Architecture diagrams: frame + typed icon vocabulary ──────────────── */
+
+.cyn-diagram {
+  --diagram-memory: #ada2f7;
+  --diagram-memory-soft: #2e264e;
+  --diagram-context: #6ee7b7;
+  --diagram-context-soft: #064e3b;
+  --diagram-content: #fcd34d;
+  --diagram-content-soft: #5c3508;
+  --diagram-logic: #5cbdf3;
+  --diagram-logic-soft: #0a2f49;
+  margin: 1.8rem 0 2.2rem;
+  overflow: hidden;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 1rem;
+  background:
+    radial-gradient(
+      560px 250px at 48% 25%,
+      color-mix(in srgb, var(--cyn-accent) 8%, transparent),
+      transparent 72%
+    ),
+    var(--sl-color-gray-6);
+  box-shadow: var(--sl-shadow-md);
+  color: var(--sl-color-white);
+  text-align: left;
+}
+:root[data-theme='light'] .cyn-diagram {
+  --diagram-memory: #5b4bc4;
+  --diagram-memory-soft: #ede9fe;
+  --diagram-context: #047857;
+  --diagram-context-soft: #d1fae5;
+  --diagram-content: #b45309;
+  --diagram-content-soft: #fef3c7;
+  --diagram-logic: #0b78c4;
+  --diagram-logic-soft: #e6f4fd;
+}
+.cyn-diagram__header {
+  padding: 1.25rem 1.35rem 1.1rem;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+  background: color-mix(in srgb, var(--sl-color-gray-6) 82%, transparent);
+}
+.cyn-diagram__eyebrow {
+  margin: 0;
+  color: var(--sl-color-text-accent);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.085em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+.cyn-diagram__header h3 {
+  margin: 0.32rem 0 0;
+  color: var(--sl-color-white);
+  font-size: clamp(1.22rem, 1rem + 0.8vw, 1.65rem);
+  font-weight: 720;
+  letter-spacing: -0.018em;
+  line-height: 1.25;
+}
+.cyn-diagram__summary {
+  max-width: 76ch;
+  margin: 0.52rem 0 0;
+  color: var(--sl-color-gray-2);
+  font-size: 0.9rem;
+  line-height: 1.58;
+}
+.cyn-diagram__body {
+  container-name: cyn-diagram-body;
+  container-type: inline-size;
+  padding: 1rem;
+}
+.cyn-diagram figcaption {
+  margin: 0;
+  border-top: 1px solid var(--sl-color-gray-5);
+  padding: 0.8rem 1.35rem 0.9rem;
+  background: color-mix(in srgb, var(--sl-color-gray-6) 68%, transparent);
+  color: var(--sl-color-gray-3);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.cyn-diagram-icon {
+  display: inline-grid;
+  width: 2.55rem;
+  height: 2.55rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+  border-radius: 0.72rem;
+}
+.cyn-diagram-icon svg {
+  width: 1.32rem;
+  height: 1.32rem;
+}
+.cyn-diagram-icon--memory {
+  background: var(--diagram-memory-soft);
+  color: var(--diagram-memory);
+}
+.cyn-diagram-icon--context {
+  background: var(--diagram-context-soft);
+  color: var(--diagram-context);
+}
+.cyn-diagram-icon--logic {
+  background: var(--diagram-logic-soft);
+  color: var(--diagram-logic);
+}
+.cyn-diagram-icon--content {
+  background: var(--diagram-content-soft);
+  color: var(--diagram-content);
+}
+.cyn-diagram-icon--neutral {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+}
+
+/* ── Logic & Effects: dedicated static composition ─────────────────────── */
+
+.logic-effects-map {
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    minmax(9.6rem, 1.3fr) minmax(4.8rem, 0.62fr) minmax(9.6rem, 1fr) minmax(4.8rem, 0.62fr)
+    minmax(9.6rem, 1.3fr);
+  grid-template-areas:
+    'inputs reads logic emits content'
+    'return return return return return';
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 20.5rem;
+  overflow: visible;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.82rem;
+  padding: 1rem;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--sl-color-gray-5) 35%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      color-mix(in srgb, var(--sl-color-gray-5) 35%, transparent) 1px,
+      transparent 1px
+    ),
+    color-mix(in srgb, var(--sl-color-bg) 58%, transparent);
+  background-size: 28px 28px;
+}
+.logic-effects-map__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.logic-effects-map__lines path:not(:last-child) {
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.logic-effects-map__lines marker path {
+  fill: var(--sl-color-gray-3);
+}
+.logic-effects-map__read-line {
+  stroke: color-mix(in srgb, var(--diagram-memory) 48%, var(--diagram-context));
+}
+.logic-effects-map__emit-line {
+  stroke: var(--diagram-content);
+}
+.logic-effects-map__write-line {
+  fill: none;
+  stroke: var(--diagram-memory);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  vector-effect: non-scaling-stroke;
+}
+.logic-effects-map__inputs {
+  grid-area: inputs;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  z-index: 1;
+}
+.logic-effect-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.72rem;
+  min-width: 0;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.78rem;
+  padding: 0.82rem;
+  background: color-mix(in srgb, var(--sl-color-gray-6) 94%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 13%, transparent);
+}
+.logic-effect-node--memory {
+  border-color: color-mix(in srgb, var(--diagram-memory) 42%, var(--sl-color-gray-5));
+}
+.logic-effect-node--context {
+  border-color: color-mix(in srgb, var(--diagram-context) 42%, var(--sl-color-gray-5));
+}
+.logic-effect-node--logic {
+  grid-area: logic;
+  border-color: color-mix(in srgb, var(--diagram-logic) 46%, var(--sl-color-gray-5));
+  background: color-mix(in srgb, var(--diagram-logic-soft) 45%, var(--sl-color-gray-6));
+}
+.logic-effect-node--content {
+  grid-area: content;
+  border-color: color-mix(in srgb, var(--diagram-content) 45%, var(--sl-color-gray-5));
+}
+.logic-effect-node__kind {
+  margin: 0;
+  color: var(--sl-color-gray-3);
+  font-size: 0.7rem;
+  font-weight: 730;
+  letter-spacing: 0.065em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+.logic-effect-node h4 {
+  margin: 0.16rem 0 0;
+  color: var(--sl-color-white);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.logic-effect-node > div > p:last-child {
+  margin: 0.28rem 0 0;
+  color: var(--sl-color-gray-2);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.logic-flow-label {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
+}
+.logic-flow-label--reads {
+  grid-area: reads;
+}
+.logic-flow-label--emits {
+  grid-area: emits;
+}
+.logic-flow-label span {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 999px;
+  padding: 0.26rem 0.62rem;
+  background: var(--sl-color-bg);
+  color: var(--sl-color-white);
+  font-size: 0.74rem;
+  font-weight: 730;
+  line-height: 1.2;
+}
+.logic-flow-label small {
+  margin-top: 0.32rem;
+  color: var(--sl-color-gray-3);
+  font-size: 0.68rem;
+  line-height: 1.3;
+}
+.logic-effects-map__return {
+  grid-area: return;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 0.65rem;
+  width: min(100%, 32rem);
+  border: 1px dashed color-mix(in srgb, var(--diagram-memory) 48%, var(--sl-color-gray-5));
+  border-radius: 0.72rem;
+  padding: 0.64rem 0.75rem;
+  background: color-mix(in srgb, var(--diagram-memory-soft) 38%, var(--sl-color-bg));
+}
+.logic-effects-map__return .cyn-diagram-icon {
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  background: transparent;
+}
+.logic-effects-map__return .cyn-diagram-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.logic-effects-map__return p {
+  margin: 0;
+  color: var(--sl-color-gray-2);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.logic-effects-map__return strong {
+  color: var(--sl-color-white);
+}
+
+@container cyn-diagram-body (max-width: 44rem) {
+  .logic-effects-map {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'inputs'
+      'reads'
+      'logic'
+      'emits'
+      'content'
+      'return';
+    gap: 0.68rem;
+    min-height: 0;
+    overflow: visible;
+    padding: 0.78rem;
+    background-size: 24px 24px;
+  }
+  .logic-effects-map__lines {
+    display: none;
+  }
+  .logic-effects-map__inputs {
+    gap: 0.68rem;
+  }
+  .logic-flow-label {
+    min-height: 2.8rem;
+  }
+  .logic-flow-label::after {
+    width: 1px;
+    height: 0.85rem;
+    margin-top: 0.3rem;
+    background: var(--sl-color-gray-4);
+    content: '';
+  }
+  .logic-flow-label span::after {
+    margin-left: 0.35rem;
+    content: '↓';
+  }
+  .logic-effects-map__return {
+    justify-self: stretch;
+    width: auto;
+    margin-top: 0.15rem;
+  }
+}
+
+@media (max-width: 460px) {
+  .cyn-diagram__header,
+  .cyn-diagram figcaption {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+  .cyn-diagram__body {
+    padding: 0.62rem;
+  }
+  .logic-effect-node {
+    padding: 0.75rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .cyn-diagram,
+  .logic-effects-map,
+  .logic-effect-node,
+  .logic-flow-label span,
+  .logic-effects-map__return {
+    forced-color-adjust: auto;
+  }
+  .logic-effects-map__lines {
+    display: none;
+  }
+}

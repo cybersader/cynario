@@ -1,0 +1,23 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import ResultsWorkspace from '@/components/results/ResultsWorkspace.svelte';
+---
+
+<SiteLayout
+  title="Review result files"
+  description="Open signed Cynario result files and review them locally."
+  active="scenarios"
+>
+  <div class="border-b border-border bg-surface/40">
+    <div class="mx-auto flex max-w-6xl flex-col gap-0.5 px-5 py-3.5 sm:py-4">
+      <h1 class="text-lg font-bold leading-tight text-fg sm:text-xl">Review result files</h1>
+      <p class="text-[12.5px] leading-snug text-fg-muted sm:text-[13px]">
+        Check participant result files together without accounts or uploads.
+      </p>
+    </div>
+  </div>
+
+  <main class="mx-auto w-full max-w-6xl px-5 py-5 sm:py-6">
+    <ResultsWorkspace client:load />
+  </main>
+</SiteLayout>

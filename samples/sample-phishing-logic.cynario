@@ -1,0 +1,397 @@
+{
+  "cynario": "2.0",
+  "exported": "2026-06-25T19:48:43.002Z",
+  "scenario": {
+    "id": "sample-phishing-logic",
+    "version": "2.0",
+    "startNodeId": "n-start",
+    "meta": {
+      "title": "Sample (logic): Phishing Triage",
+      "description": "A scored phishing-triage scenario. Demonstrates variables, actions, gated choices, templated content, and state-driven endings. Safe to edit, play, or delete.",
+      "author": "Cynario",
+      "created": "2026-06-25T19:48:43.002Z",
+      "modified": "2026-06-25T19:48:43.002Z",
+      "tags": [
+        "sample",
+        "phishing",
+        "logic",
+        "gamification"
+      ]
+    },
+    "variables": [
+      {
+        "id": "score",
+        "label": "Score",
+        "type": "number",
+        "initial": 0
+      },
+      {
+        "id": "reported",
+        "label": "Reported",
+        "type": "boolean",
+        "initial": false
+      },
+      {
+        "id": "enteredCreds",
+        "label": "Entered credentials",
+        "type": "boolean",
+        "initial": false
+      },
+      {
+        "id": "checkedSender",
+        "label": "Checked sender",
+        "type": "boolean",
+        "initial": false
+      }
+    ],
+    "computed": [
+      {
+        "id": "grade",
+        "label": "Grade",
+        "type": "string",
+        "expr": {
+          "if": [
+            {
+              ">=": [
+                {
+                  "var": "score"
+                },
+                80
+              ]
+            },
+            "A",
+            {
+              ">=": [
+                {
+                  "var": "score"
+                },
+                50
+              ]
+            },
+            "B",
+            {
+              ">=": [
+                {
+                  "var": "score"
+                },
+                20
+              ]
+            },
+            "C",
+            "D"
+          ]
+        }
+      }
+    ],
+    "outcomeRules": [
+      {
+        "id": "r-compromised",
+        "when": {
+          "var": "enteredCreds"
+        },
+        "ending": "Compromised",
+        "scoreBand": "Critical",
+        "feedback": "You entered credentials on a spoofed page. Always verify the URL and sender before signing in."
+      },
+      {
+        "id": "r-firewall",
+        "when": {
+          "and": [
+            {
+              "var": "reported"
+            },
+            {
+              "not": [
+                {
+                  "var": "enteredCreds"
+                }
+              ]
+            }
+          ]
+        },
+        "ending": "Human Firewall",
+        "scoreBand": "Excellent",
+        "feedback": "Textbook response — you verified the sender and reported the phish so the team could block it."
+      },
+      {
+        "id": "r-cautious",
+        "when": {
+          "var": "checkedSender"
+        },
+        "ending": "Cautious",
+        "scoreBand": "Good",
+        "feedback": "You spotted the spoofed sender but stopped short of reporting. Reporting protects everyone else too."
+      },
+      {
+        "id": "r-fallback",
+        "ending": "Inconclusive",
+        "feedback": "The case was closed without a clear resolution."
+      }
+    ],
+    "nodes": [
+      {
+        "id": "n-start",
+        "type": "node",
+        "position": {
+          "x": 250,
+          "y": 40
+        },
+        "data": {
+          "title": "Monday Morning",
+          "content": "An email from **IT Support** asks you to verify your credentials for a 'security update.' It looks official, but something feels off.",
+          "outputs": [
+            {
+              "id": "o-click",
+              "type": "button",
+              "label": "Click the link",
+              "order": 0
+            },
+            {
+              "id": "o-check",
+              "type": "button",
+              "label": "Check the sender first",
+              "order": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-link",
+        "type": "node",
+        "position": {
+          "x": 60,
+          "y": 260
+        },
+        "data": {
+          "title": "The Link",
+          "content": "The link opens a login page that mimics your company portal. The URL bar reads `secure-update-portal.com/login`.",
+          "outputs": [
+            {
+              "id": "o-creds",
+              "type": "button",
+              "label": "Enter your credentials",
+              "order": 0
+            },
+            {
+              "id": "o-wait",
+              "type": "button",
+              "label": "Stop — check the sender instead",
+              "order": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-sender",
+        "type": "node",
+        "position": {
+          "x": 440,
+          "y": 260
+        },
+        "data": {
+          "title": "Checking the Sender",
+          "content": "The sender is `it-support@company-security.net` — not your real `@yourcompany.com` domain. This is a spoof.\n\n*(+20 for verifying. Score: {{ score }})*",
+          "logic": {
+            "onEnter": [
+              {
+                "type": "setFlag",
+                "var": "checkedSender"
+              },
+              {
+                "type": "inc",
+                "var": "score",
+                "value": 20
+              }
+            ]
+          },
+          "outputs": [
+            {
+              "id": "o-report",
+              "type": "button",
+              "label": "Report it as phishing",
+              "order": 0
+            },
+            {
+              "id": "o-ignore",
+              "type": "button",
+              "label": "Just delete it",
+              "order": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-compromised",
+        "type": "node",
+        "position": {
+          "x": 60,
+          "y": 500
+        },
+        "data": {
+          "title": "Compromised",
+          "content": "You entered your credentials on a fake site. The attacker now has your account.\n\nFinal score **{{ score }}** — grade **{{ grade }}**.",
+          "outputs": [],
+          "outcome": {
+            "type": "failure"
+          }
+        }
+      },
+      {
+        "id": "n-debrief",
+        "type": "node",
+        "position": {
+          "x": 440,
+          "y": 500
+        },
+        "data": {
+          "title": "Debrief",
+          "content": "Score so far: **{{ score }}** (grade **{{ grade }}**).\n\n{% if reported %}You reported the phish — nicely done.{% else %}You never reported it. Reporting is what protects your coworkers.{% endif %}",
+          "outputs": [
+            {
+              "id": "o-file",
+              "type": "button",
+              "label": "File the formal incident report (+5)",
+              "order": 0
+            },
+            {
+              "id": "o-done",
+              "type": "button",
+              "label": "Close the case",
+              "order": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "n-closed",
+        "type": "node",
+        "position": {
+          "x": 440,
+          "y": 740
+        },
+        "data": {
+          "title": "Case Closed",
+          "content": "Case closed. Final score **{{ score }}** — grade **{{ grade }}**.",
+          "outputs": [],
+          "outcome": {
+            "type": "neutral"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-start-link",
+        "source": "n-start",
+        "target": "n-link",
+        "sourceHandle": "o-click"
+      },
+      {
+        "id": "e-start-sender",
+        "source": "n-start",
+        "target": "n-sender",
+        "sourceHandle": "o-check"
+      },
+      {
+        "id": "e-link-creds",
+        "source": "n-link",
+        "target": "n-compromised",
+        "sourceHandle": "o-creds",
+        "data": {
+          "logic": {
+            "onChoice": [
+              {
+                "type": "setFlag",
+                "var": "enteredCreds"
+              },
+              {
+                "type": "dec",
+                "var": "score",
+                "value": 30
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "e-link-wait",
+        "source": "n-link",
+        "target": "n-sender",
+        "sourceHandle": "o-wait",
+        "data": {
+          "logic": {
+            "onChoice": [
+              {
+                "type": "inc",
+                "var": "score",
+                "value": 10
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "e-sender-report",
+        "source": "n-sender",
+        "target": "n-debrief",
+        "sourceHandle": "o-report",
+        "data": {
+          "logic": {
+            "onChoice": [
+              {
+                "type": "setFlag",
+                "var": "reported"
+              },
+              {
+                "type": "inc",
+                "var": "score",
+                "value": 40
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "e-sender-ignore",
+        "source": "n-sender",
+        "target": "n-debrief",
+        "sourceHandle": "o-ignore"
+      },
+      {
+        "id": "e-debrief-file",
+        "source": "n-debrief",
+        "target": "n-closed",
+        "sourceHandle": "o-file",
+        "data": {
+          "logic": {
+            "visibility": {
+              "condition": {
+                "var": "reported"
+              },
+              "gate": "disable",
+              "reason": "nothing to file — you never reported it"
+            },
+            "onChoice": [
+              {
+                "type": "inc",
+                "var": "score",
+                "value": 5
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "e-debrief-done",
+        "source": "n-debrief",
+        "target": "n-closed",
+        "sourceHandle": "o-done"
+      }
+    ],
+    "settings": {
+      "allowReplay": true,
+      "showProgress": true,
+      "mode": "advanced"
+    }
+  }
+}

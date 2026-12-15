@@ -1,0 +1,3178 @@
+{
+  "id": "e5a90f62-1e8c-4ead-9cf8-943c1bd64807",
+  "version": "3.0",
+  "startNodeId": "start_config",
+  "statuses": [
+    {
+      "id": "exercise_handoff",
+      "name": "Exercise complete: response handoff",
+      "semanticType": "neutral"
+    }
+  ],
+  "meta": {
+    "title": "Technical IR Tabletop",
+    "description": "A fictional financial-institution tabletop from a Friday handoff through detection, scope, containment, customer pressure and recovery planning. Choose an information lens, operating profile and discussion depth. Includes facilitator world references and staged text-only Slides. Public edition by cybersader, licensed CC BY 4.0.",
+    "author": "cybersader",
+    "tags": ["tabletop", "incident-response", "financial-services", "decision-making"],
+    "created": "2026-09-08T00:00:00.000Z",
+    "modified": "2026-09-08T00:00:00.000Z"
+  },
+  "variables": [
+    {
+      "id": "experience_lens",
+      "label": "Experience lens",
+      "type": "enum",
+      "enumValues": ["technical", "executive", "hybrid"],
+      "initial": ""
+    },
+    {
+      "id": "organization_profile",
+      "label": "Organization profile",
+      "type": "enum",
+      "enumValues": ["small_managed", "mid_hybrid", "large_internal"],
+      "initial": ""
+    },
+    {
+      "id": "session_depth",
+      "label": "Session depth",
+      "type": "enum",
+      "enumValues": ["core_60", "deep_90", "full_120"],
+      "initial": ""
+    },
+    {
+      "id": "incident_origin",
+      "label": "Incident origin",
+      "type": "enum",
+      "enumValues": [
+        "vulnerability_exploitation",
+        "third_party_compromise",
+        "combined",
+        "surprise_me"
+      ],
+      "initial": "vulnerability_exploitation"
+    },
+    {
+      "id": "play_context",
+      "label": "Play context",
+      "type": "enum",
+      "enumValues": ["facilitated", "individual"],
+      "initial": ""
+    },
+    {
+      "id": "env_check_ready",
+      "label": "Environment check: accountable owner already clear",
+      "type": "boolean",
+      "initial": false
+    },
+    {
+      "id": "phase1_choice",
+      "label": "Phase 1 coordination choice",
+      "type": "enum",
+      "enumValues": ["protected_coordination", "ordinary_channels"],
+      "initial": ""
+    },
+    {
+      "id": "coordination_status",
+      "label": "Fictional protected coordination status",
+      "type": "enum",
+      "enumValues": ["not_started", "activation_pending", "core_verified"],
+      "initial": "not_started"
+    },
+    {
+      "id": "fraud_joint_review",
+      "label": "Joint security and fraud review requested",
+      "type": "boolean",
+      "initial": false
+    },
+    {
+      "id": "declaration_posture",
+      "label": "Current declaration posture",
+      "type": "enum",
+      "enumValues": ["pending", "declared", "investigation", "operations"],
+      "initial": "pending"
+    },
+    {
+      "id": "handoff_ready",
+      "label": "Self-assessed handoff clarity",
+      "type": "boolean",
+      "initial": false
+    },
+    {
+      "id": "initial_declaration",
+      "label": "Initial declaration posture",
+      "type": "enum",
+      "enumValues": ["pending", "declared", "investigation", "operations"],
+      "initial": "pending"
+    },
+    {
+      "id": "support_posture",
+      "label": "External support request posture",
+      "type": "enum",
+      "enumValues": ["coordinated_request", "deferred"],
+      "initial": ""
+    },
+    {
+      "id": "record_posture",
+      "label": "Fictional decision-record practice",
+      "type": "enum",
+      "enumValues": ["structured", "messages"],
+      "initial": ""
+    },
+    {
+      "id": "containment_posture",
+      "label": "Selected containment breadth",
+      "type": "enum",
+      "enumValues": ["both_paths", "staged", "host_only", "identity_only", "monitor"],
+      "initial": ""
+    },
+    {
+      "id": "continuity_posture",
+      "label": "Document-intake continuity choice",
+      "type": "enum",
+      "enumValues": ["tested_manual", "pause"],
+      "initial": ""
+    },
+    {
+      "id": "sample_handling",
+      "label": "Extortion sample handling",
+      "type": "enum",
+      "enumValues": ["restricted_validation", "deferred"],
+      "initial": ""
+    },
+    {
+      "id": "communication_posture",
+      "label": "External statement posture",
+      "type": "enum",
+      "enumValues": ["bounded", "certainty", "wait"],
+      "initial": ""
+    },
+    {
+      "id": "recovery_posture",
+      "label": "Restoration decision posture",
+      "type": "enum",
+      "enumValues": ["gated_restore", "early_restore", "hold"],
+      "initial": ""
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start_config",
+      "type": "start",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "title": "Set up the exercise: 1 of 4",
+        "sceneMode": "decision",
+        "content": "You are responding together for a fictional regional financial institution. Customers use its accounts, lending, payments and digital services. Your decisions take the response from the first reports to a recovery handoff.\n\n**Choose the information emphasis for this run.** Technical focuses on investigation and recovery evidence. Executive focuses on authority, customers and service decisions. Hybrid connects evidence to the decision it informs.\n\nYou remain one response organization throughout. The selection does not assign anyone a fictional job. Each button saves an answer and advances; review all four answers before starting.",
+        "presenterNotes": "- Allow one shared selection; participants may contribute from any discipline.\n- Setup restarts clear declared state. No incident evidence is known yet.",
+        "perspectiveContext": "Exercise setup, outside the incident chronology.",
+        "aiGuidance": "Only vulnerability exploitation is reachable. Do not introduce alternate origins or treat the selected origin as responder knowledge.",
+        "outputs": [
+          {
+            "id": "lens_technical",
+            "type": "button",
+            "label": "Technical: investigation and recovery evidence"
+          },
+          {
+            "id": "lens_executive",
+            "type": "button",
+            "label": "Executive: authority, customers and services"
+          },
+          {
+            "id": "lens_hybrid",
+            "type": "button",
+            "label": "Hybrid: evidence connected to decisions"
+          }
+        ],
+        "logic": {
+          "enter": [
+            {
+              "id": "reset_setup_state",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "experience_lens",
+                  "value": ""
+                },
+                {
+                  "type": "set",
+                  "var": "organization_profile",
+                  "value": ""
+                },
+                {
+                  "type": "set",
+                  "var": "session_depth",
+                  "value": ""
+                },
+                {
+                  "type": "set",
+                  "var": "incident_origin",
+                  "value": "vulnerability_exploitation"
+                },
+                {
+                  "type": "set",
+                  "var": "play_context",
+                  "value": ""
+                },
+                {
+                  "type": "set",
+                  "var": "env_check_ready",
+                  "value": false
+                },
+                {
+                  "type": "set",
+                  "var": "phase1_choice",
+                  "value": ""
+                },
+                {
+                  "type": "set",
+                  "var": "coordination_status",
+                  "value": "not_started"
+                },
+                {
+                  "type": "set",
+                  "var": "fraud_joint_review",
+                  "value": false
+                },
+                {
+                  "type": "set",
+                  "var": "declaration_posture",
+                  "value": "pending"
+                },
+                {
+                  "type": "set",
+                  "var": "handoff_ready",
+                  "value": false
+                },
+                {
+                  "type": "set",
+                  "var": "initial_declaration",
+                  "value": "pending"
+                },
+                {
+                  "type": "set",
+                  "var": "support_posture",
+                  "value": ""
+                },
+                {
+                  "type": "set",
+                  "var": "record_posture",
+                  "value": ""
+                },
+                {
+                  "type": "set",
+                  "var": "containment_posture",
+                  "value": ""
+                },
+                {
+                  "type": "set",
+                  "var": "continuity_posture",
+                  "value": ""
+                },
+                {
+                  "type": "set",
+                  "var": "sample_handling",
+                  "value": ""
+                },
+                {
+                  "type": "set",
+                  "var": "communication_posture",
+                  "value": ""
+                },
+                {
+                  "type": "set",
+                  "var": "recovery_posture",
+                  "value": ""
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3db94b70-4c23-473e-8e11-7a3182f3cf6f",
+      "type": "decision",
+      "position": {
+        "x": 360,
+        "y": 0
+      },
+      "data": {
+        "title": "Set up the exercise: 2 of 4",
+        "sceneMode": "decision",
+        "content": "**Choose the Institution’s operating profile.**\n\n- **Small, managed security:** monitoring comes from a provider; internal IT staff cover several responsibilities.\n- **Mid-sized, blended response:** internal security works with a monitoring provider and dedicated platform owners.\n- **Large, internal SOC:** monitoring and specialist teams are internal; more workstreams require coordinated approvals.\n\nThese are staffing and authority constraints, not rankings. Every profile begins with incomplete contact or device access for the separate incident-coordination channel.",
+        "outputs": [
+          {
+            "id": "org_small",
+            "type": "button",
+            "label": "Small: managed security"
+          },
+          {
+            "id": "org_mid",
+            "type": "button",
+            "label": "Mid-sized: blended response"
+          },
+          {
+            "id": "org_large",
+            "type": "button",
+            "label": "Large: internal SOC"
+          }
+        ],
+        "presenterNotes": "- Ask which operating constraint the group wants to explore.\n- Evidence access does not give a provider authority to interrupt services."
+      }
+    },
+    {
+      "id": "a66d6644-4770-4ca2-a272-e0a2c82ef980",
+      "type": "decision",
+      "position": {
+        "x": 720,
+        "y": 0
+      },
+      "data": {
+        "title": "Set up the exercise: 3 of 4",
+        "sceneMode": "decision",
+        "content": "**Choose how much supporting work to include.**\n\nEvery selection covers the complete incident decision spine: detection, scope, containment, external pressure, recovery and hotwash.\n\n- **Core:** the incident spine, without the supporting evidence and scope examinations or the two Full-only handoff and recovery rehearsal Scenes.\n- **Evidence detail:** adds **Examine the investigation record** and **Work through the scope statement** to Core.\n- **Full depth:** also adds **In your environment: response handoff** and **Rehearse the restoration handoff** to Evidence detail.\n\nThese Scenes are included by your depth selection, not optional branches available in every run. Discussion pace affects duration. The app does not run an exercise countdown or promise a finishing time.",
+        "outputs": [
+          {
+            "id": "depth_core",
+            "type": "button",
+            "label": "Core: complete incident decision spine"
+          },
+          {
+            "id": "depth_deep",
+            "type": "button",
+            "label": "Evidence detail: add supporting examinations"
+          },
+          {
+            "id": "depth_full",
+            "type": "button",
+            "label": "Full depth: evidence and response rehearsals"
+          }
+        ],
+        "presenterNotes": "- Choose depth for the discussion you want.\n- Evidence detail includes a vertical handoff prompt; full depth also visits two rehearsal Scenes."
+      }
+    },
+    {
+      "id": "ce982183-d03b-46bf-83f5-08dd1550e64b",
+      "type": "decision",
+      "position": {
+        "x": 1080,
+        "y": 0
+      },
+      "data": {
+        "title": "Set up the exercise: 4 of 4",
+        "sceneMode": "decision",
+        "content": "**Choose how the discussion prompts address you.**\n\nA facilitated group talks outside the app and selects one answer for the room. An individual considers the same decisions using self-contained reflection prompts. Spoken reasoning and follow-up actions are not recorded by these buttons.\n\nKeep real contact details, procedures and customer information out of the exercise. Questions about your own organization ask for a self-assessment only.\n\nThis selection changes wording. It does not launch Presenter control, open another window or send context to a service. Presenter control starts separately from Scenario Home.",
+        "outputs": [
+          {
+            "id": "context_group",
+            "type": "button",
+            "label": "Facilitated group: discuss and choose together"
+          },
+          {
+            "id": "context_individual",
+            "type": "button",
+            "label": "Individual: reflect and choose"
+          }
+        ],
+        "presenterNotes": "- Confirm group or individual wording.\n- Keep real-team reflections separate from actions taken by the fictional Institution."
+      }
+    },
+    {
+      "id": "summary",
+      "type": "decision",
+      "position": {
+        "x": 1440,
+        "y": 0
+      },
+      "data": {
+        "title": "Review the run",
+        "sceneMode": "decision",
+        "content": "{% if lens_technical %}\n**Lens:** Technical, investigation and recovery evidence.\n{% endif %}\n{% if lens_executive %}\n**Lens:** Executive, authority and customer/service decisions.\n{% endif %}\n{% if lens_hybrid %}\n**Lens:** Hybrid, evidence connected to decisions.\n{% endif %}\n{% if profile_small %}\n**Profile:** Small, managed security.\n{% endif %}\n{% if profile_mid %}\n**Profile:** Mid-sized, blended response.\n{% endif %}\n{% if profile_large %}\n**Profile:** Large, internal SOC.\n{% endif %}\n{% if depth_core %}\n**Depth:** Core incident spine. Skips **Examine the investigation record**, **Work through the scope statement**, **In your environment: response handoff** and **Rehearse the restoration handoff**.\n{% endif %}\n{% if depth_deep %}\n**Depth:** Evidence detail. Adds **Examine the investigation record** and **Work through the scope statement** to the complete incident spine. Skips **In your environment: response handoff** and **Rehearse the restoration handoff**.\n{% endif %}\n{% if depth_full %}\n**Depth:** Full depth. Includes the complete incident spine, **Examine the investigation record**, **Work through the scope statement**, **In your environment: response handoff** and **Rehearse the restoration handoff**.\n{% endif %}\n{% if context_group %}\n**Prompts:** Group discussion and one representative answer.\n{% else %}\n**Prompts:** Individual reflection and a response-team choice.\n{% endif %}\n\nDiscussion pace affects duration; the selected depth does not promise a finishing time.\n\n**Exercise scope:** Vulnerability exploitation is the only origin in this run. The responding team still has to investigate what happened.\n\n**Opening:** A Friday handoff at the Institution. SafeChannel exists, with contact or device access still to check. You will finish with a recovery decision and a review of the choices made. No outcome certifies readiness or settles legal obligations.\n\n**Begin** keeps these selections. **Start over** resets all declared exercise state and returns to setup, retaining this run’s history.",
+        "outputs": [
+          {
+            "id": "to_briefing",
+            "type": "button",
+            "label": "Begin this exercise"
+          },
+          {
+            "id": "start_over",
+            "type": "button",
+            "label": "Start over: reset setup, keep run history"
+          }
+        ],
+        "presenterNotes": "- Read the configuration back once.\n- A fresh run is separate from the setup reset, which retains history."
+      }
+    },
+    {
+      "id": "normal_operations",
+      "type": "info",
+      "position": {
+        "x": 0,
+        "y": 300
+      },
+      "data": {
+        "title": "Friday handoff at the Institution",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Exercise briefing, <strong class=\"briefing-time\">Friday late afternoon</strong></p>\n\n# The working day is winding down\n\n<div class=\"briefing-scene\"><p class=\"briefing-lead\">Branches are closing. Lending staff are handing over. Customer Care is still taking calls.</p><p>The Institution serves consumers and small businesses through deposits, lending, payments and digital banking. Customers can continue sending documents after staff finish their day.</p></div><p>This is the routine handoff into weekend coverage. Start with how that work gets done.</p>\n\n<!-- notes:\n- Establish the everyday setting before any alert.\n- Do not attach an invented city, room or precise time to this opening.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Technology overview, Normal environment</p>\n\n# Technology supporting the work\n\n<dl class=\"briefing-facts\"><dt>Customer and business services</dt><dd>Digital banking, lending workflows, document exchange, contact-center tools and financial processing.</dd><dt>Access and records</dt><dd>Workforce and service identities, endpoint protection, temporary document storage and audit records.</dd><dt>Response support</dt><dd>Monitoring and case management, ordinary collaboration and a separate incident-coordination environment.</dd></dl><p class=\"briefing-caption\">These are functional categories. Provider responsibilities and staff coverage vary with the selected profile.</p>\n\n<!-- notes:\n- Give unfamiliar participants a plain-language description of a service identity or audit record if needed.\n- This overview makes no claim about complete monitoring or control effectiveness.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Document intake, Normal workflow</p>\n\n# How a document reaches a lending case\n\n<div class=\"briefing-flow briefing-accent--blue\"><div class=\"briefing-flow-inputs\"><div class=\"briefing-entity\"><h3>Customers and BranchLink</h3><p>Customers upload documents; branches submit scans.</p></div><p class=\"briefing-link\">Submit documents to RelayVault.</p></div><div class=\"briefing-flow-hub\"><div class=\"briefing-entity\"><h3>RelayVault</h3><p>Receives documents and updates case references.</p></div></div><div class=\"briefing-flow-outputs\"><div class=\"briefing-entity\"><h3>Document Staging</h3><p>Holds uploaded documents temporarily.</p></div><div class=\"briefing-entity\"><h3>LendFlow</h3><p>Holds lending case references and status.</p></div></div></div><p class=\"briefing-caption\">RelayVault writes staged documents and updates LendFlow references. Customer Care views case status in LendFlow when answering questions.</p>\n\n<!-- notes:\n- Follow one document through submission, temporary storage and its case reference.\n- The map describes normal dependencies; it marks no system as compromised.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Selected operating profile, Opening coverage</p>\n\n# Response coverage at the handoff\n\n\n{% if profile_small %}\n<dl class=\"briefing-facts\"><dt>Monitoring</dt><dd>The managed provider has monitoring evidence but limited application context.</dd><dt>Coordination</dt><dd>An IT/risk lead can organize the response and seek business decisions.</dd><dt>Availability gap</dt><dd>The primary IT administrator is unavailable.</dd></dl>\n{% endif %}\n\n{% if profile_mid %}\n<dl class=\"briefing-facts\"><dt>Monitoring</dt><dd>Internal security and the provider share coverage.</dd><dt>Coordination</dt><dd>The internal security/risk lead must bring their escalation paths together.</dd><dt>Availability gap</dt><dd>The application owner is unavailable.</dd></dl>\n{% endif %}\n\n{% if profile_large %}\n<dl class=\"briefing-facts\"><dt>Monitoring</dt><dd>The internal SOC and technical specialists are available.</dd><dt>Coordination</dt><dd>Incident management aligns specialist workstreams.</dd><dt>Authority gap</dt><dd>The executive decision owner is unavailable; broad disruption exceeds standing technical authority.</dd></dl>\n{% endif %}\n<p>This is the coverage relevant to the opening, not a complete roster. Other business and specialist roles may need to be brought in.</p>\n\n<!-- notes:\n- Keep evidence access, staffing and authority distinct.\n- Availability changes at the authored scope checkpoint, not when discussion time passes.\n-->\n",
+        "outputs": [
+          {
+            "id": "normal_next",
+            "type": "button",
+            "label": "Read the first detection and customer reports"
+          }
+        ],
+        "presenterNotes": "- Establish the business workflow, then the selected coverage constraint.\n- The next Scene introduces the first incident reports.",
+        "contentType": "slides",
+        "perspectiveContext": "Exercise-control view of ordinary Friday work. Participant knowledge contains no incident findings; the world chronology is separate.",
+        "aiGuidance": "Keep the opening free of incident evidence. Use only the confirmed selected profile; ask if setup is absent. Do not disclose the hidden causal chronology."
+      }
+    },
+    {
+      "id": "briefing",
+      "type": "info",
+      "position": {
+        "x": 360,
+        "y": 300
+      },
+      "data": {
+        "title": "First reports at 17:42",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Signal Desk, <strong class=\"briefing-time\">Friday 17:42, T0</strong></p>\n\n# Unauthorized activity on RelayVault\n\n<div class=\"briefing-scene\"><aside class=\"briefing-callout briefing-accent--blue\"><strong>Evidence</strong><p class=\"briefing-lead\">Monitoring reports a high-confidence unauthorized process on RelayVault.</p></aside><p>The update also flags unusual activity by the integration identity. Document transfers are failing intermittently; Operations already has a service ticket.</p></div><aside class=\"briefing-callout briefing-accent--amber\"><strong>Uncertainty</strong><p>The team has not yet established data access, persistence or other affected systems.</p></aside>\n\n<!-- notes:\n- T0 is the first shared detection, not initial access.\n- Withhold later access counts, persistence mechanisms and the denied LendFlow attempt.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Customer Care, Reports already received</p>\n\n# Two customers report tailored fraud attempts\n\n<blockquote><p>Both reports describe attempts that referred to recent lending activity.</p></blockquote><p>Fraud has opened separate cases. These reports were received before the shared detection update; the team does not yet know how the information was obtained.</p>\n{% if lens_technical %}\n<p>Compare the reports with technical records. Similar timing is a lead to investigate, not proof of a shared cause.</p>\n{% endif %}\n\n{% if lens_executive %}\n<p>Consider customer protection while keeping the incident link and affected-customer scope unresolved.</p>\n{% endif %}\n\n{% if lens_hybrid %}\n<p>The process alert calls for investigation; the fraud reports raise a separate handoff question. What would let the two teams compare their findings?</p>\n{% endif %}\n\n\n<!-- notes:\n- Both reports and their lending references are known now on every route.\n- Do not confirm fraud causation, loss or customer-device compromise.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Coordination readiness, Initial status</p>\n\n# SafeChannel has not been checked\n\n<dl class=\"briefing-facts briefing-accent--violet\"><dt>Available environment</dt><dd>SafeChannel is a separate incident-coordination environment.</dd><dt>Incomplete readiness</dt><dd>Contact information or device access is missing for some roles.</dd><dt>Before relying on it</dt><dd>Check ownership, reachable-role access, retention and appropriate use.</dd></dl><p>No evidence establishes compromise of ordinary calls or messages.</p>\n\n<!-- notes:\n- Distinguish organizing access from verifying a usable path.\n- Explain the readiness constraint without presenting the separate channel as automatically trustworthy.\n-->\n",
+        "outputs": [
+          {
+            "id": "to_env_check",
+            "type": "button",
+            "label": "Pause for a real-team reflection"
+          }
+        ],
+        "presenterNotes": "- Preserve the T0 evidence limit across all three surfaces.\n- The following real-team reflection pauses the fiction.",
+        "contentType": "slides",
+        "perspectiveContext": "First shared detection at Friday 17:42, T0. Reveal each of the three surfaces in order. Participants collectively represent the response organization.",
+        "aiGuidance": "Use the confirmed current surface. Surface 1 contains detection and service signals; surface 2 adds the two earlier fraud reports; surface 3 covers channel readiness. Withhold later counts, persistence, denied expansion, fraud causation and extortion."
+      }
+    },
+    {
+      "id": "env_check",
+      "type": "decision",
+      "position": {
+        "x": 720,
+        "y": 300
+      },
+      "data": {
+        "title": "In your environment: declaration owner",
+        "sceneMode": "decision",
+        "content": "Pause the fictional incident. Answer for your real team without entering private details.\n\n**Is the accountable owner for declaring an incident already clear?**\n\n{% if context_group %}\nAsk the room which role would own that decision. Choose the answer that best reflects the discussion.\n{% else %}\nIdentify the role that would own that decision in your organization, then choose your assessment.\n{% endif %}\n\nThe answer records your assessment. It does not verify your procedures or change the Institution’s staffing, communications readiness or evidence.",
+        "outputs": [
+          {
+            "id": "env_yes",
+            "type": "button",
+            "label": "Yes: we assess the owner as clear"
+          },
+          {
+            "id": "env_no",
+            "type": "button",
+            "label": "Not yet: an owner question to revisit"
+          }
+        ],
+        "presenterNotes": "- Ask for a role, not a name or contact list.\n- Record any follow-up outside the app.",
+        "perspectiveContext": "Real-team self-assessment. Fictional time and evidence are paused; the answer does not change incident readiness."
+      }
+    },
+    {
+      "id": "phase1_decision",
+      "type": "decision",
+      "position": {
+        "x": 1080,
+        "y": 300
+      },
+      "data": {
+        "title": "Choose the initial coordination channel",
+        "sceneMode": "decision",
+        "content": "Return to the Institution’s response. Signal Desk has reported unauthorized activity, document transfers are failing, and two fraud cases are open. Their relationship is still being investigated.\n\n**Where will the team coordinate its first response?**\n\nStarting SafeChannel now takes time to locate contacts and check access. Existing calls and messages are already in use, but leave the separate channel’s readiness work for later. There is no evidence that ordinary channels are compromised.\n\n{% if lens_technical %}\nConsider how to share investigation material while checking who can receive it.\n{% endif %}\n{% if lens_executive %}\nConsider who must be reachable for the next decision and who can organize their access.\n{% endif %}\n{% if lens_hybrid %}\nIdentify the evidence needing restricted distribution and the people needed to act on it.\n{% endif %}",
+        "outputs": [
+          {
+            "id": "protected",
+            "type": "button",
+            "label": "Begin protected, out-of-band coordination now"
+          },
+          {
+            "id": "ordinary",
+            "type": "button",
+            "label": "Use ordinary channels while gathering evidence"
+          }
+        ],
+        "presenterNotes": "- Ask what work this choice adds or defers.\n- Activation does not verify access or make an unavailable person reachable.",
+        "perspectiveContext": "Return to the fictional response using only the initial process, identity, service and customer reports."
+      }
+    },
+    {
+      "id": "coordination_update",
+      "type": "info",
+      "position": {
+        "x": 1440,
+        "y": 300
+      },
+      "data": {
+        "title": "Initial coordination update",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Response team, Selected first action</p>\n\n# Channel work begins or is deferred\n\n\n{% if chose_protected %}\n<p>The coordinator begins activating SafeChannel. Contact and device checks expose incomplete information for some roles. Investigation continues while the team spends attention getting people connected.</p><p><strong>Status:</strong> activation pending. The path is not yet verified.</p>\n{% else %}\n<p>Existing calls and messages keep the investigation moving without a new-channel setup. SafeChannel contact and device gaps remain, and sensitive distribution still needs a decision.</p><p><strong>Status:</strong> alternate-channel setup deferred. Ordinary-channel compromise has not been established.</p>\n{% endif %}\n\n\n<!-- notes:\n- Ask what work this choice places on the coordinator.\n- Do not advance verification or staffing status beyond the selected action.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Response team, Selected operating profile</p>\n\n# The next handoff needs an owner\n\n\n{% if profile_small %}\n<p>The provider can explain monitoring findings but cannot supply all application context or authorize business disruption. The administrator is still unavailable. The IT/risk lead needs to separate provider questions from application and business decisions.</p>\n{% endif %}\n\n{% if profile_mid %}\n<p>Internal security and the provider have begun separate escalations. Agree one lead and case reference before sending overlapping requests. The application owner is still unavailable.</p>\n{% endif %}\n\n{% if profile_large %}\n<p>Identity, application, fraud and business specialists have separate workstreams. Incident management must align their questions; the executive decision owner remains unavailable for broad-disruption approval.</p>\n{% endif %}\n\n\n<!-- notes:\n- Ask for the next evidence owner and the next decision owner.\n- They need not be the same role; no complete roster is implied.\n-->\n",
+        "outputs": [
+          {
+            "id": "coord_next",
+            "type": "button",
+            "label": "Review the detection update"
+          }
+        ],
+        "contentType": "slides",
+        "presenterNotes": "- Keep the first choice visible in the update.\n- The same evidence sequence follows either channel choice.",
+        "aiGuidance": "Confirm phase1_choice and selected profile before describing the branch. No channel is verified here and no delayed staff member has returned."
+      }
+    },
+    {
+      "id": "detection_evidence",
+      "type": "info",
+      "position": {
+        "x": 0,
+        "y": 600
+      },
+      "data": {
+        "title": "Investigation records arrive",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Investigation, Identity and maintenance records</p>\n\n# An abnormal identity context\n\n<p>The RelayVault integration identity was used from an abnormal execution context. Application records also show an earlier security advisory and deferred maintenance.</p>\n{% if lens_technical %}\n<p>Preserve the identity records and advisory/deferral trail. Establish what each record says before reconstructing initial access.</p>\n{% endif %}\n\n{% if lens_executive %}\n<p>The maintenance history needs an accountable review. It does not remove the immediate need to decide response ownership and service risk.</p>\n{% endif %}\n\n{% if lens_hybrid %}\n<p>The identity activity strengthens the escalation case. The advisory and deferral records give the team a causal lead to investigate separately.</p>\n{% endif %}\n<aside class=\"briefing-callout briefing-accent--amber\"><strong>Uncertainty</strong><p class=\"briefing-caption\">The records do not yet supply a complete initial-access reconstruction.</p></aside>\n\n<!-- notes:\n- Reveal the advisory and deferral history at this stage only.\n- Do not add exploit details, exact pre-incident dates or a complete causal explanation to the room.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Investigation, Available and missing records</p>\n\n# Storage activity exceeds the baseline\n\n<dl class=\"briefing-facts briefing-accent--blue\"><dt>Available</dt><dd>Central identity and object-storage records.</dd><dt>Observed</dt><dd>Document Staging access above its normal baseline.</dd><dt>Missing</dt><dd>A segment of the RelayVault application log.</dd></dl><p>Preserve the available records while weighing continued exposure against service interruption. Customer scope, contents taken and persistence remain unresolved.</p>\n\n<!-- notes:\n- Ask how the missing interval affects confidence and the next evidence request.\n- Increased activity is not yet the later successful-read count.\n-->\n",
+        "outputs": [
+          {
+            "id": "detection_core",
+            "type": "button",
+            "label": "Continue to the joint-review decision"
+          },
+          {
+            "id": "detection_detail",
+            "type": "button",
+            "label": "Examine the supporting evidence"
+          }
+        ],
+        "presenterNotes": "- Use only the Phase 2 findings.\n- Optional detail examines these records without revealing future scope.",
+        "contentType": "slides",
+        "perspectiveContext": "Investigation view. Identity context, maintenance history, increased storage activity and the local log gap are now available; later scope remains unrevealed.",
+        "aiGuidance": "Limit advice to the evidence on surfaces already presented. A local log gap does not erase central records; increased activity is not the later scope count."
+      }
+    },
+    {
+      "id": "supporting_evidence",
+      "type": "info",
+      "position": {
+        "x": 360,
+        "y": 600
+      },
+      "data": {
+        "title": "Examine the investigation record",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Supporting evidence, Interpretation</p>\n\n# What does an access record tell you?\n\n<dl class=\"briefing-facts briefing-accent--blue\"><dt>Request</dt><dd>An attempt to obtain an object.</dd><dt>Successful read</dt><dd><mark>A completed access event</mark>, if the record supports that result.</dd><dt>Exfiltration or fraud use</dt><dd>Separate claims requiring evidence beyond an access event.</dd></dl>\n{% if lens_technical %}\n<p>Check record provenance, identity attribution and the missing interval before combining events.</p>\n{% endif %}\n\n{% if lens_executive %}\n<p>Ask for the strongest supported statement and the evidence that could materially change it.</p>\n{% endif %}\n\n{% if lens_hybrid %}\n<p>Take one proposed scope statement and identify the record needed to support each part.</p>\n{% endif %}\n\n\n<!-- notes:\n- Keep these as distinctions for reading evidence; do not supply Phase 3 numbers.\n- Ask participants to separate observation from interpretation.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Supporting evidence, Service dependency</p>\n\n# An interruption reaches several workflows\n\n<div class=\"briefing-relationship briefing-accent--blue\"><div class=\"briefing-entity\"><h3>RelayVault</h3><p>Document exchange</p></div><p class=\"briefing-link\">Supports document intake for</p><div class=\"briefing-entity\"><h3>Lending, branches and Customer Care</h3><p>Case processing, submissions and customer questions</p></div></div><p>Isolating the service can interrupt those workflows. Leaving it available can retain exposure. A dependent workflow can be disrupted without its own system being compromised.</p>\n\n<!-- notes:\n- Use the normal data flow to explain business impact.\n- Do not turn a dependency into a compromise finding.\n-->\n\n--\n\n<p class=\"briefing-kicker\">Supporting evidence, Handoff practice</p>\n\n# Give the next responder a usable question\n\n\n{% if profile_small %}\n<p>Which question can the provider answer from monitoring, and which needs the administrator’s application context?</p>\n{% endif %}\n\n{% if profile_mid %}\n<p>Who owns the next request: internal security, the provider or a platform owner?</p>\n{% endif %}\n\n{% if profile_large %}\n<p>Which specialist owns the evidence question, and which recommendation needs executive approval?</p>\n{% endif %}\n\n{% if context_group %}\n<p>Ask the room for one observation, one interpretation and one next evidence request.</p>\n{% else %}\n<p>State one observation, one interpretation and one next evidence request to yourself.</p>\n{% endif %}\n\n\n<!-- notes:\n- Use this vertical detail for a short evidence handoff.\n- Do not treat the answer as a recorded action or a staffing change.\n-->\n",
+        "outputs": [
+          {
+            "id": "detail_next",
+            "type": "button",
+            "label": "Decide whether to join the fraud reports"
+          }
+        ],
+        "contentType": "slides",
+        "presenterNotes": "- Keep requests, reads and downstream use distinct.\n- Vertical detail rehearses a handoff without adding incident evidence."
+      }
+    },
+    {
+      "id": "joint_review_decision",
+      "type": "decision",
+      "position": {
+        "x": 720,
+        "y": 600
+      },
+      "data": {
+        "title": "Bring security and fraud cases together?",
+        "sceneMode": "decision",
+        "content": "Fraud holds the two customer cases separately. Both reported attempts referred to recent lending activity. Security now has an abnormal integration-identity context, increased storage activity and a missing application-log segment.\n\n**Do you request joint review of the fraud cases now?**\n\nA liaison and shared case material would help the teams compare what each knows. That handoff uses time while investigation is underway. Keeping separate cases avoids the immediate coordination work, but leaves the detailed comparison for later.\n\nNeither choice establishes where the fraudsters obtained the information.",
+        "outputs": [
+          {
+            "id": "fraud_join",
+            "type": "button",
+            "label": "Request joint security and fraud review now"
+          },
+          {
+            "id": "fraud_separate",
+            "type": "button",
+            "label": "Keep separate cases pending further evidence"
+          }
+        ],
+        "presenterNotes": "- Ask what case material adds beyond the initial descriptions.\n- Joining cases changes access to information, not the truth of the suspected connection."
+      }
+    },
+    {
+      "id": "shared_assessment",
+      "type": "info",
+      "position": {
+        "x": 1080,
+        "y": 600
+      },
+      "data": {
+        "title": "Current incident assessment",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Response team, Shared findings</p>\n\n# Prepare the next response decision\n\n<p>The team has an unauthorized process, unusual integration-identity activity, increased storage access and an application-log gap.</p><dl class=\"briefing-facts\"><dt>Operational impact</dt><dd>Document transfers are failing.</dd><dt>Customer reports</dt><dd>Two tailored fraud attempts referred to recent lending activity.</dd><dt>Open questions</dt><dd>Data scope, persistence, other affected services and the connection to fraud.</dd></dl>\n\n<!-- notes:\n- Ask for an assessment that includes both operational impact and uncertainty.\n- No later scope or persistence finding belongs here.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Security and fraud, Selected handoff</p>\n\n# Case material available to the team\n\n\n{% if fraud_joint_review %}\n<p>A fraud liaison joins the discussion and makes both case summaries available for joint examination. The teams can now compare the detailed case material with the security records.</p><p>The lending references were already reported at T0. Shared review has not yet established causation.</p>\n{% else %}\n<p>The original descriptions remain available, including the lending references. Detailed case material remains in separate fraud cases, and joint examination is deferred.</p><p>The relationship to the security incident is unresolved. Keeping cases separate does not disprove a connection.</p>\n{% endif %}\n\n\n<!-- notes:\n- State exactly what the chosen handoff changed.\n- Availability of case summaries is not confirmation of incident-related fraud.\n-->\n",
+        "outputs": [
+          {
+            "id": "picture_next",
+            "type": "button",
+            "label": "Revisit protected coordination verification"
+          }
+        ],
+        "contentType": "slides",
+        "presenterNotes": "- Establish the shared assessment before verification and declaration.\n- Preserve the selected fraud handoff state.",
+        "aiGuidance": "Confirm fraud_joint_review or the actually presented conditional text. Joining cases makes summaries available; it does not establish cause."
+      }
+    },
+    {
+      "id": "coordination_verification",
+      "type": "decision",
+      "position": {
+        "x": 1440,
+        "y": 600
+      },
+      "data": {
+        "title": "Check the separate coordination path",
+        "sceneMode": "decision",
+        "content": "{% if chose_protected %}\nEarly activation exposed missing contact and device information. SafeChannel is still awaiting a check for the core roles currently reachable.\n{% endif %}\n{% if chose_ordinary %}\nSafeChannel setup was deferred. Starting now adds contact and device-access work alongside the investigation.\n{% endif %}\n\n**Will you run the core-role check now?**\n\nThe check confirms who owns the channel, whether reachable roles can access it, how records are retained and which material is appropriate there. Its result appears in the next update.\n\nThis limited check cannot validate every device, bring absent people online or establish trust across the Institution. Deferring leaves the alternate path unverified; it does not establish ordinary-channel compromise.",
+        "outputs": [
+          {
+            "id": "verify_now",
+            "type": "button",
+            "label": "Run the core-role coordination check now"
+          },
+          {
+            "id": "verify_later",
+            "type": "button",
+            "label": "Defer the check; keep the limitation explicit"
+          }
+        ],
+        "presenterNotes": "- Ask which reachable roles need the path first.\n- The next Scene reports a limited fictional result only when the check is selected.",
+        "aiGuidance": "Use confirmed coordination_status and phase1_choice. A reconverged Scene does not identify prior choices. Ask if state or presented content is missing."
+      }
+    },
+    {
+      "id": "declaration_decision",
+      "type": "decision",
+      "position": {
+        "x": 0,
+        "y": 900
+      },
+      "data": {
+        "title": "Choose the response posture",
+        "sceneMode": "decision",
+        "content": "{% if channel_verified %}\n**Coordination update:** the designated coordinator confirms ownership and appropriate use. Reachable core roles complete access checks, and retention is checked. This limited path is available; other contact/device gaps and staffing constraints remain.\n{% endif %}\n{% if channel_pending %}\n**Coordination update:** activation has begun; the core-role check remains deferred.\n{% endif %}\n{% if channel_not_started %}\n**Coordination update:** SafeChannel has not been activated or checked. Ordinary-channel compromise has not been established.\n{% endif %}\n\n**How will the Institution organize the response to the current evidence?**\n\nIdentify the accountable role and next review trigger. Severity approval, specialist attendance and evidence preservation still require follow-through.\n\n{% if profile_small %}\nThe IT/risk lead can coordinate while seeking executive and external input. The administrator is still unavailable.\n{% endif %}\n{% if profile_mid %}\nThe internal security/risk lead must reconcile internal and provider escalation. The application owner is still unavailable.\n{% endif %}\n{% if profile_large %}\nIncident management can establish a response structure within standing authority. Broad service disruption and final severity approval require the executive decision owner, who is still unavailable.\n{% endif %}\n{% if context_group %}\nState the owner role and review trigger to the room before selecting. The button records the posture only.\n{% else %}\nIdentify an owner role and review trigger before selecting. No private names or procedures are needed.\n{% endif %}",
+        "outputs": [
+          {
+            "id": "declare",
+            "type": "button",
+            "label": "Declare an incident; request response activation"
+          },
+          {
+            "id": "investigate",
+            "type": "button",
+            "label": "Continue security investigation with owner and review trigger"
+          },
+          {
+            "id": "operations",
+            "type": "button",
+            "label": "Keep operations-led handling pending more evidence"
+          }
+        ],
+        "presenterNotes": "- Ask which evidence supports this posture and what would change it.\n- Declaration does not grant broad-disruption authority or complete preservation.",
+        "aiGuidance": "Confirm the limited channel result before using it. Declaration is a provisional response frame, not completed preservation, severity approval or specialist attendance."
+      }
+    },
+    {
+      "id": "response_handoff",
+      "type": "info",
+      "position": {
+        "x": 360,
+        "y": 900
+      },
+      "data": {
+        "title": "Response handoff",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Response team, Declaration decision</p>\n\n# The team organizes its next work\n\n\n{% if posture_declared %}\n<p>The incident declaration establishes a provisional response structure. From the response war room, assign severity review, preservation responsibility and specialist requests to accountable roles.</p>\n{% endif %}\n\n{% if posture_investigation %}\n<p>The security investigation continues. The investigation lead needs an explicit review trigger and preservation responsibility while broader activation remains undecided.</p>\n{% endif %}\n\n{% if posture_operations %}\n<p>Operations retains the service-led response. This keeps its existing rhythm briefly, but broader response activation is delayed despite credible security evidence.</p>\n{% endif %}\n<aside class=\"briefing-callout briefing-accent--violet\"><strong>Handoff</strong><p>Specialist attendance, final severity approval and completed preservation still need confirmation.</p></aside>\n\n<!-- notes:\n- Ask who owns the first outstanding task.\n- Keep the response frame conditional on declaration; do not silently place every route in a declared war room.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Response team, Coordination handoff</p>\n\n# Record which coordination path is usable\n\n\n{% if chose_protected %}\n<p>The team spent effort on SafeChannel activation early and exposed contact/device gaps before this handoff.</p>\n{% else %}\n<p>The team used ordinary channels first and deferred alternate-channel setup into the investigation.</p>\n{% endif %}\n\n{% if channel_verified %}\n<p><strong>Checked:</strong> the reachable-core-role path, including access, ownership, retention and appropriate use. Other contacts and devices remain outside that check.</p>\n{% endif %}\n\n{% if channel_pending %}\n<p><strong>Pending:</strong> activation has started; the core-role verification remains deferred.</p>\n{% endif %}\n\n{% if channel_not_started %}\n<p><strong>Unstarted:</strong> the alternate path has not been activated or checked.</p>\n{% endif %}\n\n\n<!-- notes:\n- Ask the next coordinator what this status permits them to rely on.\n- Earlier effort is history; present verification status is a separate fact.\n-->\n",
+        "outputs": [
+          {
+            "id": "handoff_full",
+            "type": "button",
+            "label": "Rehearse the handoff reflection"
+          },
+          {
+            "id": "handoff_checkpoint",
+            "type": "button",
+            "label": "Continue to support and decision records"
+          }
+        ],
+        "contentType": "slides",
+        "presenterNotes": "- Distinguish the selected response structure from completed actions.\n- Hand off actual coordination status, not the intended channel.",
+        "perspectiveContext": "Response war room if declared; security investigation or operations coordination otherwise. Participant agency stays with the collective organization.",
+        "aiGuidance": "Keep initial_declaration separate from current declaration_posture. Use the actual coordination status and profile; do not infer them from this shared Scene."
+      }
+    },
+    {
+      "id": "handoff_reflection",
+      "type": "decision",
+      "position": {
+        "x": 720,
+        "y": 900
+      },
+      "data": {
+        "title": "In your environment: response handoff",
+        "sceneMode": "decision",
+        "content": "Pause the fiction for a real-team rehearsal.\n\n**Could the next person taking over identify the review owner and what would trigger another decision?**\n\n{% if context_group %}\nAsk someone to give a short handoff: owner role, one known fact, one uncertainty and one review trigger. Select the assessment that reflects the discussion.\n{% else %}\nGive yourself a short handoff: owner role, one known fact, one uncertainty and one review trigger. Select your assessment.\n{% endif %}\n\nThe app records this self-assessment, not the spoken handoff. It does not improve fictional readiness or verify that your procedures work.",
+        "outputs": [
+          {
+            "id": "handoff_clear",
+            "type": "button",
+            "label": "We assess the handoff as clear"
+          },
+          {
+            "id": "handoff_gap",
+            "type": "button",
+            "label": "An owner or review-trigger gap remains"
+          }
+        ],
+        "presenterNotes": "- Let another person explain what they would do next from the handoff.\n- Keep real procedure or contact gaps outside this file.",
+        "perspectiveContext": "Real-team handoff rehearsal, outside the fictional incident. No action-completion credit is created."
+      }
+    },
+    {
+      "id": "ending",
+      "type": "outcome",
+      "position": {
+        "x": 1080,
+        "y": 900
+      },
+      "data": {
+        "title": "Exercise complete: response handoff",
+        "sceneMode": "decision",
+        "content": "The exercise is complete. This is the handoff from your selected response decisions, not a declaration that the incident is resolved.\n\n## Restoration direction\n\n{% if recovery_gated %}\n**Gated plan; release not verified.** Clean replacement, access correction and restoration validation remain evidence requirements. Choosing the plan did not complete those checks.\n{% endif %}\n{% if recovery_early %}\n**Early restoration requested; approval unconfirmed.** The request leaves unevidenced recovery gates and residual risk with the accountable approver. No actual return to service has been reported.\n{% endif %}\n{% if recovery_hold %}\n**Restoration on hold.** Service and customer delays continue while the team seeks evidence. An owner and review trigger are needed to reassess the hold.\n{% endif %}\n\n## Containment status\n\n{% if contain_both %}\n**Both known paths restricted.** Eradication and safe restoration still require verification; restriction is not proof of a clean environment.\n{% endif %}\n{% if contain_staged %}\n**Staged restrictions; residual exposure remains.** Carry the unfinished containment task into the recovery handoff.\n{% endif %}\n{% if contain_host %}\n**Host isolated; identity-side persistence remains.** Document exchange was interrupted, but the identity-side path still needs containment.\n{% endif %}\n{% if contain_identity %}\n**Identity restricted; application foothold remains.** The application-side mechanism still needs containment and verified removal.\n{% endif %}\n{% if contain_monitor %}\n**Monitoring continued; additional access occurred.** The service remained available briefly while more synthetic documents were accessed. The exercise supplied no defensible revised count.\n{% endif %}\n\n## Communications preparation\n\n{% if comms_bounded %}\n**Bounded holding language proposed.** Supported findings and remaining uncertainty informed the draft. Approval and actual communication still need confirmation.\n{% endif %}\n{% if comms_certain %}\n**Draft correction needed.** The full-containment reassurance exceeded the supported findings. Check and correct any informal repetition rather than treating the direction as an approved publication.\n{% endif %}\n{% if comms_wait %}\n**Holding language not prepared.** Customer-facing staff still need a usable explanation while final scope remains unresolved.\n{% endif %}\n\nScope reconciliation, customer support, fraud casework and evidence retention remain open incident responsibilities. None of these statuses establishes a final notification population, completed restoration or readiness certification.\n\nCarry the improvement action from the post-mortem into your own approved records: owner role, next step, completion evidence and review trigger. The app did not capture the discussion or verify the action.\n\n{% if context_group %}\nFor a fresh facilitated run, end this presentation and start a new one from Scenario Home.\n{% else %}\nIn ordinary Player, Play Again starts a fresh run. Reloading a saved run resumes it.\n{% endif %}\n\nThe setup review’s Start over resets declared exercise state but keeps that run’s history. After importing revised content, start a fresh run rather than assuming an old saved run has migrated.",
+        "outputs": [],
+        "presenterNotes": "- Close with the selected restoration direction, containment residual work and communications-preparation status.\n- Carry one improvement action into approved records with an owner and review trigger.\n- Exercise completion does not mean completed restoration, approved publication or incident resolution.",
+        "perspectiveContext": "Exercise complete after the common post-mortem and operational response profile. The terminal summarizes retained operational states and continuing responsibilities; it does not certify readiness or close the fictional incident.",
+        "outcome": {
+          "type": "neutral",
+          "statusId": "exercise_handoff",
+          "feedback": "Use the outcome briefings to review the response posture and carry agreed actions into approved records. This does not certify incident resolution, recovery readiness, or completed notifications."
+        }
+      }
+    },
+    {
+      "id": "support_request",
+      "type": "info",
+      "position": {
+        "x": 1520,
+        "y": 960
+      },
+      "data": {
+        "title": "Organize external response requests",
+        "sceneMode": "decision",
+        "content": "The Institution may need additional incident-response capability, vendor evidence, legal/privacy advice and communications support.\n\n**Coordinate these requests now or defer them?**\n\nName an internal owner to coordinate legal/privacy review early through internal or retained counsel. Do not wait for an insurer response to begin that coordination. Ask about preservation and which notification or contractual duties need assessment as facts develop.\n\nWhere applicable, contact the insurer or broker through the relevant reporting route and check access to policy-approved breach counsel. Confirm engagement scope, coverage and required approvals; an insurance route does not replace the Institution’s own counsel and decision owners.\n\nFor each request, identify the capability, evidence question and internal contact role. Check the current escalation route and required approval or consent before relying on support. No contact details need to be entered.\n\n{% if profile_small %}\nThe IT/risk lead must distinguish the monitoring provider’s existing remit from additional forensic or legal work.\n{% endif %}\n{% if profile_mid %}\nThe internal lead must reconcile provider and internal requests so each knows who is escalating which question.\n{% endif %}\n{% if profile_large %}\nIncident management needs a shared request list across specialist workstreams that may approach the same provider.\n{% endif %}\n\nA request does not confirm availability, an accepted engagement, insurance coverage, consent or legal privilege. Requirements depend on the jurisdiction, contracts and facts.",
+        "outputs": [
+          {
+            "id": "support_now",
+            "type": "button",
+            "label": "Coordinate evidence, support and consent requests now"
+          },
+          {
+            "id": "support_defer",
+            "type": "button",
+            "label": "Defer external requests while internal work continues"
+          }
+        ],
+        "presenterNotes": "- Ask who can coordinate internal or retained-counsel input while any insurer or broker response is pending.\n- Where insurance is applicable, distinguish a possible policy-approved counsel route from confirmed engagement, scope, coverage and required approvals.\n- Assign the preservation and obligation-assessment questions without inventing policy terms, specialist attendance, completed advice or privilege.",
+        "aiGuidance": "support_requested means organized requests, not engaged specialists. Coverage, consent, privilege, specialist advice and vendor commitment require confirmation."
+      }
+    },
+    {
+      "id": "record_decision",
+      "type": "info",
+      "position": {
+        "x": 0,
+        "y": 1280
+      },
+      "data": {
+        "title": "Choose how to record decisions",
+        "sceneMode": "decision",
+        "content": "A new responder will need to know why the team acted, what evidence it used and what remains unfinished.\n\n**What record practice will the fictional team use?**\n\nA designated keeper can record the source and time of observations, uncertainty, the accountable role, the decision and its next review trigger. Keep event time separate from when the team learned about it. Mark requested actions separately from completed work.\n\nAssign responsibility for preserving relevant records, including decision entries and changes to draft or approved statements. Coordinate the scope with legal/privacy and evidence owners; a decision entry does not prove preservation is complete.\n\nExisting messages are quicker to continue using. The next shift would have to reconstruct chronology and reasoning from them.\n\nA later review or possible claim may examine what the team knew, who decided and how its statements changed. Keep the original entry and add sourced corrections rather than silently rewriting it. A possible later claim is not established liability or a realized cost.\n\nThis establishes a fictional practice. The app records button choices, not an incident log or the room’s spoken rationale.",
+        "outputs": [
+          {
+            "id": "record_create",
+            "type": "button",
+            "label": "Assign a keeper and create a structured decision entry"
+          },
+          {
+            "id": "record_messages",
+            "type": "button",
+            "label": "Continue with existing messages; reconstruct later"
+          }
+        ],
+        "presenterNotes": "- Ask which reasoning would be hardest to reconstruct tomorrow or explain in a later review.\n- Distinguish the decision keeper from the owners of preservation, legal/privacy advice and statement approval.\n- Keep original entries and sourced corrections. A structured record does not complete preservation, establish privilege or rule out a later claim."
+      }
+    },
+    {
+      "id": "scope_evidence",
+      "type": "info",
+      "position": {
+        "x": 380,
+        "y": 1280
+      },
+      "data": {
+        "title": "Scope findings and returning staff",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Fictional timeline, <strong class=\"briefing-time\">T+35 minutes</strong></p>\n\n# The availability update\n\n\n{% if profile_small %}\n<dl class=\"briefing-facts briefing-accent--violet\"><dt>Administrator</dt><dd>Can now join by phone, 35 authored minutes after T0.</dd><dt>What this adds</dt><dd>Application context and a person to answer questions.</dd><dt>Still to check</dt><dd>Working system access and capacity to carry out tasks.</dd></dl>\n{% endif %}\n\n{% if profile_mid %}\n<dl class=\"briefing-facts briefing-accent--violet\"><dt>Application owner</dt><dd>Joined at T+25 minutes and is now available for this review.</dd><dt>What this adds</dt><dd>Context for the application and its business dependencies.</dd><dt>Still to reconcile</dt><dd>Internal and provider escalation and task ownership.</dd></dl>\n{% endif %}\n\n{% if profile_large %}\n<dl class=\"briefing-facts briefing-accent--violet\"><dt>Executive decision owner</dt><dd>Became reachable at T+20 minutes.</dd><dt>What this adds</dt><dd>An available route for decisions exceeding standing technical authority.</dd><dt>Still required</dt><dd>An explicit recommendation and approval for broad disruption.</dd></dl>\n{% endif %}\n<p>The exercise has advanced to this fictional checkpoint. It is not measuring the time spent discussing earlier slides.</p>\n\n<!-- notes:\n- This Scene advances authored time to T+35.\n- Do not interpret a phone call or a reachable approver as confirmed access, execution or blanket permission.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Scope investigation, Object-storage records</p>\n\n# Three counts describe different things\n\n<dl class=\"briefing-facts briefing-accent--blue\"><dt>2,460 object requests</dt><dd>Requests in the examined activity set.</dd><dt><mark>1,740 successful object reads</mark></dt><dd>Access events within that set.</dd><dt>980 unique synthetic customer records</dt><dd>Customer records represented by the accessed objects.</dd></dl><aside class=\"briefing-callout briefing-accent--amber\"><strong>Uncertainty</strong><p>The evidence supports successful access to this object set. It does not show that every document was exfiltrated, or establish a final customer-notification population.</p></aside>\n\n<!-- notes:\n- Keep all three units intact.\n- Ask which additional mapping is needed before using a number in a customer-impact statement.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Scope investigation, Unauthorized mechanisms</p>\n\n# Persistence in the application and identity\n\n<dl class=\"briefing-facts briefing-accent--blue\"><dt>RelayVault application tier</dt><dd>An unauthorized server-side task survives an application restart.</dd><dt>Integration identity</dt><dd>A second unauthorized mechanism uses the identity’s permitted automation surface.</dd></dl><p>Host isolation leaves the identity-side mechanism. Secret rotation alone leaves the application foothold.</p>\n{% if lens_technical %}\n<p>Plan how to restrict each path and preserve the records needed to verify removal.</p>\n{% endif %}\n\n{% if lens_executive %}\n<p>Containment needs more than one action, with document-service impact to authorize.</p>\n{% endif %}\n\n{% if lens_hybrid %}\n<p>Pair the application and identity actions with the service disruption they introduce.</p>\n{% endif %}\n\n\n<!-- notes:\n- Both persistence mechanisms become visible here.\n- Ask why either single-sided response would leave unfinished containment work.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Scope investigation, Connected services</p>\n\n# LendFlow denied the attempted access\n\n<div class=\"briefing-relationship briefing-accent--blue\"><div class=\"briefing-entity\"><h3>Integration identity</h3><p>Attempted access beyond the document-exchange service.</p></div><p class=\"briefing-link\">Access attempt denied by the separate trust boundary.</p><div class=\"briefing-entity\"><h3>LendFlow</h3><p>The observed event did not obtain access.</p></div></div><p>Other connected-service activity remains under investigation. Document-intake disruption does not establish compromise of LendFlow or Core Processing.</p>\n\n<!-- notes:\n- A denied event supports attempted expansion, not successful access.\n- Do not make the denial proof that every connected service is unaffected.\n-->\n",
+        "contentType": "slides",
+        "outputs": [
+          {
+            "id": "scope_core",
+            "type": "button",
+            "label": "Make the response-posture decision"
+          },
+          {
+            "id": "scope_detail",
+            "type": "button",
+            "label": "Examine the scope statement"
+          }
+        ],
+        "perspectiveContext": "Investigation view at the explicit T+35 checkpoint. Availability, counts, persistence and denied expansion reveal on separate ordered surfaces.",
+        "presenterNotes": "- Reveal returning roles and the Phase 3 evidence in order.\n- Keep object counts, represented customers and final impact distinct.",
+        "aiGuidance": "Require confirmed surface position. One-based surface 1 permits availability changes; 2 permits the 2460/1740/980 distinction; 3 permits both mechanisms; 4 permits the denied LendFlow attempt. Do not disclose later surfaces early."
+      }
+    },
+    {
+      "id": "scope_detail",
+      "type": "info",
+      "position": {
+        "x": 760,
+        "y": 1280
+      },
+      "data": {
+        "title": "Work through the scope statement",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Supporting scope review, Working statement</p>\n\n# Describe what the records support\n\n<blockquote><p>Available records support successful reads of staged objects representing 980 synthetic customer records. Exact contents exposed, exfiltration and final customer impact still require reconciliation.</p></blockquote>\n{% if lens_technical %}\n<p>Keep object identifiers, read events and their business-record mapping distinct. Identify what the missing application interval prevents you from reconstructing.</p>\n{% endif %}\n\n{% if lens_executive %}\n<p>Which remaining uncertainty affects a customer or authority decision now? Ask for its evidence owner and what a useful update would contain.</p>\n{% endif %}\n\n{% if lens_hybrid %}\n<p>The supported reads justify containment work. The customer mapping is a separate question for investigation, fraud and legal/privacy review.</p>\n{% endif %}\n\n\n<!-- notes:\n- Have participants identify each claim and its source.\n- The statement is provisional scope wording, not a completed notification assessment.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Supporting scope review, Decision chronology</p>\n\n# Carry the reasoning into the next review\n\n<ol class=\"briefing-timeline briefing-accent--blue\"><li><strong>Newly learned:</strong> successful reads, two persistence paths and a denied LendFlow attempt.</li><li><strong>Still open:</strong> exact exposure and activity involving other connected services.</li><li><strong>Review trigger:</strong> new access evidence, changed service impact or a containment result.</li></ol>\n{% if record_structured %}\n<p>The designated keeper can add these findings to the structured record, preserving the original posture and its reasoning.</p>\n{% else %}\n<p>These findings and earlier assumptions need to be reconstructed from messages before the next handoff.</p>\n{% endif %}\n\n\n<!-- notes:\n- Separate when an event happened from when it became known.\n- Ask which original assumption needs revision rather than silently replacing its history.\n-->\n",
+        "contentType": "slides",
+        "outputs": [
+          {
+            "id": "scope_detail_next",
+            "type": "button",
+            "label": "Revisit the response posture"
+          }
+        ],
+        "presenterNotes": "- Use the available findings to draft a defensible scope sentence.\n- Do not introduce later sample or fraud findings."
+      }
+    },
+    {
+      "id": "declaration_revisit",
+      "type": "info",
+      "position": {
+        "x": 1140,
+        "y": 1280
+      },
+      "data": {
+        "title": "Review the posture with the new evidence",
+        "sceneMode": "decision",
+        "content": "The team now has successful unauthorized reads and two persistence mechanisms to address. Availability has also changed at the T+35 checkpoint.\n\n{% if posture_declared %}\nYou declared earlier. Maintain the response structure while reviewing severity, resources and the authority required for containment.\n{% endif %}\n{% if posture_not_declared %}\nYou have continued without declaration. Decide whether the access and persistence findings warrant a broader response structure, or whether to retain the current posture.\n{% endif %}\n{% if lens_technical %}\nState which scope or persistence finding changes the technical work that must be assigned.\n{% endif %}\n{% if lens_executive %}\nState who will own customer, service and escalation decisions now that unauthorized reads are supported.\n{% endif %}\n{% if lens_hybrid %}\nConnect the access finding to the response authority and workstreams it requires.\n{% endif %}\n\nThe earlier posture remains in the record. A later declaration does not retroactively complete delayed activation or approvals.",
+        "outputs": [
+          {
+            "id": "declaration_maintain",
+            "type": "button",
+            "label": "Maintain the declared response frame"
+          },
+          {
+            "id": "declaration_now",
+            "type": "button",
+            "label": "Declare now; request the broader response structure"
+          },
+          {
+            "id": "declaration_retain",
+            "type": "button",
+            "label": "Retain the current posture with the new evidence explicit"
+          }
+        ],
+        "presenterNotes": "- Compare new evidence with the earlier review trigger.\n- Initial declaration history is retained separately from the current posture."
+      }
+    },
+    {
+      "id": "containment_decision",
+      "type": "info",
+      "position": {
+        "x": 1520,
+        "y": 1280
+      },
+      "data": {
+        "title": "Select the containment plan",
+        "sceneMode": "decision",
+        "content": "{% if posture_declared %}\n**Response war room:** the Institution is operating within a declared incident response.\n{% endif %}\n{% if posture_investigation %}\n**Security investigation:** the team continues without declaration.\n{% endif %}\n{% if posture_operations %}\n**Operations coordination:** service-led handling continues without declaration.\n{% endif %}\n\nAn application task survives a RelayVault restart. A separate unauthorized automation mechanism uses the integration identity. Document exchange supports lending, branch submissions and customer-service work.\n\n**Which containment plan will you carry out?**\n\nFor this exercise decision, the now-reachable accountable decision owner authorizes the selected plan. The next update reports execution. This authorization does not cover external engagements, public statements or restoration.\n\n{% if lens_technical %}\nPlan preservation of host, identity and storage evidence alongside restrictions. Identify which access path each action addresses and what it leaves behind.\n{% endif %}\n{% if lens_executive %}\nWeigh service interruption against continued document exposure. Ask for the impact of each restriction and who will handle affected workflows.\n{% endif %}\n{% if lens_hybrid %}\nMatch each access path to a containment action, then state the document-service consequence requiring business coordination.\n{% endif %}\n\nA patch or secret change alone cannot demonstrate eradication.",
+        "outputs": [
+          {
+            "id": "contain_both",
+            "type": "button",
+            "label": "Isolate RelayVault and constrain the integration identity"
+          },
+          {
+            "id": "contain_staged",
+            "type": "button",
+            "label": "Apply staged restrictions while preparing full containment"
+          },
+          {
+            "id": "contain_host",
+            "type": "button",
+            "label": "Isolate the RelayVault host only"
+          },
+          {
+            "id": "contain_identity",
+            "type": "button",
+            "label": "Rotate the secret and constrain the identity only"
+          },
+          {
+            "id": "contain_monitor",
+            "type": "button",
+            "label": "Keep the service operating while collecting evidence"
+          }
+        ],
+        "presenterNotes": "- Have the group name both access paths before choosing.\n- Authorization is narrow; preservation remains work to organize, not an automatic result.",
+        "aiGuidance": "Authority here covers only the selected containment plan. Evidence preservation is work to organize. No restoration, publication or external-engagement approval follows automatically."
+      }
+    },
+    {
+      "id": "continuity_decision",
+      "type": "info",
+      "position": {
+        "x": 0,
+        "y": 1600
+      },
+      "data": {
+        "title": "Decide how to handle new documents",
+        "sceneMode": "decision",
+        "content": "Customers and branches still need to submit documents. Lending and Customer Care need a workable explanation of what happens next.\n\n**Use the tested manual workflow for essential new intake, or pause intake?**\n\nThe manual option avoids RelayVault for new documents, but requires staff, privacy controls and later reconciliation. Pausing avoids a new manual queue while increasing customer and lending delays. Existing backlog remains under either option.\n\n{% if profile_small %}\nManual handling consumes a large share of the small team’s staff. Identify who can cover it without abandoning response work.\n{% endif %}\n{% if profile_mid %}\nManual and normal-workflow owners need an agreed handoff so documents do not disappear between teams.\n{% endif %}\n{% if profile_large %}\nBranch and specialist workstreams need consistent handling controls and one way to reconcile their queues.\n{% endif %}\n\nThe tested workflow is a supplied exercise assumption, not a procedure the app has tested. Neither option removes existing attacker access or repairs document-routing rules.",
+        "outputs": [
+          {
+            "id": "continuity_manual",
+            "type": "button",
+            "label": "Use a tested manual workflow for essential new intake"
+          },
+          {
+            "id": "continuity_pause",
+            "type": "button",
+            "label": "Pause new intake and explain the resulting delays"
+          }
+        ],
+        "presenterNotes": "- Ask who owns intake exceptions and eventual reconciliation.\n- Distinguish the supplied workflow assumption from real-team readiness."
+      }
+    },
+    {
+      "id": "containment_update",
+      "type": "info",
+      "position": {
+        "x": 380,
+        "y": 1600
+      },
+      "data": {
+        "title": "Containment execution update",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Technical response, Selected plan executed</p>\n\n# The containment result\n\n\n{% if contain_both %}\n<p>RelayVault is isolated and the integration identity is constrained under the approved plan. Both known access paths are restricted. Dependent document workflows are disrupted.</p><p>Persistence removal, clean replacement, access-policy correction and restoration validation remain to be demonstrated.</p>\n{% endif %}\n\n{% if contain_staged %}\n<p>Staged restrictions are applied while broader containment is prepared. Some service capability remains, but neither access path has been shown fully closed.</p><p>The team still has to resolve residual exposure and the next containment action.</p>\n{% endif %}\n\n{% if contain_host %}\n<p>RelayVault host isolation is applied, interrupting document exchange. The integration-identity automation mechanism remains active.</p><p>The identity-side path needs its own restriction and removal work.</p>\n{% endif %}\n\n{% if contain_identity %}\n<p>Secret rotation and identity restrictions are applied. Integration-dependent transfers degrade, while the application-tier foothold remains.</p><p>The unauthorized application task still needs to be removed through the recovery work.</p>\n{% endif %}\n\n{% if contain_monitor %}\n<p>RelayVault remains operating during investigation. Additional synthetic document access occurs before broader containment.</p><p>A defensible revised count is not yet available. The earlier 980 represented records must not be presented as an updated total.</p>\n{% endif %}\n\n\n<!-- notes:\n- Read only the selected consequence.\n- Execution of a restriction is distinct from verified eradication; monitoring has a specific additional-access consequence without a new count.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Business operations, New document intake</p>\n\n# The intake decision takes effect\n\n\n{% if continuity_manual %}\n<div class=\"briefing-scene briefing-accent--blue\"><p>Essential new intake moves to the tested manual workflow. Staff handle a separate document queue, reducing immediate interruption.</p><p>That queue needs reconciliation and privacy review before it returns to normal processing.</p></div>\n{% else %}\n<div class=\"briefing-scene briefing-accent--blue\"><p>New intake is paused. Lending and branch staff explain the delays while Customer Care handles questions.</p><p>This choice creates no new manual queue. The existing backlog and delayed cases still need reconciliation.</p></div>\n{% endif %}\n<p>These arrangements handle business work; they do not remove existing attacker access.</p>\n\n<!-- notes:\n- Ask who owns exceptions, staffing and reconciliation.\n- Do not claim the business workaround has repaired routing integrity or closed persistence.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Response management, Requests and recordkeeping</p>\n\n# Work awaiting the next handoff\n\n\n{% if support_requested %}\n<p>Vendors and specialists receive an organized request picture with an internal contact role and evidence questions. Capability, consent and accepted engagement still need confirmation.</p>\n{% else %}\n<p>External requests were deferred. The team must now assemble them while technical and customer demands compete for attention.</p>\n{% endif %}\n\n{% if record_structured %}\n<p>The keeper has a structured entry separating decisions, uncertainty and review triggers. The next responder can see the reasoning, while action completion still needs checking.</p>\n{% else %}\n<p>The reasoning is spread through messages. The next responder must reconstruct decisions and assumptions before relying on them.</p>\n{% endif %}\n\n\n<!-- notes:\n- Ask what the next shift can act on without making assumptions.\n- Request organization and structured recording do not supply engagement or task-completion evidence.\n-->\n",
+        "contentType": "slides",
+        "outputs": [
+          {
+            "id": "containment_next",
+            "type": "button",
+            "label": "See the external pressure update"
+          }
+        ],
+        "presenterNotes": "- Carry containment, continuity, support and record choices forward independently.\n- Do not add outcomes absent from the selected branches.",
+        "aiGuidance": "Use actual containment_posture, continuity_posture, support_posture and record_posture. Only monitor adds further access, without a revised count. Do not infer the selected branch from graph convergence."
+      }
+    },
+    {
+      "id": "external_pressure",
+      "type": "info",
+      "position": {
+        "x": 760,
+        "y": 1600
+      },
+      "data": {
+        "title": "Customer and external inquiries",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Customer Care and fraud, New reports</p>\n\n# More customers describe tailored attempts\n\n<p class=\"briefing-lead\">Additional reports refer to recent lending activity.</p><p>Customer Care needs a consistent explanation for callers. Fraud teams are considering protective action as contact volume rises.</p>\n{% if fraud_joint_review %}\n<p>The joint review already has the original case material. It can use that shared starting point when examining the new reports.</p>\n{% else %}\n<p>The original descriptions remain known, but detailed case material is still fragmented. Bringing it together now competes with the increased contact volume.</p>\n{% endif %}\n<p class=\"briefing-caption\">The increased reporting is new. The two original reports and their lending references were known at T0.</p>\n\n<!-- notes:\n- Introduce increased reporting, not a newly discovered original clue.\n- Do not invent a report count, customer loss total or completed protective action.\n-->\n\n---\n\n<p class=\"briefing-kicker\">External communications, Incoming claim and inquiry</p>\n\n# An extortion sample and a reporter’s question\n\n<div class=\"briefing-scene\"><p>A threat actor sends an extortion communication containing a small synthetic sample.</p><p>A reporter asks whether the Institution has suffered a breach.</p></div><aside class=\"briefing-callout briefing-accent--amber\"><strong>Uncertainty</strong><p>The team must examine whether the sample corresponds to the access investigation and decide what can be said while scope remains open. The actor’s claim does not establish its full scope or access to internal communications.</p></aside>\n\n<!-- notes:\n- This is the first extortion and media-pressure reveal.\n- Do not disclose sample correspondence until restricted validation is chosen and its result presented.\n-->\n\n---\n\n<p class=\"briefing-kicker\">External support and governance, Incoming requests</p>\n\n# Several questions need different owners\n\n<dl class=\"briefing-facts briefing-accent--violet\"><dt>Vendor</dt><dd>Requests precise technical details before committing specialist support. The technical contact needs a bounded evidence request.</dd><dt>Insurer or panel provider</dt><dd>Where applicable, asks whether engagement and consent steps were followed. The internal insurance contact needs to check the reporting route and required approvals.</dd><dt>Executive and customer-service leadership</dt><dd>Ask about notification and approved holding language. The response lead needs to separate those decisions and identify their approvers.</dd></dl><p>Carry the earlier legal/privacy questions into this review: what needs preserving, which notification or contractual duties may apply, and which missing facts affect the assessment? Keep an internal owner for each question while seeking counsel’s input.</p><p class=\"briefing-caption\">Assess the jurisdiction, contracts and known facts rather than assuming a deadline or waiting automatically for final scope. No coverage, consent, accepted engagement or completed legal advice is supplied.</p>\n\n<!-- notes:\n- Ask whether the earlier support requests reached the right internal owners; a pending provider or insurer response does not resolve their questions.\n- Distinguish the evidence reviewer, counsel adviser and accountable decision owner. Do not invent contractual terms or an obligation that has already been determined.\n-->\n",
+        "contentType": "slides",
+        "outputs": [
+          {
+            "id": "pressure_next",
+            "type": "button",
+            "label": "Decide how to handle the sample"
+          }
+        ],
+        "perspectiveContext": "Incoming customer reports, actor claim, media inquiry and support requests become visible in surface order. Claims remain unvalidated until examined.",
+        "presenterNotes": "- Keep external claims separate from validated evidence and preserve the three-surface reveal order.\n- Earlier support and fraud decisions affect handoff work, not automatic expert availability.\n- On the third surface, ask who owns the preservation, applicable-duty and wording questions while facts and requested advice remain incomplete.",
+        "aiGuidance": "Confirm surface: increased reports first, extortion/sample and reporter second, support and authority requests third. No sample match or internal-channel compromise is established here."
+      }
+    },
+    {
+      "id": "sample_decision",
+      "type": "info",
+      "position": {
+        "x": 1140,
+        "y": 1600
+      },
+      "data": {
+        "title": "Decide whether to validate the sample",
+        "sceneMode": "decision",
+        "content": "The extortion message contains a small sample that has not yet been validated.\n\n**Do you assign a restricted review now?**\n\nThe review preserves the original message and sample, limits distribution, compares the sample with known document-access evidence, and brings relevant fraud case material into the comparison. It uses response capacity during rising customer and media pressure.\n\nDeferring leaves authenticity and represented data unresolved while communication decisions continue.\n\n{% if lens_technical %}\nIdentify the comparison needed to match sample records to staged objects. Preserve provenance without forwarding the sample broadly.\n{% endif %}\n{% if lens_executive %}\nAsk which statement or customer-protection decision the review could support, and who may receive its finding.\n{% endif %}\n{% if lens_hybrid %}\nSeparate the limited possession question from the wider scope and fraud questions the sample cannot settle.\n{% endif %}\n\nNo material is uploaded and no outside service is contacted by this choice. Do not enter or circulate real sensitive samples.",
+        "outputs": [
+          {
+            "id": "sample_validate",
+            "type": "button",
+            "label": "Run restricted sample validation and fraud comparison"
+          },
+          {
+            "id": "sample_defer",
+            "type": "button",
+            "label": "Defer validation; keep the claim explicitly unverified"
+          }
+        ],
+        "presenterNotes": "- Ask which finding would change the planned communication.\n- Possession of a subset cannot validate the entire claim.",
+        "aiGuidance": "Only a selected restricted review permits the later sample correspondence finding. Earlier fraud review alone does not validate the sample."
+      }
+    },
+    {
+      "id": "sample_update",
+      "type": "info",
+      "position": {
+        "x": 1520,
+        "y": 1600
+      },
+      "data": {
+        "title": "Restricted sample assessment",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Sample investigation, Selected review</p>\n\n# The sample finding\n\n\n{% if sample_reviewed %}\n<div class=\"briefing-scene briefing-accent--blue\"><p>The restricted comparison finds that the small sample corresponds to some staged documents represented in the access investigation.</p><p>This supports possession of that subset.</p></div><p>It does not validate the actor’s full claimed scope, enumerate every exposed document or establish the final customer-notification population.</p>\n{% else %}\n<p>The sample remains unvalidated. Authenticity, represented data and its relationship to the access evidence still need examination.</p><p>The team cannot use the claim as a confirmed scope finding or responsibly dismiss it as a bluff.</p>\n{% endif %}\n\n\n<!-- notes:\n- Report correspondence only on the reviewed branch.\n- The specific subset finding does not turn the original access counts into an exfiltration total.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Security and fraud, Comparison status</p>\n\n# What can the teams compare now?\n\n\n{% if sample_reviewed %}\n\n{% if fraud_joint_review %}\n<p>The existing joint review compares new reports with the already-shared cases and sample assessment.</p>\n{% else %}\n<p>Restricted review now brings fraud case material into the comparison. The earlier choice to keep cases separate remains in the history.</p>\n{% endif %}\n<p>The combined picture supports concern about incident-related targeting. It does not prove every attempt used incident data or measure customer loss.</p>\n{% else %}\n\n{% if fraud_joint_review %}\n<p>Joint access to the original cases remains useful. Sample validation is still missing from the comparison.</p>\n{% else %}\n<p>The sample is unvalidated and detailed fraud work remains fragmented. Rising contact volume makes the deferred handoff harder.</p>\n{% endif %}\n<p>The original reports remain known. The unresolved comparison does not disprove a relationship.</p>\n{% endif %}\n\n\n<!-- notes:\n- Preserve the original fraud decision even if this review brings cases together later.\n- Do not replace bounded concern with a universal causal or loss claim.\n-->\n",
+        "contentType": "slides",
+        "outputs": [
+          {
+            "id": "sample_next",
+            "type": "button",
+            "label": "Choose the communications posture"
+          }
+        ],
+        "presenterNotes": "- Distinguish sample handling from the earlier fraud handoff.\n- No branch settles final scope or every customer impact.",
+        "perspectiveContext": "Restricted-review result and fraud comparison depend on actual selected actions. Sample possession and universal fraud causation remain different claims.",
+        "aiGuidance": "Use sample_handling and original fraud_joint_review independently. Late sample review may bring cases together without changing the earlier fraud choice. No final scope or quantified loss follows."
+      }
+    },
+    {
+      "id": "communications_decision",
+      "type": "info",
+      "position": {
+        "x": 0,
+        "y": 1920
+      },
+      "data": {
+        "title": "Set the communications direction",
+        "sceneMode": "decision",
+        "content": "Customer Care needs language for callers. A reporter is asking whether the Institution has suffered a breach. Final scope is still unavailable.\n\n**What preparation will you direct?**\n\nPrepare wording describing confirmed unauthorized activity, document-service impact and work still underway; direct a reassuring claim of full containment despite unresolved evidence; or wait for final scope before preparing holding language.\n\n{% if lens_technical %}\nCheck factual claims against the access evidence and selected containment result. Restrictions do not demonstrate eradication.\n{% endif %}\n{% if lens_executive %}\nIdentify customer-service and media approvers. Ask legal/privacy counsel what affects notification review. A media reply and a notification decision serve different purposes.\n{% endif %}\n{% if lens_hybrid %}\nPair the evidence-supported statement with its approval route. Identify which open scope question would require revised wording.\n{% endif %}\n\nThe choice directs preparation and review. It does not approve or publish a statement, notify customers, establish legal privilege or determine a legal duty.",
+        "outputs": [
+          {
+            "id": "comms_bounded",
+            "type": "button",
+            "label": "Prepare bounded holding language and seek approval"
+          },
+          {
+            "id": "comms_certain",
+            "type": "button",
+            "label": "Direct a reassuring claim that the issue is fully contained"
+          },
+          {
+            "id": "comms_wait",
+            "type": "button",
+            "label": "Wait for final scope before preparing holding language"
+          }
+        ],
+        "presenterNotes": "- Ask for one sentence the team could defend today.\n- Counsel-informed review must not become an invented deadline, approval or privilege claim."
+      }
+    },
+    {
+      "id": "communications_update",
+      "type": "info",
+      "position": {
+        "x": 380,
+        "y": 1920
+      },
+      "data": {
+        "title": "Communications preparation update",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Communications, Selected direction</p>\n\n# The proposed wording\n\n\n{% if comms_bounded %}\n<blockquote><p>We are responding to unauthorized activity affecting document exchange. Evidence supports access to some documents. Service and customer impacts remain under review. We will provide updates through approved channels.</p></blockquote><p>This is proposed holding language. Review and approval are still required.</p>\n{% endif %}\n\n{% if comms_certain %}\n<p>The directed reassurance says that the issue is fully contained. That claim exceeds the record: scope is open, restrictions do not demonstrate eradication, and restoration has not been validated.</p><p>Correct the draft before approval. If the reassurance has been repeated informally, identify that audience and provide a clear correction; no such distribution is assumed.</p>\n{% endif %}\n\n{% if comms_wait %}\n<p>No holding-language preparation is underway. Customer-facing staff must escalate unanswered questions while final scope remains unavailable.</p><p>The need to respond to callers continues even though the investigation cannot yet give a final number.</p>\n{% endif %}\n\n\n<!-- notes:\n- Keep draft, approval and publication separate.\n- On the certainty branch, informal distribution is a possibility to check, not an event that automatically occurred.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Communications review, Approval and advice</p>\n\n# Prepare the approval request\n\n<p>Use one evidence record for three different decisions.</p><table><thead><tr><th>Communication or assessment</th><th>Evidence and accountable review</th></tr></thead><tbody><tr><th>Customer-service wording</th><td>Current service impact and what callers can do next. Customer Care needs usable wording and its approver.</td></tr><tr><th>Media response</th><td>Supported findings and remaining uncertainty. Communications needs an evidence reviewer and an accountable approver.</td></tr><tr><th>Notification or contractual assessment</th><td>Affected data, jurisdictions and relevant contracts. Legal/privacy advises the internal decision owner on which duties and timing apply.</td></tr></tbody></table><p>Keep facts consistent across audiences without treating a media reply as notification. Begin assessing applicable duties with the available evidence; final scope is not an automatic prerequisite.</p>\n{% if support_requested %}\n<p>The coordinated support request can carry the evidence and consent questions into that review. Confirm acceptance and actual advice before relying on either.</p>\n{% else %}\n<p>Deferred support requests now need to be assembled alongside approval questions. No specialist advice or consent is assumed.</p>\n{% endif %}\n\n{% if lens_technical %}\n<p>Flag the access-count and containment claims that a technical reviewer must check.</p>\n{% endif %}\n\n{% if lens_executive %}\n<p>Separate customer-service wording, media response and notification review. Ask counsel which facts and applicable obligations affect each decision.</p>\n{% endif %}\n\n{% if lens_hybrid %}\n<p>Pair each audience’s proposed message with the evidence reviewer and accountable approver it needs.</p>\n{% endif %}\n\n\n<p class=\"briefing-caption\">Preserve the draft, evidence basis and approval history. If facts change, identify which wording and duty assessments need review; no publication or completed advice is assumed.</p>\n\n<!-- notes:\n- Use the comparison to ask who can approve each communication and who owns the separate applicable-duty assessment.\n- Ask which changed fact would require a correction across audiences. Preserve what changed and why rather than silently replacing the earlier record.\n- Counsel involvement alone does not establish privilege, determine a notification duty or supply a universal deadline.\n-->\n",
+        "contentType": "slides",
+        "outputs": [
+          {
+            "id": "communications_next",
+            "type": "button",
+            "label": "Review recovery requirements"
+          }
+        ],
+        "presenterNotes": "- Proposed wording remains pending human review and approval; retain the selected first-surface consequence.\n- On the comparison surface, connect each audience’s evidence needs to its reviewer and internal decision owner. Consistent facts do not make media response and notification interchangeable.\n- Preserve draft and approval history for later review. No external message, notification or legal determination is executed by the exercise.",
+        "aiGuidance": "Use actual communication_posture and support_posture. Wording is proposed, unapproved and unpublished. Informal repetition of unsupported certainty is conditional, not an automatically authored event."
+      }
+    },
+    {
+      "id": "recovery_requirements",
+      "type": "info",
+      "position": {
+        "x": 760,
+        "y": 1920
+      },
+      "data": {
+        "title": "Prepare the restoration decision",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Recovery planning, Technical requirements</p>\n\n# Evidence needed before restoration\n\n<ol class=\"briefing-timeline\"><li><strong>Replace or rebuild:</strong> establish a clean RelayVault application and remove unauthorized mechanisms.</li><li><strong>Correct access:</strong> rotate credentials and correct the integration identity’s access policy.</li><li><strong>Validate:</strong> test restoration and review evidence that the known persistence paths have been removed.</li></ol><aside class=\"briefing-callout briefing-accent--amber\"><strong>Constraint</strong><p>No clean-build or restoration-test results have been presented. These are requirements for the recovery team.</p></aside>\n\n<!-- notes:\n- Ask who owns the evidence for each requirement.\n- Do not reward a plan with invented test results or describe a working service as verified clean.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Recovery planning, Documents and customer work</p>\n\n# Reconcile documents and case records\n\n<p>Compare Document Staging access with business records and customer scope. Review document-routing integrity, existing cases and the backlog.</p>\n{% if continuity_manual %}\n<p>The manual-intake queue also needs reconciliation and privacy review before normal processing resumes.</p>\n{% else %}\n<p>Paused intake avoided a new manual queue. Existing cases, backlog and service delays still need reconciliation.</p>\n{% endif %}\n<p>The observed LendFlow expansion attempt was denied. Customer-support and fraud work continue while the team resolves scope and recovery questions.</p>\n\n<!-- notes:\n- Ask how new and existing document queues will be reconciled.\n- A denied LendFlow event does not settle every integrity or customer-impact question.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Recovery planning, Accountable review</p>\n\n# Who can recommend and approve release?\n\n\n{% if lens_technical %}\n<p>Request the clean-replacement record, persistence review, credential/access-policy checks and restoration-test evidence. Specify what failure would block release.</p>\n{% endif %}\n\n{% if lens_executive %}\n<p>Identify the restoration approver, business priorities and residual risk requiring a decision. Ask what evidence the approver needs and when the decision will be reviewed.</p>\n{% endif %}\n\n{% if lens_hybrid %}\n<p>Pair each technical gate with the business decision it supports: safe document intake, reliable routing and a reviewable return to service.</p>\n{% endif %}\n\n{% if profile_small %}\n<p>The administrator is reachable by phone; working access and enough staff for validation still need confirmation.</p>\n{% endif %}\n\n{% if profile_mid %}\n<p>The application owner can supply context. Internal and provider recovery responsibilities still need agreement.</p>\n{% endif %}\n\n{% if profile_large %}\n<p>Specialist validations need to converge into one restoration recommendation for the accountable approver.</p>\n{% endif %}\n\n\n<!-- notes:\n- Revisit the selected profile’s constraint without turning it into a maturity score.\n- Available people still need defined work and authority.\n-->\n",
+        "contentType": "slides",
+        "outputs": [
+          {
+            "id": "recovery_direct",
+            "type": "button",
+            "label": "Choose the recovery posture"
+          },
+          {
+            "id": "recovery_rehearse",
+            "type": "button",
+            "label": "Rehearse the restoration handoff"
+          }
+        ],
+        "perspectiveContext": "Recovery planning for the collective organization. Required work is distinct from verified completion; current containment must be checked.",
+        "presenterNotes": "- Establish restoration requirements without implying completion.\n- The next decision sets direction; recovery remains an evidence-based handoff.",
+        "aiGuidance": "No clean-build or restoration-test result is provided. Confirm selected containment and continuity before identifying unfinished work. Ask for missing state rather than inventing success."
+      }
+    },
+    {
+      "id": "recovery_rehearsal",
+      "type": "info",
+      "position": {
+        "x": 1140,
+        "y": 1920
+      },
+      "data": {
+        "title": "Rehearse the restoration handoff",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Recovery rehearsal, Evidence request</p>\n\n# Turn one requirement into a check\n\n<dl class=\"briefing-facts briefing-accent--blue\"><dt>Requirement</dt><dd>Validate restoration after clean replacement and access-policy correction.</dd><dt>Evidence request</dt><dd>Identify the test record and the person responsible for reviewing it.</dd><dt>Stop condition</dt><dd>State an unresolved finding that would prevent release.</dd></dl>\n{% if context_group %}\n<p>Ask the room to turn one requirement into this kind of evidence request.</p>\n{% else %}\n<p>Turn one requirement into an evidence request to yourself.</p>\n{% endif %}\n\n\n<!-- notes:\n- Choose one gate, rather than inventing a complete runbook.\n- No real procedures or system details need to be entered.\n-->\n\n--\n\n<p class=\"briefing-kicker\">Recovery rehearsal, Approval handoff</p>\n\n# Explain the decision to the approver\n\n<ol class=\"briefing-timeline briefing-accent--violet\"><li><strong>Checked:</strong> identify evidence actually supplied.</li><li><strong>Outstanding:</strong> name the unresolved requirement and its owner.</li><li><strong>Review:</strong> state what would permit, stop or reverse restoration.</li></ol><p>This rehearsal does not supply fictional test results or approve release. Its purpose is to expose missing information in the handoff.</p>\n\n<!-- notes:\n- Ask another participant what decision they could make from that handoff.\n- If evidence is absent, name the gap rather than supplying a successful test.\n-->\n",
+        "contentType": "slides",
+        "outputs": [
+          {
+            "id": "rehearsal_next",
+            "type": "button",
+            "label": "Choose the recovery posture"
+          }
+        ],
+        "presenterNotes": "- Use the vertical detail to rehearse accountable review.\n- Reflection changes no fictional state or restoration status.",
+        "perspectiveContext": "Reflection on an evidence-based restoration handoff. No test results or approval are supplied by this rehearsal."
+      }
+    },
+    {
+      "id": "recovery_decision",
+      "type": "info",
+      "position": {
+        "x": 1520,
+        "y": 1920
+      },
+      "data": {
+        "title": "Set the restoration posture",
+        "sceneMode": "decision",
+        "content": "Recovery requires clean replacement or rebuild, removal of unauthorized mechanisms, credential and access-policy correction, and validation. The team has not received clean-build or restoration-test results.\n\n**What direction will you give the recovery team and accountable approver?**\n\n- Require evidence at each restoration gate before release.\n- Request an early return to service while some gates remain unevidenced.\n- Hold restoration for further evidence and review.\n\n{% if contain_both %}\nBoth known access paths were restricted. The recovery team still needs to prove eradication and safe restoration.\n{% else %}\nThe selected containment did not demonstrate both access paths fully closed. That unresolved work must accompany any restoration request.\n{% endif %}\n\nA hold extends disruption; an early request puts unevidenced residual risk before the approver. Identify an evidence owner and next review trigger whichever direction you choose. The button does not complete work or authorize release.",
+        "outputs": [
+          {
+            "id": "restore_gated",
+            "type": "button",
+            "label": "Require clean replacement, access correction and validated gates"
+          },
+          {
+            "id": "restore_early",
+            "type": "button",
+            "label": "Request early restoration before all gates are evidenced"
+          },
+          {
+            "id": "restore_hold",
+            "type": "button",
+            "label": "Hold restoration pending further evidence and review"
+          }
+        ],
+        "presenterNotes": "- Ask what evidence would permit, stop or reverse restoration.\n- No choice creates test results or restoration approval."
+      }
+    },
+    {
+      "id": "recovery_update",
+      "type": "info",
+      "position": {
+        "x": 0,
+        "y": 2240
+      },
+      "data": {
+        "title": "Recovery direction and outstanding work",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Recovery handoff, Selected direction</p>\n\n# Restoration status at handoff\n\n\n{% if recovery_gated %}\n<p><strong>Gated plan; release not verified.</strong> The team is directed to follow a gated restoration plan. Clean replacement, credential/access correction and validation evidence must precede release.</p><p>Recovery owners and the approver still need to confirm the evidence. The sequence is established; the tests have not been completed in this exercise.</p>\n{% endif %}\n\n{% if recovery_early %}\n<p><strong>Early restoration requested; approval unconfirmed.</strong> The team is asked to restore service before all required gates are evidenced. The request prioritizes availability while leaving foothold, access-policy and integrity questions with the approver.</p><p>No restoration approval or actual return to service has been reported.</p>\n{% endif %}\n\n{% if recovery_hold %}\n<p><strong>Restoration on hold.</strong> Restoration is held for further evidence. Service and customer delays continue while the missing validation is pursued.</p><p>Assign evidence owners and a review trigger so the hold can be reassessed when something changes.</p>\n{% endif %}\n\n\n<!-- notes:\n- Describe the selected direction only.\n- A gated plan, early request or hold is not an executed restoration outcome.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Incident handoff, Continuing responsibilities</p>\n\n# Incident work still open\n\n<p>Customer-support and fraud teams continue handling reports. Scope reconciliation, communications updates and evidence retention remain assigned incident work.</p>\n{% if contain_both %}\n<p>Both known access paths were restricted. The handoff still needs proof of eradication and restoration validation.</p>\n{% else %}\n<p>The initial containment did not show both paths fully closed. Put that unresolved containment work explicitly in the recovery package.</p>\n{% endif %}\n<p>Next comes a common post-mortem and the operational response profile. The exercise ends with a handoff, not a claim that the incident is resolved.</p>\n\n<!-- notes:\n- Ask which unfinished task is most likely to be lost at handoff.\n- Preserve ongoing customer and incident responsibilities without adding another graph branch.\n-->\n",
+        "contentType": "slides",
+        "outputs": [
+          {
+            "id": "recovery_next",
+            "type": "button",
+            "label": "Begin the post-mortem"
+          }
+        ],
+        "presenterNotes": "- Confirm the selected recovery direction and unfinished containment work.\n- Continue to the common post-mortem, then the operational response profile and final handoff.",
+        "aiGuidance": "recovery_posture is direction only. No option proves work completed or approves restoration. Preserve any unresolved containment in the handoff."
+      }
+    },
+    {
+      "id": "hotwash",
+      "type": "info",
+      "position": {
+        "x": 380,
+        "y": 2240
+      },
+      "data": {
+        "title": "Post-mortem and lessons learned",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Hotwash, Declaration and evidence chronology</p>\n\n# Reconstruct the response timeline\n\n\n{% if initial_declared %}\n<p>The team declared at the first declaration decision. The later scope findings strengthened the containment case without changing that initial history.</p>\n{% endif %}\n\n{% if initial_investigation %}\n<p>The team initially continued with a security investigation.</p>\n{% endif %}\n\n{% if initial_operations %}\n<p>The team initially retained operations-led handling.</p>\n{% endif %}\n\n{% if declared_later %}\n<p>The team declared at the explicit scope review. That later choice did not remove the earlier delay in broader activation.</p>\n{% endif %}\n\n{% if posture_not_declared %}\n<p>The team remained undeclared after the successful reads and two persistence paths were presented.</p>\n{% endif %}\n\n{% if record_structured %}\n<p>A structured entry helps reconstruct the facts, assumptions and review triggers behind those decisions.</p>\n{% else %}\n<p>The next team must reconstruct the reasoning from messages before it can distinguish decisions from assumptions.</p>\n{% endif %}\n\n\n<p>Reconstruct what was known at T0, when the investigation records arrived and at the authored scope checkpoint. Which new evidence changed your decision, and which assumption did you carry forward?</p>\n<p class=\"briefing-caption\">Separate what was known at the time from what the later investigation revealed. The retained choices are not a transcript of the discussion.</p>\n\n<!-- notes:\n- Ask which new fact changed, or should have changed, the posture.\n- Keep initial and later declaration choices distinct.\n-->\n\n---\n\n\n<p class=\"briefing-kicker\">Post-mortem, Decisions and tradeoffs</p>\n\n# Examine one decision and its tradeoff\n\n<dl class=\"briefing-facts\"><dt>Decision then</dt><dd>Choose a containment, continuity, communications or restoration decision from this run.</dd><dt>Evidence and authority</dt><dd>What facts, uncertainty and authority did the decision owner have at that point?</dd><dt>Tradeoff</dt><dd>What exposure, service interruption or customer need did the direction prioritize? How did it affect what the team could responsibly say?</dd><dt>Review trigger</dt><dd>What new evidence would support keeping, changing or reversing that direction, including any statement or obligation assessment?</dd></dl>\n{% if context_group %}\n<p>Ask the room to compare the intended result with the consequence actually presented. Give another participant space to explain a different interpretation.</p>\n{% else %}\n<p>Compare the intended result with the consequence actually presented. Consider a different interpretation before deciding what you would change.</p>\n{% endif %}\n\n<p>If the decision were questioned later, which preserved facts, approvals and corrections would explain it? Separate the consequence actually presented from possible later claims or costs that remain unestablished.</p>\n\n<!-- notes:\n- Discuss a retained decision using evidence available at that point, not hindsight alone.\n- Connect its operational tradeoff to the evidence and statements a later review could examine. A weaker choice does not automatically create a lawsuit, fine or loss.\n- Do not invent a completed action or alternate outcome. Spoken explanations are not recorded by advancing this slide.\n-->\n\n\n---\n\n<p class=\"briefing-kicker\">Hotwash, Coordination and fraud handoffs</p>\n\n# Which handoffs took work later?\n\n\n{% if chose_protected %}\n<p>Early SafeChannel activation used attention up front and exposed contact/device friction.</p>\n{% else %}\n<p>Starting in ordinary channels deferred alternate-channel setup into a busier investigation.</p>\n{% endif %}\n\n{% if channel_verified %}\n<p>The later check verified only the reachable-core-role path. Wider contacts and devices remained outside it.</p>\n{% else %}\n<p>The alternate coordination path remained unverified.</p>\n{% endif %}\n\n{% if fraud_joint_review %}\n<p>Joint fraud review made detailed case material available before contact volume increased.</p>\n{% else %}\n<p>Keeping cases separate left the detailed handoff for a period of rising reports and contact volume.</p>\n{% endif %}\n<p>Which work could be prepared in advance: current contacts, an access check, an escalation agreement or a shared case reference?</p>\n\n<p>Where did responsibility pass between roles or teams? What evidence or acknowledgement would let the receiver accept the next task without assuming the work was already done?</p>\n\n<!-- notes:\n- Ask about concrete preparation, not an abstract coordination score.\n- No channel compromise or universal fraud causation is established by these choices.\n-->\n\n---\n\n\n<p class=\"briefing-kicker\">Lessons learned, Practice and assumptions</p>\n\n# Decide what to retain and what to change\n\n<dl class=\"briefing-facts\"><dt>Retain</dt><dd>Name one practice that connected evidence, authority and action. Did it help the next responder understand both the operational decision and what could be said?</dd><dt>Change</dt><dd>Name one handoff that created avoidable uncertainty or rework. How would you keep preservation, legal/privacy input and communications aligned with response work?</dd><dt>Check</dt><dd>Identify one assumption about evidence retention, counsel access or notification/contractual review that needs a bounded check in your own environment.</dd></dl>\n{% if context_group %}\n<p>Compare the room’s explanations before agreeing a lesson. Separate an observed consequence from an opinion or an untested assumption.</p>\n{% else %}\n<p>Write a lesson in your own approved notes. Separate an observed consequence from an opinion or an untested assumption.</p>\n{% endif %}\n<p>A discussion finding is not a verified control or a readiness rating. Turn one lesson into a practical improvement action on the next slide.</p>\n\n<!-- notes:\n- Invite different interpretations without assigning a pass/fail grade or ranking the selected operating profile.\n- Carry the decision examined earlier into one lesson, then the existing improvement-action surface; do not restart a full incident review.\n- Keep real procedures, policy terms, customer information and contact details out of this public Scenario.\n- A lesson needs a follow-up check; agreement in the room is not evidence that the check has passed or a legal duty has been satisfied.\n-->\n\n\n---\n\n<p class=\"briefing-kicker\">In your environment, Follow-up</p>\n\n# Assign one improvement action\n\n\n{% if env_check_ready %}\n<p>You assessed your real-team declaration owner as clear.</p>\n{% else %}\n<p>You identified a real-team declaration-owner question to revisit.</p>\n{% endif %}\n\n{% if depth_full %}\n\n{% if handoff_ready %}\n<p>You also assessed the earlier handoff rehearsal as clear.</p>\n{% else %}\n<p>The earlier handoff rehearsal left an owner or review-trigger gap.</p>\n{% endif %}\n\n{% endif %}\n\n{% if context_group %}\n<p>Ask the room to agree one improvement action from the lessons just discussed.</p>\n{% else %}\n<p>Choose one improvement action from the lessons just considered.</p>\n{% endif %}\n<dl class=\"briefing-facts\"><dt>Owner role</dt><dd>Who is accountable for following through?</dd><dt>Next step</dt><dd>What resource, procedure or handoff will you check or improve?</dd><dt>Completion evidence</dt><dd>What record or demonstration would show that the action was completed?</dd><dt>Review trigger</dt><dd>When, or after what event, will you review the result and decide whether more work is needed?</dd></dl>\n<p>Keep the details in your own approved records. These answers are self-assessments; the app has not recorded the discussion or verified readiness.</p>\n\n<!-- notes:\n- Make the follow-up small enough to assign.\n- Useful checks include current response contacts, guidance access and a bounded alternate-channel exercise without disclosing real details.\n-->\n",
+        "contentType": "slides",
+        "outputs": [
+          {
+            "id": "hotwash_next",
+            "type": "button",
+            "label": "Review the operational response profile"
+          }
+        ],
+        "presenterNotes": "- Guide all five surfaces: timeline, decision tradeoff, handoffs, lessons and one improvement action.\n- Carry one decision from the tradeoff discussion into a lesson and follow-up action. Include preservation, counsel coordination and consistent statements where relevant to that decision.\n- Reconstruct choices using evidence available at the time; do not turn hindsight or possible later claims into a pass/fail judgment, liability finding or invented cost.\n- Keep action records with the participants in their approved system, not in this public Scenario.",
+        "perspectiveContext": "Common post-mortem on every depth: chronology, decision tradeoffs and handoffs, followed by explicit real-team lessons and an improvement action on the fourth and fifth surfaces.",
+        "aiGuidance": "Use confirmed initial and current declaration, channel, fraud and reflection state. Never reconstruct a complete history from a reconverged Scene or assume an omitted rehearsal occurred."
+      }
+    },
+    {
+      "id": "result_profile",
+      "type": "info",
+      "position": {
+        "x": 760,
+        "y": 2240
+      },
+      "data": {
+        "title": "Operational response profile",
+        "sceneMode": "slides",
+        "content": "---\ntheme: briefing-v1\n---\n\n<p class=\"briefing-kicker\">Response profile, Coordination</p>\n\n# Coordination status and access still to check\n\n\n{% if chose_protected %}\n<p>The team began alternate coordination early and found access friction before the busiest phase.</p>\n{% else %}\n<p>The team used ordinary channels first, deferring alternate-path setup.</p>\n{% endif %}\n\n{% if channel_verified %}\n<p>A limited core-role path was checked. Wider access and distribution still need explicit decisions.</p>\n{% else %}\n<p>The alternate path remains unverified. No evidence establishes compromise of ordinary channels.</p>\n{% endif %}\n\n{% if profile_small %}\n<p>The provider’s monitoring capability and the Institution’s decision authority remained separate; administrator phone availability did not guarantee system access.</p>\n{% endif %}\n\n{% if profile_mid %}\n<p>Shared internal/provider coverage still required an agreed owner for requests, case references and recovery work.</p>\n{% endif %}\n\n{% if profile_large %}\n<p>Specialist capacity still required aligned recommendations and accountable business approval.</p>\n{% endif %}\n\n\n<!-- notes:\n- Treat this as a description of the selected constraints and actions.\n- Do not rank organization profiles or imply complete channel verification.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Response profile, Containment</p>\n\n# Containment status and remaining access paths\n\n\n{% if contain_both %}\n<p><strong>Both known paths restricted.</strong> Restricting both known access paths reduced attacker access while increasing document-service disruption.</p>\n{% endif %}\n\n{% if contain_staged %}\n<p><strong>Staged restrictions; residual exposure remains.</strong> Staged restrictions retained some service capability while leaving residual exposure and a further containment task.</p>\n{% endif %}\n\n{% if contain_host %}\n<p><strong>Host isolated; identity-side persistence remains.</strong> Host isolation interrupted document exchange but left identity-side persistence active.</p>\n{% endif %}\n\n{% if contain_identity %}\n<p><strong>Identity restricted; application foothold remains.</strong> Identity restrictions addressed one path but left the application foothold.</p>\n{% endif %}\n\n{% if contain_monitor %}\n<p><strong>Monitoring continued; additional access occurred.</strong> The service remained available briefly while additional synthetic document access occurred. No defensible revised count was supplied.</p>\n{% endif %}\n<p>Eradication needs verification and scope needs reconciliation. The 980 represented customer records are not a final notification population.</p>\n\n<!-- notes:\n- Link the result to the actual containment choice.\n- Keep scope counts and future eradication evidence distinct.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Response profile, Customer communication</p>\n\n# Communications status: preparation, not publication\n\n\n{% if comms_bounded %}\n<p><strong>Bounded holding language proposed.</strong> The proposed holding language described supported findings and left room for updated scope. Approval and actual communication still require confirmation.</p>\n{% endif %}\n\n{% if comms_certain %}\n<p><strong>Draft correction needed.</strong> The directed full-containment reassurance created a draft-correction task. Any informal repetition would also need checking and correction.</p>\n{% endif %}\n\n{% if comms_wait %}\n<p><strong>Holding language not prepared.</strong> Waiting for final scope left customer-facing staff without prepared holding language while callers needed answers.</p>\n{% endif %}\n\n{% if sample_reviewed %}\n<p>Restricted sample review supported possession of a small subset. It did not validate the actor’s entire claim.</p>\n{% else %}\n<p>The sample remains unvalidated; authenticity and claimed scope still need examination.</p>\n{% endif %}\n\n\n<!-- notes:\n- Keep the sample contribution proportional to its finding.\n- No publication, approved statement or customer-notification outcome is supplied.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Response profile, Governance</p>\n\n# Support and decision-record status\n\n\n{% if support_requested %}\n<p>Coordinated requests gave support providers an internal contact and defined evidence questions. Accepted engagement, consent and actual advice still needed confirmation.</p>\n{% else %}\n<p>Deferred requests accumulated alongside vendor, insurer and approval questions. Specialist help did not become available automatically.</p>\n{% endif %}\n\n{% if record_structured %}\n<p>A structured decision entry helped the next responder reconstruct facts, uncertainty and review triggers.</p>\n{% else %}\n<p>Existing messages left the next responder with chronology and reasoning to reconstruct.</p>\n{% endif %}\n<p>Assign internal owners for evidence retention and counsel-informed assessment of notification and contractual duties. Where applicable, confirm insurer/broker reporting and any policy-approved counsel route; engagement, scope, coverage and required approvals remain checks, not assumptions.</p><p>Possible later claims remain unresolved exposure, not established liability or realized cost. Retain the evidence and statement history needed for later review. The exercise supplies no legal determination, compliance score or universal deadline.</p>\n\n<!-- notes:\n- Ask which preservation or applicable-duty question still needs an internal owner at handoff.\n- Organized requests and an insurance route do not prove engagement, coverage, consent, completed advice or privilege. Legal coordination need not wait for an insurer response.\n- No claim, lawsuit, fine or quantified loss is supplied. Discuss possible later scrutiny without inventing a legal outcome from the selected route.\n-->\n\n---\n\n<p class=\"briefing-kicker\">Response profile, Recovery</p>\n\n# Restoration direction and release evidence\n\n\n{% if recovery_gated %}\n<p><strong>Gated plan; release not verified.</strong> The recovery direction requires evidence at clean-replacement, access-policy and restoration-validation gates.</p>\n{% endif %}\n\n{% if recovery_early %}\n<p><strong>Early restoration requested; approval unconfirmed.</strong> The early-restoration request puts an unevidenced residual-risk decision before the approver.</p>\n{% endif %}\n\n{% if recovery_hold %}\n<p><strong>Restoration on hold.</strong> The hold extends service disruption while the team seeks further evidence and a review point.</p>\n{% endif %}\n\n{% if continuity_manual %}\n<p>Manual intake reduced immediate disruption but added a document queue requiring reconciliation and privacy review.</p>\n{% else %}\n<p>Paused intake avoided a new manual queue but increased delay; existing cases and backlog remain.</p>\n{% endif %}\n<p>This completes the operational response profile. The final handoff summarizes the selected direction and unfinished work; recovery evidence, customer support and fraud casework remain incident responsibilities.</p>\n\n<!-- notes:\n- Close the profile without inventing successful restoration.\n- The next button leads to the final completion Decision; preserve that terminal structure.\n-->\n",
+        "contentType": "slides",
+        "outputs": [
+          {
+            "id": "profile_finish",
+            "type": "button",
+            "label": "Complete the exercise"
+          }
+        ],
+        "presenterNotes": "- Describe the retained route and its operational tradeoffs, not a grade.\n- On the governance surface, carry preservation, applicable-duty review and statement history into the existing handoff. Keep possible later claims separate from established liability or realized cost.\n- Complete all five result surfaces before the final handoff Scene; do not supply advice, approvals or completed work absent from the record.",
+        "perspectiveContext": "Five-part operational summary of the selected route: coordination, containment, communications, governance and recovery. Describes outcomes and unfinished work without certifying readiness or incident resolution.",
+        "aiGuidance": "Summarize only the confirmed retained choices. If setup or history is missing from context, request it. Do not offer a score, compliance finding, final affected population or successful-restoration claim."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "path_start_config_lens_technical",
+      "source": "start_config",
+      "sourceHandle": "lens_technical",
+      "target": "3db94b70-4c23-473e-8e11-7a3182f3cf6f",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_start_config_lens_technical",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "experience_lens",
+                  "value": "technical"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_start_config_lens_executive",
+      "source": "start_config",
+      "sourceHandle": "lens_executive",
+      "target": "3db94b70-4c23-473e-8e11-7a3182f3cf6f",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_start_config_lens_executive",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "experience_lens",
+                  "value": "executive"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_start_config_lens_hybrid",
+      "source": "start_config",
+      "sourceHandle": "lens_hybrid",
+      "target": "3db94b70-4c23-473e-8e11-7a3182f3cf6f",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_start_config_lens_hybrid",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "experience_lens",
+                  "value": "hybrid"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_3db94b70-4c23-473e-8e11-7a3182f3cf6f_org_small",
+      "source": "3db94b70-4c23-473e-8e11-7a3182f3cf6f",
+      "sourceHandle": "org_small",
+      "target": "a66d6644-4770-4ca2-a272-e0a2c82ef980",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_3db94b70-4c23-473e-8e11-7a3182f3cf6f_org_small",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "organization_profile",
+                  "value": "small_managed"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_3db94b70-4c23-473e-8e11-7a3182f3cf6f_org_mid",
+      "source": "3db94b70-4c23-473e-8e11-7a3182f3cf6f",
+      "sourceHandle": "org_mid",
+      "target": "a66d6644-4770-4ca2-a272-e0a2c82ef980",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_3db94b70-4c23-473e-8e11-7a3182f3cf6f_org_mid",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "organization_profile",
+                  "value": "mid_hybrid"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_3db94b70-4c23-473e-8e11-7a3182f3cf6f_org_large",
+      "source": "3db94b70-4c23-473e-8e11-7a3182f3cf6f",
+      "sourceHandle": "org_large",
+      "target": "a66d6644-4770-4ca2-a272-e0a2c82ef980",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_3db94b70-4c23-473e-8e11-7a3182f3cf6f_org_large",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "organization_profile",
+                  "value": "large_internal"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_a66d6644-4770-4ca2-a272-e0a2c82ef980_depth_core",
+      "source": "a66d6644-4770-4ca2-a272-e0a2c82ef980",
+      "sourceHandle": "depth_core",
+      "target": "ce982183-d03b-46bf-83f5-08dd1550e64b",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_a66d6644-4770-4ca2-a272-e0a2c82ef980_depth_core",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "session_depth",
+                  "value": "core_60"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_a66d6644-4770-4ca2-a272-e0a2c82ef980_depth_deep",
+      "source": "a66d6644-4770-4ca2-a272-e0a2c82ef980",
+      "sourceHandle": "depth_deep",
+      "target": "ce982183-d03b-46bf-83f5-08dd1550e64b",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_a66d6644-4770-4ca2-a272-e0a2c82ef980_depth_deep",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "session_depth",
+                  "value": "deep_90"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_a66d6644-4770-4ca2-a272-e0a2c82ef980_depth_full",
+      "source": "a66d6644-4770-4ca2-a272-e0a2c82ef980",
+      "sourceHandle": "depth_full",
+      "target": "ce982183-d03b-46bf-83f5-08dd1550e64b",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_a66d6644-4770-4ca2-a272-e0a2c82ef980_depth_full",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "session_depth",
+                  "value": "full_120"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_ce982183-d03b-46bf-83f5-08dd1550e64b_context_group",
+      "source": "ce982183-d03b-46bf-83f5-08dd1550e64b",
+      "sourceHandle": "context_group",
+      "target": "summary",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_ce982183-d03b-46bf-83f5-08dd1550e64b_context_group",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "play_context",
+                  "value": "facilitated"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_ce982183-d03b-46bf-83f5-08dd1550e64b_context_individual",
+      "source": "ce982183-d03b-46bf-83f5-08dd1550e64b",
+      "sourceHandle": "context_individual",
+      "target": "summary",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_ce982183-d03b-46bf-83f5-08dd1550e64b_context_individual",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "play_context",
+                  "value": "individual"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_summary_to_briefing",
+      "source": "summary",
+      "sourceHandle": "to_briefing",
+      "target": "normal_operations"
+    },
+    {
+      "id": "path_summary_start_over",
+      "source": "summary",
+      "sourceHandle": "start_over",
+      "target": "start_config"
+    },
+    {
+      "id": "path_normal_operations_normal_next",
+      "source": "normal_operations",
+      "sourceHandle": "normal_next",
+      "target": "briefing"
+    },
+    {
+      "id": "path_briefing_to_env_check",
+      "source": "briefing",
+      "sourceHandle": "to_env_check",
+      "target": "env_check"
+    },
+    {
+      "id": "path_env_check_env_yes",
+      "source": "env_check",
+      "sourceHandle": "env_yes",
+      "target": "phase1_decision",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_env_check_env_yes",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "env_check_ready",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_env_check_env_no",
+      "source": "env_check",
+      "sourceHandle": "env_no",
+      "target": "phase1_decision",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_env_check_env_no",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "env_check_ready",
+                  "value": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_phase1_decision_protected",
+      "source": "phase1_decision",
+      "sourceHandle": "protected",
+      "target": "coordination_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_phase1_decision_protected",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "phase1_choice",
+                  "value": "protected_coordination"
+                },
+                {
+                  "type": "set",
+                  "var": "coordination_status",
+                  "value": "activation_pending"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_phase1_decision_ordinary",
+      "source": "phase1_decision",
+      "sourceHandle": "ordinary",
+      "target": "coordination_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_phase1_decision_ordinary",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "phase1_choice",
+                  "value": "ordinary_channels"
+                },
+                {
+                  "type": "set",
+                  "var": "coordination_status",
+                  "value": "not_started"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_coordination_update_coord_next",
+      "source": "coordination_update",
+      "sourceHandle": "coord_next",
+      "target": "detection_evidence"
+    },
+    {
+      "id": "path_detection_evidence_detection_core",
+      "source": "detection_evidence",
+      "sourceHandle": "detection_core",
+      "target": "joint_review_decision",
+      "data": {
+        "logic": {
+          "visibility": {
+            "condition": {
+              "var": "depth_core"
+            },
+            "gate": "show"
+          }
+        }
+      }
+    },
+    {
+      "id": "path_detection_evidence_detection_detail",
+      "source": "detection_evidence",
+      "sourceHandle": "detection_detail",
+      "target": "supporting_evidence",
+      "data": {
+        "logic": {
+          "visibility": {
+            "condition": {
+              "var": "depth_support"
+            },
+            "gate": "show"
+          }
+        }
+      }
+    },
+    {
+      "id": "path_supporting_evidence_detail_next",
+      "source": "supporting_evidence",
+      "sourceHandle": "detail_next",
+      "target": "joint_review_decision"
+    },
+    {
+      "id": "path_joint_review_decision_fraud_join",
+      "source": "joint_review_decision",
+      "sourceHandle": "fraud_join",
+      "target": "shared_assessment",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_joint_review_decision_fraud_join",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "fraud_joint_review",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_joint_review_decision_fraud_separate",
+      "source": "joint_review_decision",
+      "sourceHandle": "fraud_separate",
+      "target": "shared_assessment",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_joint_review_decision_fraud_separate",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "fraud_joint_review",
+                  "value": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_shared_assessment_picture_next",
+      "source": "shared_assessment",
+      "sourceHandle": "picture_next",
+      "target": "coordination_verification"
+    },
+    {
+      "id": "path_coordination_verification_verify_now",
+      "source": "coordination_verification",
+      "sourceHandle": "verify_now",
+      "target": "declaration_decision",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_coordination_verification_verify_now",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "coordination_status",
+                  "value": "core_verified"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_coordination_verification_verify_later",
+      "source": "coordination_verification",
+      "sourceHandle": "verify_later",
+      "target": "declaration_decision"
+    },
+    {
+      "id": "path_declaration_decision_declare",
+      "source": "declaration_decision",
+      "sourceHandle": "declare",
+      "target": "response_handoff",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "remember_initial_declare",
+              "if": {
+                "==": [
+                  {
+                    "var": "initial_declaration"
+                  },
+                  "pending"
+                ]
+              },
+              "do": [
+                {
+                  "type": "set",
+                  "var": "initial_declaration",
+                  "value": "declared"
+                }
+              ]
+            },
+            {
+              "id": "effect_declaration_decision_declare",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "declaration_posture",
+                  "value": "declared"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_declaration_decision_investigate",
+      "source": "declaration_decision",
+      "sourceHandle": "investigate",
+      "target": "response_handoff",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "remember_initial_investigate",
+              "if": {
+                "==": [
+                  {
+                    "var": "initial_declaration"
+                  },
+                  "pending"
+                ]
+              },
+              "do": [
+                {
+                  "type": "set",
+                  "var": "initial_declaration",
+                  "value": "investigation"
+                }
+              ]
+            },
+            {
+              "id": "effect_declaration_decision_investigate",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "declaration_posture",
+                  "value": "investigation"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_declaration_decision_operations",
+      "source": "declaration_decision",
+      "sourceHandle": "operations",
+      "target": "response_handoff",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "remember_initial_operations",
+              "if": {
+                "==": [
+                  {
+                    "var": "initial_declaration"
+                  },
+                  "pending"
+                ]
+              },
+              "do": [
+                {
+                  "type": "set",
+                  "var": "initial_declaration",
+                  "value": "operations"
+                }
+              ]
+            },
+            {
+              "id": "effect_declaration_decision_operations",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "declaration_posture",
+                  "value": "operations"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_response_handoff_handoff_full",
+      "source": "response_handoff",
+      "sourceHandle": "handoff_full",
+      "target": "handoff_reflection",
+      "data": {
+        "logic": {
+          "visibility": {
+            "condition": {
+              "var": "depth_full"
+            },
+            "gate": "show"
+          }
+        }
+      }
+    },
+    {
+      "id": "path_response_handoff_handoff_checkpoint",
+      "source": "response_handoff",
+      "sourceHandle": "handoff_checkpoint",
+      "target": "support_request",
+      "data": {
+        "logic": {
+          "visibility": {
+            "condition": {
+              "var": "depth_not_full"
+            },
+            "gate": "show"
+          }
+        }
+      }
+    },
+    {
+      "id": "path_handoff_reflection_handoff_clear",
+      "source": "handoff_reflection",
+      "sourceHandle": "handoff_clear",
+      "target": "support_request",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_handoff_reflection_handoff_clear",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "handoff_ready",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_handoff_reflection_handoff_gap",
+      "source": "handoff_reflection",
+      "sourceHandle": "handoff_gap",
+      "target": "support_request",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_handoff_reflection_handoff_gap",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "handoff_ready",
+                  "value": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_support_request_support_now",
+      "source": "support_request",
+      "sourceHandle": "support_now",
+      "target": "record_decision",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_support_request_support_now",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "support_posture",
+                  "value": "coordinated_request"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_support_request_support_defer",
+      "source": "support_request",
+      "sourceHandle": "support_defer",
+      "target": "record_decision",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_support_request_support_defer",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "support_posture",
+                  "value": "deferred"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_record_decision_record_create",
+      "source": "record_decision",
+      "sourceHandle": "record_create",
+      "target": "scope_evidence",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_record_decision_record_create",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "record_posture",
+                  "value": "structured"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_record_decision_record_messages",
+      "source": "record_decision",
+      "sourceHandle": "record_messages",
+      "target": "scope_evidence",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_record_decision_record_messages",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "record_posture",
+                  "value": "messages"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_scope_evidence_scope_core",
+      "source": "scope_evidence",
+      "sourceHandle": "scope_core",
+      "target": "declaration_revisit",
+      "data": {
+        "logic": {
+          "visibility": {
+            "condition": {
+              "var": "depth_core"
+            },
+            "gate": "show"
+          }
+        }
+      }
+    },
+    {
+      "id": "path_scope_evidence_scope_detail",
+      "source": "scope_evidence",
+      "sourceHandle": "scope_detail",
+      "target": "scope_detail",
+      "data": {
+        "logic": {
+          "visibility": {
+            "condition": {
+              "var": "depth_support"
+            },
+            "gate": "show"
+          }
+        }
+      }
+    },
+    {
+      "id": "path_scope_detail_scope_detail_next",
+      "source": "scope_detail",
+      "sourceHandle": "scope_detail_next",
+      "target": "declaration_revisit"
+    },
+    {
+      "id": "path_declaration_revisit_declaration_maintain",
+      "source": "declaration_revisit",
+      "sourceHandle": "declaration_maintain",
+      "target": "containment_decision",
+      "data": {
+        "logic": {
+          "visibility": {
+            "condition": {
+              "var": "posture_declared"
+            },
+            "gate": "show"
+          }
+        }
+      }
+    },
+    {
+      "id": "path_declaration_revisit_declaration_now",
+      "source": "declaration_revisit",
+      "sourceHandle": "declaration_now",
+      "target": "containment_decision",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_declaration_revisit_declaration_now",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "declaration_posture",
+                  "value": "declared"
+                }
+              ]
+            }
+          ],
+          "visibility": {
+            "condition": {
+              "var": "posture_not_declared"
+            },
+            "gate": "show"
+          }
+        }
+      }
+    },
+    {
+      "id": "path_declaration_revisit_declaration_retain",
+      "source": "declaration_revisit",
+      "sourceHandle": "declaration_retain",
+      "target": "containment_decision",
+      "data": {
+        "logic": {
+          "visibility": {
+            "condition": {
+              "var": "posture_not_declared"
+            },
+            "gate": "show"
+          }
+        }
+      }
+    },
+    {
+      "id": "path_containment_decision_contain_both",
+      "source": "containment_decision",
+      "sourceHandle": "contain_both",
+      "target": "continuity_decision",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_containment_decision_contain_both",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "containment_posture",
+                  "value": "both_paths"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_containment_decision_contain_staged",
+      "source": "containment_decision",
+      "sourceHandle": "contain_staged",
+      "target": "continuity_decision",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_containment_decision_contain_staged",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "containment_posture",
+                  "value": "staged"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_containment_decision_contain_host",
+      "source": "containment_decision",
+      "sourceHandle": "contain_host",
+      "target": "continuity_decision",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_containment_decision_contain_host",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "containment_posture",
+                  "value": "host_only"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_containment_decision_contain_identity",
+      "source": "containment_decision",
+      "sourceHandle": "contain_identity",
+      "target": "continuity_decision",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_containment_decision_contain_identity",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "containment_posture",
+                  "value": "identity_only"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_containment_decision_contain_monitor",
+      "source": "containment_decision",
+      "sourceHandle": "contain_monitor",
+      "target": "continuity_decision",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_containment_decision_contain_monitor",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "containment_posture",
+                  "value": "monitor"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_continuity_decision_continuity_manual",
+      "source": "continuity_decision",
+      "sourceHandle": "continuity_manual",
+      "target": "containment_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_continuity_decision_continuity_manual",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "continuity_posture",
+                  "value": "tested_manual"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_continuity_decision_continuity_pause",
+      "source": "continuity_decision",
+      "sourceHandle": "continuity_pause",
+      "target": "containment_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_continuity_decision_continuity_pause",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "continuity_posture",
+                  "value": "pause"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_containment_update_containment_next",
+      "source": "containment_update",
+      "sourceHandle": "containment_next",
+      "target": "external_pressure"
+    },
+    {
+      "id": "path_external_pressure_pressure_next",
+      "source": "external_pressure",
+      "sourceHandle": "pressure_next",
+      "target": "sample_decision"
+    },
+    {
+      "id": "path_sample_decision_sample_validate",
+      "source": "sample_decision",
+      "sourceHandle": "sample_validate",
+      "target": "sample_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_sample_decision_sample_validate",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "sample_handling",
+                  "value": "restricted_validation"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_sample_decision_sample_defer",
+      "source": "sample_decision",
+      "sourceHandle": "sample_defer",
+      "target": "sample_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_sample_decision_sample_defer",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "sample_handling",
+                  "value": "deferred"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_sample_update_sample_next",
+      "source": "sample_update",
+      "sourceHandle": "sample_next",
+      "target": "communications_decision"
+    },
+    {
+      "id": "path_communications_decision_comms_bounded",
+      "source": "communications_decision",
+      "sourceHandle": "comms_bounded",
+      "target": "communications_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_communications_decision_comms_bounded",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "communication_posture",
+                  "value": "bounded"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_communications_decision_comms_certain",
+      "source": "communications_decision",
+      "sourceHandle": "comms_certain",
+      "target": "communications_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_communications_decision_comms_certain",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "communication_posture",
+                  "value": "certainty"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_communications_decision_comms_wait",
+      "source": "communications_decision",
+      "sourceHandle": "comms_wait",
+      "target": "communications_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_communications_decision_comms_wait",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "communication_posture",
+                  "value": "wait"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_communications_update_communications_next",
+      "source": "communications_update",
+      "sourceHandle": "communications_next",
+      "target": "recovery_requirements"
+    },
+    {
+      "id": "path_recovery_requirements_recovery_direct",
+      "source": "recovery_requirements",
+      "sourceHandle": "recovery_direct",
+      "target": "recovery_decision",
+      "data": {
+        "logic": {
+          "visibility": {
+            "condition": {
+              "var": "depth_not_full"
+            },
+            "gate": "show"
+          }
+        }
+      }
+    },
+    {
+      "id": "path_recovery_requirements_recovery_rehearse",
+      "source": "recovery_requirements",
+      "sourceHandle": "recovery_rehearse",
+      "target": "recovery_rehearsal",
+      "data": {
+        "logic": {
+          "visibility": {
+            "condition": {
+              "var": "depth_full"
+            },
+            "gate": "show"
+          }
+        }
+      }
+    },
+    {
+      "id": "path_recovery_rehearsal_rehearsal_next",
+      "source": "recovery_rehearsal",
+      "sourceHandle": "rehearsal_next",
+      "target": "recovery_decision"
+    },
+    {
+      "id": "path_recovery_decision_restore_gated",
+      "source": "recovery_decision",
+      "sourceHandle": "restore_gated",
+      "target": "recovery_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_recovery_decision_restore_gated",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "recovery_posture",
+                  "value": "gated_restore"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_recovery_decision_restore_early",
+      "source": "recovery_decision",
+      "sourceHandle": "restore_early",
+      "target": "recovery_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_recovery_decision_restore_early",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "recovery_posture",
+                  "value": "early_restore"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_recovery_decision_restore_hold",
+      "source": "recovery_decision",
+      "sourceHandle": "restore_hold",
+      "target": "recovery_update",
+      "data": {
+        "logic": {
+          "rules": [
+            {
+              "id": "effect_recovery_decision_restore_hold",
+              "do": [
+                {
+                  "type": "set",
+                  "var": "recovery_posture",
+                  "value": "hold"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_recovery_update_recovery_next",
+      "source": "recovery_update",
+      "sourceHandle": "recovery_next",
+      "target": "hotwash"
+    },
+    {
+      "id": "path_hotwash_hotwash_next",
+      "source": "hotwash",
+      "sourceHandle": "hotwash_next",
+      "target": "result_profile"
+    },
+    {
+      "id": "path_result_profile_profile_finish",
+      "source": "result_profile",
+      "sourceHandle": "profile_finish",
+      "target": "ending"
+    }
+  ],
+  "settings": {
+    "markup": {
+      "v": 1,
+      "engine": "legacy"
+    }
+  },
+  "computed": [
+    {
+      "id": "lens_technical",
+      "label": "lens technical",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "experience_lens"
+          },
+          "technical"
+        ]
+      }
+    },
+    {
+      "id": "lens_executive",
+      "label": "lens executive",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "experience_lens"
+          },
+          "executive"
+        ]
+      }
+    },
+    {
+      "id": "lens_hybrid",
+      "label": "lens hybrid",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "experience_lens"
+          },
+          "hybrid"
+        ]
+      }
+    },
+    {
+      "id": "profile_small",
+      "label": "profile small",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "organization_profile"
+          },
+          "small_managed"
+        ]
+      }
+    },
+    {
+      "id": "profile_mid",
+      "label": "profile mid",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "organization_profile"
+          },
+          "mid_hybrid"
+        ]
+      }
+    },
+    {
+      "id": "profile_large",
+      "label": "profile large",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "organization_profile"
+          },
+          "large_internal"
+        ]
+      }
+    },
+    {
+      "id": "depth_core",
+      "label": "depth core",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "session_depth"
+          },
+          "core_60"
+        ]
+      }
+    },
+    {
+      "id": "depth_deep",
+      "label": "depth deep",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "session_depth"
+          },
+          "deep_90"
+        ]
+      }
+    },
+    {
+      "id": "depth_full",
+      "label": "depth full",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "session_depth"
+          },
+          "full_120"
+        ]
+      }
+    },
+    {
+      "id": "depth_support",
+      "label": "depth support",
+      "type": "boolean",
+      "expr": {
+        "or": [
+          {
+            "==": [
+              {
+                "var": "session_depth"
+              },
+              "deep_90"
+            ]
+          },
+          {
+            "==": [
+              {
+                "var": "session_depth"
+              },
+              "full_120"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "depth_not_full",
+      "label": "depth not full",
+      "type": "boolean",
+      "expr": {
+        "not": [
+          {
+            "==": [
+              {
+                "var": "session_depth"
+              },
+              "full_120"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "context_group",
+      "label": "context group",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "play_context"
+          },
+          "facilitated"
+        ]
+      }
+    },
+    {
+      "id": "context_individual",
+      "label": "context individual",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "play_context"
+          },
+          "individual"
+        ]
+      }
+    },
+    {
+      "id": "chose_protected",
+      "label": "chose protected",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "phase1_choice"
+          },
+          "protected_coordination"
+        ]
+      }
+    },
+    {
+      "id": "chose_ordinary",
+      "label": "chose ordinary",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "phase1_choice"
+          },
+          "ordinary_channels"
+        ]
+      }
+    },
+    {
+      "id": "channel_verified",
+      "label": "channel verified",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "coordination_status"
+          },
+          "core_verified"
+        ]
+      }
+    },
+    {
+      "id": "channel_pending",
+      "label": "channel pending",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "coordination_status"
+          },
+          "activation_pending"
+        ]
+      }
+    },
+    {
+      "id": "channel_not_started",
+      "label": "channel not started",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "coordination_status"
+          },
+          "not_started"
+        ]
+      }
+    },
+    {
+      "id": "posture_declared",
+      "label": "posture declared",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "declaration_posture"
+          },
+          "declared"
+        ]
+      }
+    },
+    {
+      "id": "posture_investigation",
+      "label": "posture investigation",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "declaration_posture"
+          },
+          "investigation"
+        ]
+      }
+    },
+    {
+      "id": "posture_operations",
+      "label": "posture operations",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "declaration_posture"
+          },
+          "operations"
+        ]
+      }
+    },
+    {
+      "id": "initial_declared",
+      "label": "initial declared",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "initial_declaration"
+          },
+          "declared"
+        ]
+      }
+    },
+    {
+      "id": "initial_investigation",
+      "label": "initial investigation",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "initial_declaration"
+          },
+          "investigation"
+        ]
+      }
+    },
+    {
+      "id": "initial_operations",
+      "label": "initial operations",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "initial_declaration"
+          },
+          "operations"
+        ]
+      }
+    },
+    {
+      "id": "support_requested",
+      "label": "support requested",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "support_posture"
+          },
+          "coordinated_request"
+        ]
+      }
+    },
+    {
+      "id": "record_structured",
+      "label": "record structured",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "record_posture"
+          },
+          "structured"
+        ]
+      }
+    },
+    {
+      "id": "contain_both",
+      "label": "contain both",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "containment_posture"
+          },
+          "both_paths"
+        ]
+      }
+    },
+    {
+      "id": "contain_staged",
+      "label": "contain staged",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "containment_posture"
+          },
+          "staged"
+        ]
+      }
+    },
+    {
+      "id": "contain_host",
+      "label": "contain host",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "containment_posture"
+          },
+          "host_only"
+        ]
+      }
+    },
+    {
+      "id": "contain_identity",
+      "label": "contain identity",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "containment_posture"
+          },
+          "identity_only"
+        ]
+      }
+    },
+    {
+      "id": "contain_monitor",
+      "label": "contain monitor",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "containment_posture"
+          },
+          "monitor"
+        ]
+      }
+    },
+    {
+      "id": "continuity_manual",
+      "label": "continuity manual",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "continuity_posture"
+          },
+          "tested_manual"
+        ]
+      }
+    },
+    {
+      "id": "sample_reviewed",
+      "label": "sample reviewed",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "sample_handling"
+          },
+          "restricted_validation"
+        ]
+      }
+    },
+    {
+      "id": "comms_bounded",
+      "label": "comms bounded",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "communication_posture"
+          },
+          "bounded"
+        ]
+      }
+    },
+    {
+      "id": "comms_certain",
+      "label": "comms certain",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "communication_posture"
+          },
+          "certainty"
+        ]
+      }
+    },
+    {
+      "id": "comms_wait",
+      "label": "comms wait",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "communication_posture"
+          },
+          "wait"
+        ]
+      }
+    },
+    {
+      "id": "recovery_gated",
+      "label": "recovery gated",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "recovery_posture"
+          },
+          "gated_restore"
+        ]
+      }
+    },
+    {
+      "id": "recovery_early",
+      "label": "recovery early",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "recovery_posture"
+          },
+          "early_restore"
+        ]
+      }
+    },
+    {
+      "id": "recovery_hold",
+      "label": "recovery hold",
+      "type": "boolean",
+      "expr": {
+        "==": [
+          {
+            "var": "recovery_posture"
+          },
+          "hold"
+        ]
+      }
+    },
+    {
+      "id": "posture_not_declared",
+      "label": "posture not declared",
+      "type": "boolean",
+      "expr": {
+        "not": [
+          {
+            "==": [
+              {
+                "var": "declaration_posture"
+              },
+              "declared"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "declared_later",
+      "label": "declared later",
+      "type": "boolean",
+      "expr": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "declaration_posture"
+              },
+              "declared"
+            ]
+          },
+          {
+            "not": [
+              {
+                "==": [
+                  {
+                    "var": "initial_declaration"
+                  },
+                  "declared"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "facilitation": {
+    "v": 1,
+    "runtimeSharingDefault": "participant-visible",
+    "supportDocuments": [
+      {
+        "id": "e0f12ce1-6c61-4b53-893d-9a17c2f9ef69",
+        "title": "Public edition and reuse",
+        "content": "PUBLIC EDITION\n\nTechnical IR Tabletop by cybersader.\n\nCopyright 2026 cybersader. This public Scenario, including its fictional world, chronology, Scene prose, facilitator notes and support documents, is licensed under Creative Commons Attribution 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/\n\nYou may share and adapt this Scenario, including for commercial use, under that license. Give appropriate credit to cybersader, link to the license and indicate changes. Do not imply endorsement.\n\nCreator: https://github.com/cybersader\nProject source: https://github.com/cybersader/cynario\n\nSuggested attribution: \"Technical IR Tabletop by cybersader, CC BY 4.0. Adapted by [your name]; changes: [brief description].\"\n\nThe content license applies to this public Scenario. It does not change the application code license or grant rights to project branding. It does not cover material another person adds later; adapters are responsible for their additions.\n\nAll institutions, systems, customer records and incident evidence in this exercise are fictional or synthetic. Names identify exercise functions, not real products or organizations. No real institution, vendor, jurisdiction, customer or incident is represented. This is a discussion exercise, not operational, legal or insurance advice and not a readiness certification.\n\nEvery Scene, future reveal, Presenter note and support document is included in the downloadable public Scenario. Hidden presentation content is not secret or access-controlled. Review the full file before play and avoid exposing future reveals early. Never add private contact lists, credentials, sensitive samples or internal procedures to an edition intended for publication."
+      },
+      {
+        "id": "37f5b0e0-5b6b-4b35-9dc5-581f32c24f86",
+        "title": "Run setup and decision meaning",
+        "content": "SETUP IS AUTHORED STATE\n\nThe opening four choices set experience_lens, organization_profile, session_depth and play_context. They are ordinary authored variables, not universal fields imposed by the app.\n\nexperience_lens selects technical evidence, executive authority/customer-service decisions, or a hybrid connection between evidence and decisions. It changes information emphasis, not incident truth or each participant's fictional job.\n\norganization_profile selects small managed security, a mid-sized internal/provider blend, or a large internal SOC. It changes staffing, handoff and approval constraints. These are not maturity rankings. Authored availability gates are separate from discussion time.\n\nsession_depth uses core_60, deep_90 and full_120 for historical reasons. The numbers are identifiers, not measured durations or promised finishing times. Discussion pace affects duration.\n\n- Core follows the complete incident decision spine. It skips Examine the investigation record (supporting_evidence), Work through the scope statement (scope_detail), In your environment: response handoff (handoff_reflection) and Rehearse the restoration handoff (recovery_rehearsal).\n- Evidence detail adds Examine the investigation record and Work through the scope statement to Core. It still skips the two Full-only Scenes: In your environment: response handoff and Rehearse the restoration handoff.\n- Full depth additionally includes In your environment: response handoff and Rehearse the restoration handoff.\n\nThese are depth-selected inclusions, not optional branches available in every run. Vertical Slides detail belongs to the authored deck; it is not an additional incident event.\n\nplay_context changes group versus individual wording. Selecting facilitated does not open Presenter or broadcast anything. Presenter starts separately from Scenario Home.\n\nincident_origin is fixed to vulnerability_exploitation in this route. Other enum values are reserved possibilities, not reachable alternate stories. The setup label does not give responders knowledge of the causal chronology.\n\nDECISIONS AND SELF-ASSESSMENTS\n\nenv_check_ready and handoff_ready record real-team self-assessments only. They do not change fictional staffing, verify procedures or complete actions. Spoken explanations are not captured by choice buttons.\n\nphase1_choice records initial coordination. coordination_status records activation and a check for reachable core roles only. A later verification does not rewrite when activation began.\n\ninitial_declaration preserves the first declaration decision; declaration_posture describes the current response structure. A later declaration does not erase earlier handling. fraud_joint_review preserves the original case-handoff choice even if restricted sample review later brings material together.\n\nsupport_posture records organized versus deferred requests, not accepted engagements. record_posture establishes a fictional record practice, not a transcript. containment_posture and continuity_posture carry separate technical and business consequences. sample_handling controls the limited sample finding. communication_posture directs preparation, never publication. recovery_posture directs work and review, never completed tests or release approval.\n\nUse the retained PlayLog for selected outputs and submitted values. Use the separate shown events for what was recorded as displayed, including before undo. The retained route cannot recover discarded decisions or prove participant knowledge.\n\nThe setup review's Start over resets declared state while retaining run history. A fresh presentation is a new run from Scenario Home. Reusing a saved run after changing canon is not a content migration."
+      },
+      {
+        "id": "6f3d0894-cb2f-4833-adb3-95cc504f9715",
+        "title": "Institution and normal work",
+        "content": "WORLD REFERENCE: ordinary environment, without incident findings.\n\nThe Institution is a fictional, charter-neutral regional financial institution serving consumers and small businesses. It provides deposits, lending, digital banking, payments, card servicing, branch support and customer contact services. No jurisdiction or real institution is implied. All customer records and incident evidence are synthetic.\n\nThe opening is Friday late afternoon. Branches are closing, lending staff are handing over, Customer Care remains open and digital document intake continues. First shared detection is Friday 17:42, designated T0. No earlier opening clock time, city or meeting room is specified.\n\nNORMAL DOCUMENT FLOW\nCustomers upload documents and BranchLink submits branch scans to RelayVault. RelayVault writes temporary objects in Document Staging and updates case references in LendFlow. Customer Care views lending case status when answering questions. Workforce Identity supplies staff and service identities. Signal Desk collects alerts and audit information for investigation. Fraud Monitor supports fraud cases. Core Processing handles account and transaction records across a separate trust boundary.\n\nTECHNOLOGY CATEGORIES\nCustomer/business applications; workforce and service identity; endpoint protection; document/object storage; audit and monitoring; case management; ordinary collaboration; separate incident coordination. This is a functional overview, not a vendor inventory or a guarantee of universal telemetry.\n\nA service dependency can cause disruption without a dependent system being compromised. The normal workflow map must not be presented as an attack map."
+      },
+      {
+        "id": "00d26417-4148-4eac-a3d7-c53d1545027c",
+        "title": "Coverage and decision authority",
+        "content": "WORLD REFERENCE: selected profile changes constraints, not incident truth or maturity.\n\nSMALL, MANAGED SECURITY\nThe provider supplies monitoring and escalation, with limited application context. Internal IT generalists cover several functions. The IT/risk lead coordinates; the primary administrator is unavailable initially and can join by phone at T+35. Phone availability does not prove working access. External specialist boundaries and concentrated internal authority need explicit coordination. Manual handling uses a large share of available staff.\n\nMID-SIZED, BLENDED RESPONSE\nInternal security works with the monitoring provider and dedicated platform owners. Internal and provider escalations begin separately. The application owner joins at T+25. Shared ownership, case references and internal/provider responsibilities still require agreement. Expertise is available but prolonged work can strain coverage.\n\nLARGE, INTERNAL SOC\nInternal monitoring and technical specialists are available. The executive decision owner is unavailable initially and becomes reachable at T+20. Standing technical authority does not cover broad disruption. Specialist findings must converge into an accountable recommendation; more staff do not eliminate handoff and approval work.\n\nAVAILABILITY GATE\nscope_evidence explicitly advances the fictional timeline to T+35 and reports the selected profile’s availability update. Discussion time does not change state. Earlier Scenes retain the opening constraints.\n\nAUTHORITY\nIncident management organizes work, owners and escalation. Technical responders recommend and execute within delegated or explicit authority. For containment_decision only, the now-reachable accountable decision owner authorizes the selected plan. That narrow approval does not authorize restoration, publication or external engagements. Legal/privacy, fraud, insurance, communications and vendors provide domain inputs; no role owns every decision. These are relevant coverage summaries, not exhaustive rosters."
+      },
+      {
+        "id": "35602798-0031-4f43-a259-cb5573e17148",
+        "title": "Causal chronology for the facilitator",
+        "content": "FACILITATOR WORLD TRUTH: contains unrevealed facts. Do not read this chronology to participants during live play. Use the separate reveal gates to determine what may be said.\n\nBefore detection, RelayVault document-exchange dependencies expanded. An integration identity received broad read access for a temporary workflow exception without automatic expiry. A fictional maintainer advisory identified an application-tier weakness. An administrative restriction and narrow monitoring did not remove customer-facing exposure; maintenance was deferred.\n\nThe attacker exploited that weakness, established an application task that survives restart, obtained the integration secret and used its identity to access staged documents. A second unauthorized automation mechanism provided identity-side persistence. A narrow application-log segment was removed; central identity and object-storage records remained. Altered document routing caused intermittent transfer failures.\n\nThe baseline examined activity contains 2,460 object requests, 1,740 successful reads and objects representing 980 unique synthetic customer records. These units are not interchangeable. Exact content exposure cannot be inferred from object count. Final notification scope is not supplied.\n\nThe attacker used information from a subset of accessed documents for tailored fraud. Customer Care received two reports before T0. This causal relationship is world truth, not a finding participants may assert at first detection. The observed attempt to access LendFlow was denied. Core Processing is not compromised in this baseline; participants do not receive blanket assurance about every connected service.\n\nLater, additional fraud reports, an extortion sample, a media inquiry and support/approval questions increase pressure. Restricted sample review can establish correspondence to a subset of staged documents, not the entire claim. No internal-channel compromise is authored in this route.\n\nRestricting both known paths reduces access but disrupts document workflows. Host-only and identity-only responses leave the other mechanism. Staged restrictions do not show either path fully closed. Monitoring while operating permits additional synthetic access, without a revised defensible total. Recovery requires clean replacement, mechanism removal, credential/access correction and validation. The exercise ends without supplying successful restoration or final customer-loss findings."
+      },
+      {
+        "id": "afadce33-250c-4a1f-bbd3-f39afb13926e",
+        "title": "Participant knowledge and reveal gates",
+        "content": "FACILITATION REFERENCE: a fact in the full Scenario or support documents is not automatically known to the room. Surface numbers below are one-based within the named Scene; use confirmed current position and presented content.\n\nSETUP AND NORMAL_OPERATIONS\nSetup discloses vulnerability exploitation as exercise scope only. The four normal_operations surfaces establish the working day, generic technology, normal document flow and selected-profile coverage. No incident findings belong in those surfaces.\n\nBRIEFING\nSurface 1, T0 at Friday 17:42: unauthorized RelayVault process, unusual integration-identity activity, transfer failures and an existing operations ticket. Surface 2: two earlier tailored fraud reports referencing lending, separately held. Surface 3: partial SafeChannel readiness. Withhold scope numbers, persistence mechanisms, denied expansion, confirmed fraud causation and extortion.\n\nDETECTION_EVIDENCE THROUGH RESPONSE_HANDOFF\nAbnormal execution context, advisory/maintenance history, above-baseline storage access and the application-log gap are now visible. Supporting evidence adds interpretation and handoff practice only. Joint fraud review makes case summaries available when selected; it does not prove causation. The coordination check result is visible in declaration_decision when selected. Only reachable core roles, ownership, access, retention and appropriate use are checked. Declaration selects a provisional response posture; it does not complete preservation, severity approval or attendance.\n\nSCOPE_EVIDENCE\nSurface 1 advances to T+35 and updates profile availability. Surface 2 reveals the three counts and their limits. Surface 3 reveals both persistence mechanisms. Surface 4 reveals the denied LendFlow attempt; other connected-service scope remains open. Do not reveal a later surface merely because the Scene has been entered. scope_detail adds no new incident findings.\n\nCONTAINMENT_UPDATE\nPresent only the selected containment and continuity effects. Support requests remain unconfirmed engagements. Structured records support a handoff without proving every action completed.\n\nEXTERNAL_PRESSURE AND SAMPLE_UPDATE\nExternal-pressure surface 1 increases fraud reporting, surface 2 introduces extortion/sample and media inquiry, surface 3 introduces vendor/insurance/approval requests. The sample is unvalidated until restricted review is selected and sample_update surface 1 is presented. That finding supports possession of a subset. Surface 2 compares fraud material conditionally; concern about related targeting does not prove every fraud attempt or customer loss.\n\nCOMMUNICATIONS, RECOVERY AND ENDING\nCommunication choices produce a draft, correction need or preparation gap, not publication. Recovery requirements and rehearsals produce no successful tests. The recovery choice is direction for the team and approver. Hotwash and five Result Slides summarize retained choices, followed by the terminal completion Decision. No final scope, legal determination or successful restoration is supplied at closure."
+      },
+      {
+        "id": "4d848d04-9bd1-4c84-a1c1-c96d0c725f47",
+        "title": "Response practice and advisory boundaries",
+        "content": "FACILITATION REFERENCE: discussion prompts and replaceable exercise assumptions, not an operational runbook or legal advice.\n\nCONTACTS AND RESOURCES\nAsk which role can locate the current incident plan, escalation guide, provider contact route, alternate-channel guide, insurance engagement requirements and communications approval path. Confirm currency and accessibility rather than assuming a resource works because it exists. Do not request actual phone numbers, private links, credentials or internal procedures.\n\nEXTERNAL RESPONSE\nSeparate monitoring already in scope from additional forensic capability, vendor evidence and counsel advice. A coordinated request names an internal owner, capability, evidence question and required consent/approval check. Coordinate legal/privacy input early through internal or retained counsel; the internal owner need not wait for an insurer response to organize preservation and applicable-duty questions.\n\nWhere insurance is applicable, check the insurer or broker reporting route and whether the policy provides access to approved breach counsel. Confirm engagement, scope, coverage and required approvals rather than assuming a panel route supplies them. Insurance arrangements do not replace internal decision ownership or independent counsel coordination. Availability, accepted engagement, costs and insurer consent remain unconfirmed unless evidence is supplied. Counsel involvement does not automatically establish privilege.\n\nAsk which notification and contractual duties need assessment, who owns that assessment and which missing facts affect it. Jurisdiction, contracts and facts govern the review; do not invent terms or universal deadlines, or assume final scope is always needed before assessing duties. Keep customer-service wording, media response and notification decisions distinct while using consistent supported facts.\n\nEVIDENCE AND DECISIONS\nSeparate event time from discovery time. Record the evidence source, bounded observation, interpretation, accountable role, decision, action status and review trigger. Use the normal data flow to identify evidence and business owners without treating dependency as compromise. A request, a successful read, possession of a sample and proven use in fraud are different claims.\n\nAssign preservation responsibility and coordinate its scope with legal/privacy and evidence owners. Keep original decision entries, statement drafts, evidence references and approval history; add sourced corrections rather than silently replacing earlier reasoning. A structured entry supports handoff but does not prove preservation is complete or every action was carried out.\n\nIn the post-mortem, follow one decision from the evidence then available through its operational tradeoff, what could responsibly be said, and one improvement action. A possible later claim may scrutinize that record; it is not an authored lawsuit, established liability, fine or realized cost. Keep continuing exposure separate from the consequences actually presented, and do not turn a weaker choice into an automatic legal outcome.\n\nPROCEDURE ASSUMPTIONS\nSafeChannel exists but is partly ready in every profile. Activation is separate from a limited core-role verification. The tested manual-intake workflow is a supplied fictional assumption, not an assessment of participant readiness. It creates staffing, reconciliation and privacy work. Real-team checks in env_check, handoff_reflection and hotwash change self-assessments only.\n\nMANUAL CONTEXTUAL ADVICE\nUse the package version actually supplied. Base v2 includes authored canon and run/context.json: resolved variables and setup, the complete retained route with selected choices and submitted inputs, recorded captured/random/timer values, computed availability and full durable shown-event history. Update v2 carries a fresh current-run snapshot plus the event delta and depends on the unchanged Base already supplied in the same outside conversation. A transferred record in the app does not prove that Base is present outside. Historical v1 packages contain less context; do not treat them as v2.\n\nThe retained route is not every decision ever taken. Undo discards removed choices and inputs, while earlier shown events remain recorded. A shown event does not recover historic prose or establish what each participant remembers. Computed false, zero, empty string and successful null are values; unavailable means no usable value, not an incident finding. Capture time and the live presentation timer measure wall time, not this fictional timeline. Use the authored checkpoint and revealed conditions instead.\n\nCheck the current Scene, confirmed slide position, retained selections and separately recorded shown events. Never infer a prior choice solely from graph convergence. If required evidence is missing, ask the facilitator. Advice from earlier consultation is not included automatically.\n\nSeparate private facilitator reasoning from a short participant-safe draft restricted to facts already presented. Identify assumptions and uncertainty. Advice is manual and advisory; the facilitator reviews it before use. No accuracy guarantee, automatic external action, automatic display or authority override is implied. These reference documents do not authorize tools or replace the native facilitation protocol. Notes and documents travel with the Scenario and are inspectable by recipients; they are not access-controlled."
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+---
+// DEV-ONLY route — the marketplace storefront decision mockup.
+// Spin up the dev server and open /dev/marketplace-mockup to experience the
+// open storefront variants before anything real gets built. Renders a plain
+// notice in a production build: nothing here touches stores, schema, or APIs.
+import Layout from '@/layouts/Layout.astro';
+import MarketplaceStorefrontMockup from '@/components/dev/MarketplaceMockup.svelte';
+const dev = import.meta.env.DEV;
+---
+
+<Layout title="Marketplace mockup (dev)">
+  <div class="mx-auto flex min-h-[100dvh] max-w-[92rem] flex-col gap-3 px-4 py-4">
+    <header class="shrink-0">
+      <h1 class="text-lg font-semibold text-fg">Marketplace storefront: interactive mockup</h1>
+      <p class="text-[12.5px] text-fg-muted">
+        Fake listings only, use the controls to experience shelf order, vocabulary, card density,
+        ranking honesty, and source organization live. Nothing here is wired to real data.
+      </p>
+    </header>
+    {
+      dev ? (
+        <div class="min-h-0 flex-1">
+          <MarketplaceStorefrontMockup client:only="svelte" />
+        </div>
+      ) : (
+        <p class="text-sm text-fg-muted">This mockup only renders on the dev server.</p>
+      )
+    }
+  </div>
+</Layout>

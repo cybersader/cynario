@@ -1,0 +1,275 @@
+---
+title: Docker & Compose
+description: Run Cynario's one app container with Docker or Compose, mount an organization config, verify the security headers, and put SSO in front when needed.
+sidebar:
+  label: Docker & Compose
+  order: 3
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+This is the one-container runtime reference. It covers a plain `docker run`, a Compose file,
+mounting organization config, verifying the image, and the SSO/TLS reverse-proxy pattern. For a
+public domain, private-repository provider access, Dokploy-style fields, static/CDN delivery, and the
+final-origin checklist, start with [Production
+deployment](/cynario/guides/self-hosting/production-deployment/).
+
+## Personal: one command
+
+Build the default app from a reviewed checkout of the
+[public repository](https://github.com/cybersader/cynario). You don't need registry access
+or a configuration file to run it locally.
+
+<Tabs>
+<TabItem label="Public checkout (recommended)">
+
+```bash
+cd cynario
+docker compose up -d --build
+```
+
+Open `http://localhost:8080`. That's it: the full app, security headers and all.
+
+</TabItem>
+<TabItem label="Plain docker">
+
+```bash
+# Build the image locally...
+docker build -t cynario:local .
+docker run -d --name cynario -p 8080:80 cynario:local
+
+# ...or pull the published image (once public):
+# docker run -d --name cynario -p 8080:80 ghcr.io/cybersader/cynario:0.9.0-alpha.1
+```
+
+Open `http://localhost:8080`.
+
+</TabItem>
+</Tabs>
+
+<Aside type="note" title="Private image access">
+  While the image is private, authenticated collaborators need a registry credential with only
+  `read:packages` before `docker pull`. Building from the public source
+  avoids registry access. There is no ordinary public image-pull path yet.
+</Aside>
+
+## Org-pinned: mount a config
+
+Pin your intranet marketplace and defaults with a single JSON file, mounted
+read-only at the web root as `/config.json`.
+
+<Steps>
+
+1. **Create `cynario.config.json`** next to your compose file. Start from the tracked
+   `cynario.config.example.json` in your checkout:
+
+   ```jsonc
+   {
+     "sources": [
+       {
+         "type": "url",
+         "id": "acme-internal",
+         "url": "https://intranet.example/marketplace/index.json",
+         "name": "Acme Internal",
+         "trust": "org",
+       },
+     ],
+     "defaults": { "officialSourceEnabled": false },
+   }
+   ```
+
+2. **Mount it**: uncomment the `volumes` block in `docker-compose.yml`:
+
+   ```yaml
+   services:
+     cynario:
+       build: . # or image: ghcr.io/cybersader/cynario:0.9.0-alpha.1
+       ports:
+         - '8080:80'
+       volumes:
+         - ./cynario.config.json:/usr/share/nginx/html/config.json:ro
+   ```
+
+   Or with plain docker:
+
+   ```bash
+   docker run -d --name cynario -p 8080:80 \
+     -v "$(pwd)/cynario.config.json:/usr/share/nginx/html/config.json:ro" \
+     cynario:local
+   ```
+
+3. **Restart and reload.** Your pinned source now appears in the marketplace,
+   pre-trusted and non-removable, badged _Pinned by your org_.
+
+</Steps>
+
+<Aside type="caution" title="Mount a file, not a missing path">
+  Docker bind-mounts create a **directory** if the host path doesn't exist yet: which would shadow
+  `config.json` with a folder. Make sure `cynario.config.json` exists before `up`. See [the full
+  config reference](/cynario/guides/self-hosting/#the-configjson-reference).
+</Aside>
+
+### Air-gapped: use a file bundle
+
+On a disconnected network, a `url` source can't be reached. Pin an **inline bundle**
+instead: the scenarios travel inside the config, no network at all:
+
+```jsonc
+{
+  "sources": [
+    {
+      "type": "file",
+      "id": "acme-starter-pack",
+      "name": "Acme Starter Pack",
+      "trust": "org",
+      "bundle": {
+        "cynario": "marketplace/1",
+        "source": { "name": "Acme Starter Pack", "trust": "org" },
+        "entries": [
+          /* full scenario objects, exported from Cynario */
+        ],
+      },
+    },
+  ],
+}
+```
+
+Download a source file from Cynario (My Scenarios → _Make a source…_) and paste its contents
+as the `bundle` value. Fonts and application assets are self-hosted in the image.
+For a disconnected deployment, also use locally stored media and disable URL sources;
+a Scenario that embeds remote media still asks the browser to reach that authored URL.
+
+## Verify it's working
+
+<Steps>
+
+1. **The app serves:**
+
+   ```bash
+   curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/
+   # → 200
+   ```
+
+2. **The security headers ship** (this is the whole reason the image ports the CSP
+   into nginx: a non-Cloudflare deploy must not be headerless):
+
+   ```bash
+   curl -sI http://localhost:8080/ | grep -iE 'content-security-policy|strict-transport|x-frame-options|referrer-policy|permissions-policy|cross-origin-opener'
+   ```
+
+   You should see the `Content-Security-Policy`, `Strict-Transport-Security`,
+   `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, and
+   `Cross-Origin-Opener-Policy` headers.
+
+3. **No external font requests**. Open the browser dev-tools Network tab and reload.
+   There should be no requests to `fonts.googleapis.com` or `fonts.gstatic.com`; the
+   Inter / JetBrains Mono woff2s load from `/fonts/` on your own origin.
+
+4. **Your config loaded** (org-pinned deploys):
+
+   ```bash
+   curl -s http://localhost:8080/config.json | head
+   # → your JSON. A 404 here means no config is mounted (which is fine: default app).
+   ```
+
+</Steps>
+
+These checks prove the local container. Before attaching or replacing a public route, complete the
+[production-origin checklist](/cynario/guides/self-hosting/production-deployment/#verify-the-production-origin)
+against the final trusted HTTPS hostname at desktop and `375px`.
+
+## SSO & TLS in front
+
+Cynario has no login of its own: [that's deliberate](/cynario/guides/self-hosting/#the-honest-seam-sso-is-a-proxy-not-a-feature).
+To gate access, use three hops: a real TLS edge on the public host, an
+OIDC-authenticating proxy on an internal Docker network, and the Cynario app on
+an internal Docker network. Never publish host ports for the app or auth proxy.
+
+```yaml
+services:
+  tls-edge:
+    image: caddy:2.11.4-alpine
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+      CYNARIO_HOSTNAME: ${CYNARIO_HOSTNAME}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+
+  auth-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.3
+    command:
+      - --provider=oidc
+      - --oidc-issuer-url=${OIDC_ISSUER_URL}
+      - --upstream=http://cynario:80/
+      - --http-address=0.0.0.0:4180
+      - --redirect-url=https://${CYNARIO_HOSTNAME}/oauth2/callback
+      - --email-domain=${OIDC_EMAIL_DOMAIN:-*}
+      - --cookie-secure=true
+      - --reverse-proxy=true
+    environment:
+      OAUTH2_PROXY_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OAUTH2_PROXY_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      OAUTH2_PROXY_COOKIE_SECRET: ${COOKIE_SECRET}
+    expose: ['4180']
+    networks: [edge, app]
+
+  cynario:
+    build: .
+    expose: ['80']
+    networks: [app]
+    volumes:
+      - ./cynario.config.json:/usr/share/nginx/html/config.json:ro
+
+networks:
+  edge:
+  app:
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:
+```
+
+The matching `Caddyfile` is intentionally small:
+
+```text
+{
+  email {$ACME_EMAIL}
+}
+
+{$CYNARIO_HOSTNAME} {
+  encode zstd gzip
+  reverse_proxy auth-proxy:4180
+}
+```
+
+The repository's complete, defanged fixture lives at
+`docs-site/examples/enterprise/tier-2/`. It pins oauth2-proxy `v7.15.3` and Caddy
+`2.11.4-alpine`; only Caddy owns `80`/`443`. The pattern is IdP-agnostic: Okta,
+Azure AD, Google, and Keycloak change the issuer and client registration, not
+the topology. See the [SSO gate guide](/cynario/guides/enterprise/sso-gate/) for
+setup, exact proof, and the boundary between origin access and application
+identity.
+
+<Aside type="tip" title="Bare HTTP-only intranet?">
+  If you run the container on plain HTTP with **no** TLS proxy, `upgrade-insecure-requests` (in the
+  CSP) and the HSTS header assume TLS and can get in the way. Drop `upgrade-insecure-requests` from
+  the CSP and remove the HSTS line in `nginx-security-headers.conf`, then rebuild. The default ships
+  parity-faithful with the hosted app.
+</Aside>
+
+## Troubleshooting
+
+| Symptom                                       | Likely cause                                                                                             | Fix                                                                                                      |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `config.json` serves the app HTML             | The file isn't mounted; nginx returns the SPA fallback... but the loader treats non-JSON as "no config." | Confirm the mount path is exactly `/usr/share/nginx/html/config.json`.                                   |
+| Pinned source shows _unreachable or empty_    | A `url` source can't be fetched from the browser.                                                        | Check the URL is reachable from the **client**, not just the server. Air-gapped? Use a `file` bundle.    |
+| A folder appeared where your config should be | Docker created a directory for a missing bind-mount source.                                              | Delete the folder, create the `.json` file first, re-`up`.                                               |
+| Fonts look wrong offline                      | The bundled font asset is missing or not being served.                                                   | Verify `/fonts/inter-latin.woff2` returns 200 and compare the deployed revision with the reviewed build. |
+| Headers missing behind a proxy                | The proxy is stripping them.                                                                             | Pass through response headers, or set them at the proxy instead.                                         |

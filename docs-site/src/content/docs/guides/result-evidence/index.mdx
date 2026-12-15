@@ -1,0 +1,130 @@
+---
+title: Return and review results
+description: Download one privacy-minimized signed result after a completed run, then review several files locally without accounts, uploads, or a central LMS service.
+sidebar:
+  label: Results
+  order: 1
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import GuideGoal from '../../../../components/GuideGoal.astro';
+import WhatYouNeed from '../../../../components/WhatYouNeed.astro';
+import VerifyBlock from '../../../../components/VerifyBlock.astro';
+
+<GuideGoal goal="A completed run returned to a facilitator as a small signed file, reviewed locally and exported as CSV without uploading learner evidence." />
+
+> **Release status:** Portable result export and the local **Review results** workspace are shipped on `main`.
+
+<WhatYouNeed>
+
+- A Scenario completed in the normal Player: Builder Test Mode does not create result files
+- A way to send the downloaded `.cynario-result` file to the facilitator
+- For route checking, the facilitator's matching Scenario already saved in **My scenarios**
+
+</WhatYouNeed>
+
+Cynario's first result-return flow is deliberately file-based. One completed run creates one
+`.cynario-result` using the `cynario-result/1` contract; a facilitator opens several files together
+in a temporary local workspace. There is no account roster, result inbox, upload, or central
+database in this tier.
+
+The **PlayLog** remains the player-owned local runtime source of truth used to reconstruct state.
+A result file is a separate privacy-minimized completion summary derived from that run. It is not a
+serialized PlayLog and cannot reconstruct private captured input or final runtime state.
+
+## Participant: share a result file
+
+<Steps>
+
+1. **Finish the Scenario.** Result sharing appears only after the run reaches a terminal Scene in the normal Player. Outcome, score, replay, and exit controls remain primary.
+2. Select **Save results** below the completion card to reveal the optional participant label and concise privacy explanation.
+3. Leave **Name or participant code** blank to remain anonymous, or enter an optional label. The label is marked **self-asserted**; it is not an authenticated identity.
+4. Open **What’s in the result file?** when you want the detailed Included / Not included lists. Opening the reveal or this detail does not create a signing identity or result file.
+5. Select **Download result file**. Cynario creates or reuses this browser profile's on-device Ed25519 key and downloads one deterministic `.cynario-result`. Nothing is uploaded.
+6. Send that file to the intended facilitator through your normal approved channel.
+
+</Steps>
+
+<Aside type="note" title="File transport today">
+  **Save results** describes the participant's intent. The implemented transport is **Download
+  result file** followed by a handoff through the participant's chosen channel. **Send to
+  facilitator** is reserved for a future configured destination; Cynario does not imply that a
+  download was already delivered.
+</Aside>
+
+### What the file contains
+
+- Contract marker `cynario-result/1` and a stable result ID
+- Scenario title, version, and stable content fingerprint
+- Ordered Scene/output route IDs and terminal completion
+- Recorded outcome, score band, and final score when present
+- Client-clock start and completion times
+- Optional self-asserted label
+- Public device-signing key, body hash, and signature
+
+### What the file excludes
+
+- Learner answers and other captured input
+- Record-once roll, timer, or capture payloads
+- Final variables and raw PlayLog state
+- Scenario prose, media, and asset bytes
+- Protected-source URLs or provenance
+- Passwords, private signing keys, and unrelated local data
+
+<Aside type="caution" title="A signature is not an authenticated learner">
+  A valid device signature means the accepted bytes have not changed since the included browser key
+  signed them. The participant controls that key. It does not prove who completed the run, that the
+  run was honest, that client timestamps are trusted, or that an author, publisher, or facilitator
+  approved the result.
+</Aside>
+
+## Facilitator: review several files locally
+
+<Steps>
+
+1. Open **My scenarios → Review result files**, or go directly to `/results`. Before files arrive, **Copy participant instructions** provides a short collection message: complete the Scenario, choose **Save results**, download the file, and return it through the agreed channel.
+2. Choose or drop several `.cynario-result` files. Each file is size-checked, parsed, hashed, and signature-verified independently. Refused files remain visible with the reason.
+3. Review the separate facts on each row:
+   - **Device signature valid**: the signed bytes are unchanged relative to the included key.
+   - **Scenario matched** or **Scenario unavailable**: exact local content fingerprint match, not authorship or publisher provenance.
+   - **Terminal route valid**, **Route mismatch**, or **Route unchecked**: structural route checking requires the matching local Scenario.
+   - **Anonymous** or **Self-asserted** participant claim.
+   - Recorded outcome/score: signed summary, not independently replay-verified when private captured input was excluded.
+4. Use **Mark reviewed** for your own temporary facilitator note. This mark is outside the participant-signed file.
+5. Select **Download CSV** for the portable facilitator output. CSV cells are quoted and spreadsheet-formula prefixes are neutralized.
+
+</Steps>
+
+Duplicate result IDs are skipped instead of double-counted. Import order is preserved within each
+exact Scenario-fingerprint group. Every group shows **Accepted**, **Scored**, **Average score** when
+at least one finite score exists, **Outcomes**, **Reviewed**, and **Needs attention**. Needs attention
+counts rows whose exact Scenario is unavailable locally or whose checked route is invalid. Cynario
+does not rank participants by score or introduce a leaderboard.
+
+<Aside type="note" title="The review workspace is intentionally temporary">
+  Imported rows and facilitator review marks remain in memory only. Reloading `/results` clears
+  them. Cynario does not upload result files or silently copy them into localStorage,
+  sessionStorage, IndexedDB, or OPFS. Download CSV before leaving if you need a facilitator record.
+</Aside>
+
+## What this tier does not claim
+
+Portable result evidence is useful without pretending to be an LMS. It does not provide:
+
+- authenticated participant identity or account-backed attribution
+- assignments, cohorts, due dates, or a central completion inbox
+- trusted server time, anti-cheat guarantees, or proof of honest play
+- Scenario authorship or publisher approval
+- facilitator approval inside the participant-signed bytes
+- revocation, DRM, or prevention of copying a result file
+
+Those guarantees require separate identity, policy, and server-side services. The file contract is
+the local-first evidence floor they can build on later.
+
+<VerifyBlock>
+  The participant download ends in `.cynario-result`. On `/results`, a valid matching file shows
+  **Device signature valid**, **Scenario matched**, and **Terminal route valid** as separate facts,
+  while its Scenario group updates the accepted/scored/outcome/review summary. After **Mark
+  reviewed**, the CSV contains the row with facilitator-reviewed status; reloading the page returns
+  to **No results opened yet**.
+</VerifyBlock>

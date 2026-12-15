@@ -1,0 +1,17 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ScenarioPlayer from '@/components/ScenarioPlayer.svelte';
+---
+
+<Layout title="Player" protectedPage="player">
+  <ScenarioPlayer standalonePage client:only="svelte">
+    <main slot="fallback" class="mx-auto max-w-xl px-5 py-12">
+      <h1 class="text-2xl font-bold">Opening the Player</h1>
+      <p class="my-4">
+        If your Scenario does not open, allow JavaScript and site storage for this site, then reopen
+        it.
+      </p>
+      <a href="/marketplace" class="text-accent-strong">Go to Marketplace</a>
+    </main>
+  </ScenarioPlayer>
+</Layout>

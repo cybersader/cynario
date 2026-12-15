@@ -1,0 +1,98 @@
+---
+title: Build a Custom Scene
+description: A hands-on walkthrough. Write a Scene rule directly, capture a note, gate a conditional on what the rule set, and test it, all in Custom Mode.
+sidebar:
+  label: Custom
+  order: 5
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Walkthrough from '../../../../components/Walkthrough.astro';
+import WalkStep from '../../../../components/WalkStep.astro';
+import customAuthoring from '../../../../assets/modes/custom-authoring.png';
+import customPlay from '../../../../assets/modes/custom-play.png';
+
+**Custom** is the Scene-source floor: the same markup, the same
+Paths/Rules/Reads lenses, nothing hidden ([in practice
+→](../../../architecture/authoring-modes/#custom-the-floor)). It isn't a
+sixth kind of thing to learn; it's where a Scene lands the moment it needs a
+capture field, a per-path guard, or an extra lifecycle effect that a simpler
+Mode pre-wires away. This walks through "File the Debrief": a Scene rule
+firing on arrival, read back by a conditional.
+
+<Walkthrough>
+
+<WalkStep title="Why a Scene lands here">
+
+Switching *to* Custom always works. It's lossless from any Mode. Switching
+*from* Custom back to a simpler one only works while the Scene still fits that
+Mode's shape; if it has an input field, a per-path guard, or an extra effect,
+the simpler Mode's pill disables with the honest reason why, instead of a dead
+grey button.
+
+</WalkStep>
+
+<WalkStep title="One Insert-block menu, every block">
+
+Open **Insert block** here and *For this mode* headlines **every** Mode's
+one-click block at once: Multiple choice *and* Video stage both appear,
+because Custom is the floor every Mode compiles down to. *Everywhere* (Capture
+field, Callout, Card, Logic) is the same menu every other Mode gets too:
+nothing about Custom's insertion path is special beyond that one group being
+wider.
+
+</WalkStep>
+
+<WalkStep
+  title="Write a Scene rule directly"
+  img={customAuthoring.src}
+  alt="Custom Mode authoring workspace: the Rules lens showing a Scene rule (WHEN you arrive, DO Memory) and inline if/else logic chips in the markup"
+  caption="The <b>Rules</b> lens (Custom's default) shows the arrival rule: <b>WHEN</b> you arrive, <b>DO</b> a Memory effect: the same WHEN/IF/DO grammar every Mode's lifecycle logic uses. The inline <code>if escalated</code> / <code>else</code> chips in the markup are the same conditional block Decision or Slides could carry too.">
+
+Custom doesn't add a new logic model. It's where you reach for the WHEN/IF/DO
+rule builder directly instead of a Mode pre-wiring it for you. Here, arriving
+sets a flag; a conditional block in the prose reads it straight back.
+
+</WalkStep>
+
+<WalkStep title="Capture a note, unplaced">
+
+A **Capture field** (from *Everywhere*) mints an input the same way it would
+in any Mode. Leave it unplaced and it renders at the end automatically: the
+same honest "unplaced (renders at the end)" behavior a Decision choice gets:
+alongside a plain-language "reference needs wiring" note if you haven't
+connected its target yet.
+
+</WalkStep>
+
+<WalkStep
+  title="See it played"
+  img={customPlay.src}
+  alt="The player render: the debrief text with the conditional's Escalating branch shown, and an unplaced note field at the end"
+  caption="The learner sees plain prose, a conditional line, and the capture field at the end: no visual trace that this Scene is Custom rather than Decision.">
+
+The render gives nothing away: Custom Scenes look exactly like Decision/Quiz
+Scenes to a learner. The difference is entirely in what the author reached
+for.
+
+</WalkStep>
+
+<WalkStep title="Test the scene">
+
+**Test this scene** runs the rule, shows the conditional branch it produces,
+and lets you submit the capture: the same test loop as every other Mode.
+
+</WalkStep>
+
+</Walkthrough>
+
+<Aside type="note" title="The worst case is still the full source">
+There's no Mode below Custom to fall back to. That's deliberate: a block or a
+Mode is allowed to hide complexity, but the floor never does.
+</Aside>
+
+## See also
+
+- [Authoring Modes: Custom](../../../architecture/authoring-modes/#custom-the-floor): what "the floor" means in practice.
+- [Mode ⊥ Render Pipeline: Mode transitions](../../../architecture/mode-render-pipeline/#mode-transitions): how `lossless` / `convert` / `blocked` decide what a switch does.
+- [Logic & Effects](../../../architecture/logic-and-effects/): the WHEN/IF/DO model behind the Rules lens.

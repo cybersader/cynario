@@ -1,0 +1,15 @@
+---
+/*
+ * WhatYouNeed — the page-anatomy standard's prerequisite checklist.
+ * A short, scannable list of what has to be true before starting the
+ * doing-section below. Takes a markdown list as its default slot (not a
+ * string-array prop) so items can carry real links and inline code.
+ * If there's truly nothing to gather, skip the component rather than
+ * rendering an empty box.
+ */
+---
+
+<div class="cyn-needs not-content">
+  <p class="cyn-needs__label">What you need</p>
+  <slot />
+</div>
