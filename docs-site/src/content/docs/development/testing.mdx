@@ -18,7 +18,12 @@ Prefer targeted files while iterating and the full suite before a merge.
 
 ## Browser gates (Playwright)
 
-Each `test:*` script drives a real Chromium through one product journey. A selection:
+The public [App checks workflow](https://github.com/cybersader/cynario/actions/workflows/public-ci.yml)
+runs installation, lint, unit tests and the app build. It does not run the browser matrix or deploy the
+site. Maintainers select separate release checks for the change and revision being tested.
+
+These scripts cover specific workflows. Mobile browser sizes do not verify physical phones or screen
+readers. The SCORM emulator checks local behavior; verify compatibility in the intended LMS separately.
 
 | Command                                                                             | Covers                                                      |
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------- |

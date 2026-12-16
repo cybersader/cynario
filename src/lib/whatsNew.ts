@@ -52,7 +52,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     summary: [
       'Choose “Submit a scenario” in ',
       { text: 'Marketplace', href: '/marketplace' },
-      ' or My scenarios. If you have more than five saved scenarios, you can filter them by title in Marketplace. Download a ZIP to review, then attach it or share a public link on GitHub. Your post and attachments are public immediately. Maintainers review each submission before listing it.',
+      ' or My scenarios. Attach a ZIP or share a public link on GitHub. Posts and attachments are public immediately. Without a GitHub account, choose “Send via Feedback” to send a public link for review. Maintainers review submissions before listing them.',
+    ],
+    points: [
+      'If you have more than five saved scenarios, you can filter them by title in Marketplace. Download a ZIP to review before sharing.',
+      'Feedback sends a message where delivery is configured. It does not upload a ZIP.',
+      'On tablets and in narrower windows, open the menu to find Marketplace, My scenarios and Open builder. The links stay on one line in wider windows.',
     ],
   },
   {
@@ -95,7 +100,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     summary: [
       'Cynario is now in beta. Live co-editing, QR handoff, and Presenter audience sharing can run over an encrypted relay, and the ',
       { text: 'Privacy page', href: '/privacy' },
-      ' details how optional feedback and opt-in telemetry stay zero-knowledge by default.',
+      ' explains what data you share when you send feedback or opt into usage reporting.',
     ],
     points: [
       'Builder Preview matches Player View scaling and slide-choice typography.',
@@ -138,6 +143,19 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Clearer announcements and steadier keyboard focus',
     summary:
       'LMS activities announce scene changes and reporting status. Participant views announce revisited scenes, PDF options keep keyboard focus inside the open sheet, and View resets return focus to the selected option. Presenter Home and Copy diagnostics have larger touch targets.',
+  },
+  {
+    id: 'builder-preview-as',
+    date: '2026-12-11',
+    area: 'builder',
+    title: 'Preview a Scene on the screen you will present on',
+    summary:
+      'Preview as, in the Builder Preview, shows a Scene the way the Player lays it out on a chosen screen: Laptop 1920x1080, Scaled laptop 1366x768, 1280x720 at 150%, Projector 1920x1080, Tablet or Phone. The screen is scaled to fit the pane, so you can see whether a slide overflows before you present.',
+    points: [
+      'Try the viewer View settings while you write: Appearance, Text size, Slide colors, Slide size with Fit all, and Size with Fit all for Decision scenes.',
+      'Step through build steps and see the size each one gets.',
+      'It starts from your own Player settings. Changes stay in the Preview and never change your Player settings or the Scenario.',
+    ],
   },
   {
     id: 'authored-pdf-paper-play',
@@ -243,19 +261,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Run data, spreadsheets and solo run history',
     summary:
       'Every saved run can be downloaded as a readable report, Run data (JSON) or a Spreadsheet (CSV). Runs you play on your own now appear in Run history too. Give a Scenario a Version in its details and reports show it.',
-  },
-  {
-    id: 'builder-preview-as',
-    date: '2026-12-01',
-    area: 'builder',
-    title: 'Preview a Scene on the screen you will present on',
-    summary:
-      'Preview as, in the Builder Preview, shows a Scene the way the Player lays it out on a chosen screen: Laptop 1920x1080, Scaled laptop 1366x768, 1280x720 at 150%, Projector 1920x1080, Tablet or Phone. The screen is scaled to fit the pane, so you can see whether a slide overflows before you present.',
-    points: [
-      'Try the viewer View settings while you write: Appearance, Text size, Slide colors, Slide size with Fit all, and Size with Fit all for Decision scenes.',
-      'Step through build steps and see the size each one gets.',
-      'It starts from your own Player settings. Changes stay in the Preview and never change your Player settings or the Scenario.',
-    ],
   },
   {
     id: 'view-settings-cascade',

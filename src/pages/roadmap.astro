@@ -1,5 +1,5 @@
 ---
-import { buildIssueUrl } from '@/lib/issueLink';
+import { buildIssueUrl, SCENARIO_SUBMISSION_URL } from '@/lib/issueLink';
 import SiteLayout from '@/layouts/SiteLayout.astro';
 import FeatureCopy from '@/components/FeatureCopy.astro';
 import { WHATS_NEW, WHATS_NEW_AREA_LABELS, type FeatureCopy as Copy } from '@/lib/whatsNew';
@@ -13,6 +13,8 @@ const shortDate = new Intl.DateTimeFormat('en', {
 });
 
 const I: Record<string, string> = {
+  builder: WHATS_NEW_AREA_ICONS.builder,
+  sharing: WHATS_NEW_AREA_ICONS.sharing,
   people:
     '<circle cx="9" cy="8" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 20a6 6 0 0 1 12 0M16 5h5v6h-5M18.5 11v3"/>',
   check: '<path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/>',
@@ -39,17 +41,54 @@ type ReleaseCard = {
 
 const releaseCards: ReleaseCard[] = [
   {
-    eyebrow: 'Run it live',
-    title: 'Facilitate and review',
-    icon: 'people',
+    eyebrow: 'Build and test',
+    title: 'Branching scenarios',
+    icon: 'builder',
     status: 'Shipped',
     copy: [
-      'Present from one window while participants see a locked second screen, with slides, choices and private notes. When the run ends, ',
-      { text: 'review what participants saw', href: '/docs/player#present-and-review-a-run' },
-      ': an observer-safe debrief first, a timeline of every visit, and Print/PDF or Markdown. Earlier runs stay on your device.',
+      'Connect Scenes on the ',
+      { text: 'Builder canvas', href: '/docs/builder-guide' },
+      '. Add quizzes, forms and interactive media. Use variables and conditions to change later choices, then preview and test each path. Explorer shows variables and where they’re used.',
     ],
     boundary:
-      'Everything stays in your browser; there is no shared server-side history or team reporting yet.',
+      'The full Builder is desktop-first. Lite editing is available on phones, but phone authoring is still experimental.',
+  },
+  {
+    eyebrow: 'Work together',
+    title: 'Encrypted sharing and live editing',
+    icon: 'sharing',
+    status: 'Shipped',
+    copy: [
+      'Send an encrypted snapshot link, transfer a copy by QR code or invite collaborators to ',
+      { text: 'edit together live', href: '/docs/sharing#live-collaboration' },
+      '. See who’s in the room as you work.',
+    ],
+    boundary:
+      'Anyone with the full snapshot link can open the copy. In live sessions, only changes to Scene titles support synchronized Undo.',
+  },
+  {
+    eyebrow: 'Run it live',
+    title: 'Present to a group',
+    icon: 'people',
+    status: 'Shipped',
+    copy: 'Keep notes private in Presenter while you control slide reveals and choices on a separate participant screen. For facilitation help, review what you’ll share before copying context to your own assistant.',
+    boundary:
+      'The read-only audience pilot is limited to supported Slides and Decision views. Viewers can look back only at what their device received, so late joiners miss the earlier path.',
+  },
+  {
+    eyebrow: 'Review results',
+    title: 'Local history and reports',
+    icon: 'clock',
+    status: 'Shipped',
+    copy: [
+      'Revisit recorded solo runs or ',
+      { text: 'review recorded visits', href: '/docs/player#present-and-review-a-run' },
+      ' after a presentation. Players can choose Save results for a signed summary without typed answers. Import their files in ',
+      { text: 'Results', href: '/results' },
+      ' to compare a group locally.',
+    ],
+    boundary:
+      'Solo recording starts at the first choice if history is on. PDF, JSON and CSV files can include answers. Check the audience in Review. The raw evidence bundle includes recorded notes and answers and asks first.',
   },
   {
     eyebrow: 'Find and share',
@@ -58,27 +97,27 @@ const releaseCards: ReleaseCard[] = [
     status: 'Shipped',
     copy: [
       { text: 'Browse built-in examples', href: '/marketplace' },
-      ' and ',
+      ' such as Technical IR Tabletop and Spot the Phish, or ',
       { text: 'add sources you trust', href: '/docs/sharing#adding-a-marketplace-source' },
-      '. Official content is checked before use, badges show what each scenario is, and you can add one to your library without playing it. Protected sources and links keep their contents private.',
+      '. Hosts can pin sources and choose whether to include the official catalog.',
     ],
     boundary:
-      'You can submit a fictional scenario on GitHub for review. Posts are public immediately. A Marketplace listing requires maintainer approval. Most built-in examples are still preview-only.',
+      'Some examples are previews only. Scenario submissions are open for review. The remote official catalog is off by default.',
   },
   {
     eyebrow: 'Play anywhere',
-    title: 'Phones, slides and SCORM 1.2 export',
+    title: 'Phones, paper and SCORM 1.2 export',
     icon: 'package',
     status: 'Shipped',
     copy: [
-      'Slides fit the screen with controls at the bottom, ',
-      { text: 'arrow keys work in four directions', href: '/docs/player#move-through-slides' },
-      ', and choices stay explicit. Any scenario can export as one self-contained ',
+      'Use the Player on a phone or ',
+      { text: 'navigate slides with arrow keys', href: '/docs/player#move-through-slides' },
+      '. Print a branching exercise with Play on paper. Export eligible Scenarios as a self-contained ',
       { text: 'SCORM 1.2 module', href: '#scorm-validation' },
-      ' for a learning platform.',
+      '.',
     ],
     boundary:
-      'Not yet checked on physical phones or with screen readers. One SCORM import succeeded on an earlier build. Testing across learning platforms is still open.',
+      'Missing, unsupported or oversized media can block export. One SCORM import succeeded on an earlier build. Testing across learning platforms is still open.',
   },
 ];
 
@@ -98,8 +137,8 @@ const sequence: SequenceColumn[] = [
     tone: 'text-success',
     items: [
       'Check the mobile Player on real phones and with screen readers',
-      'Open the curated public scenario catalog: licence, takedown process and signing keys',
-      'Make more of the built-in examples fully playable',
+      'Set up signing keys and a takedown process for the curated public catalog',
+      'Make more built-in examples playable and existing starters easier to find',
     ],
   },
   {
@@ -108,9 +147,9 @@ const sequence: SequenceColumn[] = [
     icon: 'arrow',
     tone: 'text-accent-strong',
     items: [
-      'A clear way back from the Builder to your scenarios, and saving you can see',
-      'A richer Explorer that follows what you are editing',
-      'Let organizations choose how their Marketplace is displayed',
+      'Make My scenarios and save status easier to find in the Builder',
+      'Show each Scene’s rules and bindings in Explorer, with test history to trace how rules ran',
+      'Let organizations choose the layout of their Marketplace',
     ],
   },
   {
@@ -127,7 +166,7 @@ const sequence: SequenceColumn[] = [
         '.',
       ],
       'Touch-first authoring on phones and tablets',
-      'Interactive learning blocks beyond branching choices',
+      'Reusable learning blocks so authors can use the same activity in several Scenes',
     ],
   },
   {
@@ -136,9 +175,9 @@ const sequence: SequenceColumn[] = [
     icon: 'horizon',
     tone: 'text-fg-faint',
     items: [
-      'Identity, users/groups, SSO/SCIM, assignments, centralized results, reporting, and audit',
-      'Later standards only when a named requirement justifies them',
-      'Additive services around the local-first floor, not part of portable SCORM export',
+      'Manage users and groups, connect SSO and SCIM, and assign scenarios',
+      'Collect results centrally for reporting and audits',
+      'These services would be optional, not part of portable SCORM export. Other standards depend on specific requirements.',
     ],
   },
 ];
@@ -146,7 +185,7 @@ const sequence: SequenceColumn[] = [
 
 <SiteLayout
   title="Roadmap"
-  description="What is shipped in Cynario, what has been proven, what comes next, and what remains an optional-service horizon."
+  description="What you can build, share and play in the Cynario public beta, what still needs testing and what comes next."
   active="roadmap"
 >
   <section class="relative overflow-hidden border-b border-border">
@@ -167,9 +206,9 @@ const sequence: SequenceColumn[] = [
         Where Cynario is headed.
       </h1>
       <p class="mx-auto mt-5 max-w-[65ch] text-lg leading-relaxed text-fg-muted">
-        Cynario builds and plays branching scenarios in six Scene Modes (Decision, Slides, Quiz,
-        Video, Image, and Custom) right in your browser, with no accounts and no server holding your
-        work. Here is what it does today, what still needs proof, and what comes next.
+        In the public beta, build and play branching scenarios in your browser without an account.
+        Choose from six Scene Modes: Decision, Slides, Quiz, Video, Image and Custom. Your drafts
+        and run history are saved locally. You choose when to share, collaborate or publish.
       </p>
     </div>
   </section>
@@ -247,7 +286,7 @@ const sequence: SequenceColumn[] = [
             What Cynario does now
           </h2>
           <p class="mt-3 text-[14px] leading-relaxed text-fg-muted">
-            Each card also says what is not proven yet, so shipped never quietly means finished.
+            Here’s what you can use in the beta and where you’ll still run into limits.
           </p>
         </div>
 
@@ -298,7 +337,7 @@ const sequence: SequenceColumn[] = [
             Sequence from here
           </p>
           <h2 class="mt-2 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
-            Prove it, then go deeper
+            What comes next
           </h2>
         </div>
 
@@ -352,10 +391,8 @@ const sequence: SequenceColumn[] = [
         </p>
         <h2 class="mt-2 text-lg font-semibold text-fg">Knowledge Apps are not implemented</h2>
         <p class="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
-          The learning-package boundary reserves an extension seam, but Scenario is the only
-          implemented content kind today. Unknown kinds fail visibly; a Knowledge App model,
-          authoring experience, runtime, storage/import path, Marketplace entity, and exporter
-          remain future work.
+          Cynario currently supports one kind of learning content: a Scenario. Building, running,
+          importing, listing and exporting Knowledge Apps are all future work.
         </p>
       </div>
       <div
@@ -375,8 +412,8 @@ const sequence: SequenceColumn[] = [
           <p class="text-xs font-semibold uppercase tracking-wider text-fg-faint">Still open</p>
           <h2 class="mt-2 text-lg font-semibold text-fg">External LMS compatibility</h2>
           <p class="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
-            We’ve successfully imported an earlier SCORM 1.2 package into an LMS. We haven’t tested
-            every platform. Try a sample Scenario in yours and
+            An earlier SCORM 1.2 package imported successfully into one LMS. Current packages still
+            need testing on specific platforms. Try a sample Scenario in yours and
             <a class="underline" href="https://github.com/cybersader/cynario/issues"
               >report your results</a
             >. Include the LMS version and whether launch, resume, completion and scoring worked.
@@ -395,8 +432,7 @@ const sequence: SequenceColumn[] = [
         </p>
         <h2 class="mt-3 text-xl font-semibold text-fg">A solo project with a public roadmap</h2>
         <p class="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
-          Cynario is a solo project for now. This page shows what is planned and what has shipped.
-          You can already
+          You can
           <a
             href={buildIssueUrl('bug')}
             target="_blank"
@@ -416,7 +452,26 @@ const sequence: SequenceColumn[] = [
             rel="noopener noreferrer"
             class="font-medium text-accent-strong hover:underline">start a discussion</a
           >
-          on GitHub. Ways to contribute code and example scenarios will open later.
+          on GitHub. To contribute code or check the terms for scenarios, read the
+          <a
+            href="https://github.com/cybersader/cynario/blob/main/CONTRIBUTING.md"
+            class="font-medium text-accent-strong hover:underline">contributor guide</a
+          >. GitHub posts and attachments are public immediately. Leave out private links and
+          learner data.
+        </p>
+        <p class="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
+          Submit a fictional scenario through the
+          <a
+            href={SCENARIO_SUBMISSION_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-accent-strong hover:underline">GitHub form</a
+          >. No GitHub account? In
+          <a href="/marketplace" class="font-medium text-accent-strong hover:underline"
+            >Marketplace</a
+          >, choose “Submit a scenario”, then “Send via Feedback” and paste a public link.
+          Maintainers review each submission before listing it. Accepted original content is
+          licensed under CC BY 4.0. Third-party material keeps its own terms.
         </p>
       </div>
     </div>

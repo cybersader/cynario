@@ -1,7 +1,9 @@
 # Cynario Product Documentation
 
-> Stable product and engineering contracts for Cynario. For current delivery status, read
-> [`current-status.md`](./current-status.md).
+> Start with the [live guides](https://cynar.io/docs/) to use Cynario. For the public beta, see
+> [current status](./current-status.md) for shipped behavior and validation limits, the
+> [public roadmap](https://cynar.io/roadmap/) for priorities and
+> [What's new](https://cynar.io/whats-new/) for recent changes.
 
 ## Current product contract
 
@@ -13,42 +15,33 @@ remain shared.
 The product currently spans:
 
 - local authoring and deterministic play through the browser;
-- a local **Scenario Home** for identity, current-run context, read-only topology, and actions;
+- a local **Scenario Home** with a Narrative Map, run history and actions to play, present and edit;
 - complete `.cynario` export/import as the permanent portability floor, with `.cynario.zip` as its
   asset-bearing transport bundle;
-- encrypted snapshot links and encrypted desktop live collaboration;
-- a federated Marketplace for signed static sources;
+- encrypted snapshot links, QR handoff and encrypted live co-editing with presence;
+- a Marketplace with built-in examples, configurable static sources, optional signature checks,
+  saved copies, forks and [fictional Scenario submissions for review](../CONTRIBUTING.md#marketplace-scenarios);
 - password-capability protected catalog-v3 sources with scalable encrypted Scenario, cover, and media delivery;
 - provider-neutral **Create with AI** with immediate Copy instructions, optional context selection,
   ordinary Import of one complete baseline, an app-assigned continuation target, and exact-target
   `.cynario-change` follow-ups through a separate local review/apply gate;
 - local-only **Prepare AI edit kit** actions for existing owned Scenarios (contents and exclusions:
   [AI Context Pack and Scenario-change boundary](./architecture.md#ai-context-pack-and-scenario-change-boundary));
-- a **Presenter** with a locked same-device participant window, a Slides adapter, read-only audience
-  viewing, manual **Live AI facilitation** copy, and local audit bundles/reports;
-- single-SCO **SCORM 1.2** export for delivery through an existing LMS;
-- privacy-minimized `.cynario-result` return and local facilitator review.
+- a **Presenter** with a locked participant window, private notes, host-controlled slide builds,
+  final-slide choices and manual **Live AI facilitation** copy. The read-only audience pilot supports
+  Slides and Decision views and does not backfill earlier views for late joiners;
+- local solo and presented run history, printable reports, JSON and CSV. Check the audience before
+  sharing: exports can include typed answers. Full presentation evidence bundles require separate
+  confirmation. Markdown reports are available under **Recover / audit**;
+- signed `.cynario-result` files without typed answers and local group review in `/results`;
+- authored PDFs including **Play on paper**, separate from saved-run reports;
+- single-SCO **SCORM 1.2** export for eligible Scenarios. External dependencies and missing or
+  oversized assets can prevent packaging. Validate the package in the intended LMS.
 
-Cynario is not an identity provider, DRM system, central content host, or LMS. Account-backed
-identity, assignments, cohorts, centralized result ingestion, reporting, audit, and server-enforced
-per-user/group authorization remain future optional-service boundaries.
-
-## What's shipped
-
-| Capability                                                                      | `main`  |
-| ------------------------------------------------------------------------------- | ------- |
-| Six Scene Modes, logic/runtime, file export/import                              | Shipped |
-| Local Scenario Home with Edit/Play, AI edit-kit, and AI-change handoffs         | Shipped |
-| Encrypted snapshot sharing and desktop live collaboration                       | Shipped |
-| Federated Marketplace, signed static sources, and Scenario-owned public covers  | Shipped |
-| Password-capability catalog-v3 Scenario/cover/media packages                    | Shipped |
-| OPFS-backed protected import and durable provenance                             | Shipped |
-| AI Context Pack, owned-Scenario edit kit, and four-operation change sets        | Shipped |
-| Portable result evidence and `/results` review workspace                        | Shipped |
-| Presenter, Slides adapter, audience viewing, AI facilitation copy, audit report | Shipped |
-| Single-SCO SCORM 1.2 export                                                     | Shipped |
-
-The roadmap Changelog records the commit for each shipped change.
+The full Builder is desktop-first and phone authoring remains experimental. Local creation and play
+require no account. Account-backed assignments, centralized reporting and server-enforced per-user
+access would require separate services. Public source checks and maintainer release checks cover
+[different work](./testing.md#browser-and-packaging-gates).
 
 ## Stable product contracts
 

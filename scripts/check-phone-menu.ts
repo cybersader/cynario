@@ -81,15 +81,47 @@ export async function checkPhoneMenu(browser: Browser, baseUrl: string) {
     await builder.scrollIntoViewIfNeeded();
     const bottom = await builder.boundingBox();
     assert.ok(bottom && bottom.y >= 0 && bottom.y + bottom.height <= 320);
-    await page.setViewportSize({ width: 900, height: 700 });
+    await page.setViewportSize({ width: 820, height: 900 });
+    assert.ok(await trigger.isVisible());
+    assert.ok(await page.locator('.phone-scrim').isVisible());
+    await page.keyboard.press('Escape');
+    await closed();
+    await open();
+    assert.ok((await builder.boundingBox())!.height >= 46);
+    await page.setViewportSize({ width: 1023, height: 900 });
+    assert.ok(await trigger.isVisible());
+    assert.ok(await builder.isVisible());
+    await page.setViewportSize({ width: 1024, height: 900 });
     await page.locator('#phone-menu:not([open])').waitFor({ state: 'attached' });
     assert.equal(await trigger.isVisible(), false);
-    assert.ok(
-      await page
-        .getByRole('navigation', { name: 'Site' })
-        .getByRole('link', { name: 'Docs' })
-        .isVisible()
-    );
+    assert.equal(await page.locator('.phone-scrim').isVisible(), false);
+    assert.ok(await sheet.getByRole('link', { name: 'Docs' }).isVisible());
+    for (const path of ['/marketplace', '/']) {
+      await page.goto(new URL(path, baseUrl).href);
+      await page.evaluate(() => document.fonts.ready);
+      const bar = page.locator('[data-site-header]');
+      for (const width of [1024, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        assert.equal(await sheet.getByRole('link').count(), 5);
+        const cta = await bar.getByRole('link', { name: 'Open builder' }).boundingBox();
+        assert.equal(cta?.height, 36);
+        const broken = await bar.getByRole('link').evaluateAll((links) =>
+          links
+            .filter((link) => {
+              const rect = link.getBoundingClientRect();
+              const range = document.createRange();
+              range.selectNodeContents(link.querySelector('span') ?? link);
+              return (
+                rect.left < 0 ||
+                rect.right > document.documentElement.clientWidth ||
+                range.getClientRects().length !== 1
+              );
+            })
+            .map((link) => link.textContent?.trim())
+        );
+        assert.deepEqual(broken, [], `${path}: wrapped or clipped desktop links at ${width}px`);
+      }
+    }
   } finally {
     await context.close();
   }

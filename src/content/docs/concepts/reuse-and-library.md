@@ -1,10 +1,13 @@
 ---
 title: 'Reuse: Logic Blocks & the Workspace Library'
-description: 'Build something once, use it everywhere. The three reusable nouns (Logic Block, Component, Blueprint), how they live as definitions in the Workspace Library, the inputs you fill in, the full action set (Make, Place, Override, Detach, Push, Swap, Find usages, Rename: never "Extract"), and what real-time collaboration means for a local-first builder.'
+description: 'The planned Workspace Library: how linked Logic Blocks, Components and Blueprints would let authors reuse rules and content across Scenes.'
 group: Concepts
 order: 5
 navLabel: Reuse & the Library
 ---
+
+> **Design preview:** Explorer marks the Library as **Coming later**. The definitions, linked
+> instances and Library actions below describe the proposed design. They are unavailable in the beta.
 
 You will build the same thing more than once. The same "if you skip the briefing, lose 5 points"
 rule. The same hotspot-and-feedback pattern. The same scored gate that picks an ending. Reuse is
@@ -181,32 +184,13 @@ If you find yourself rebuilding the same group of rules on Scene after Scene, th
 
 ## A note on real-time collaboration
 
-Cynario is **local-first** and shares peer-to-peer, so two authors editing the same Scenario at the
-same time is something the model has to handle, and reuse makes it _easier_, not harder.
+Live co-editing is available in the beta. A collaborator's presence is temporary and separate
+from the edits saved in the Scenario. Each author has their own undo history. Only Scene title
+undo and redo sync across participants; undoing other changes locally can leave copies out of sync.
+See [live collaboration](/docs/sharing#live-collaboration).
 
-- **One shared definition is safer to co-edit than many copies.** When a Logic Block lives once in
-  the Library and is placed as linked instances, two people editing it converge on the _same_ unit.
-  Copy-pasted logic, by contrast, drifts apart and there's nothing to reconcile to. "Never copy on
-  place" is both the clearer mental model and the one that survives two people typing at once.
-
-- **Stable names under the hood.** Every Scene, rule, effect, and Library definition+instance carries
-  a stable internal identity, so when two authors' edits come together, the builder always knows
-  _which_ rule or unit each change refers to. (You never see this; it's the plumbing that makes
-  co-editing and undo behave.)
-
-- **Your edits, your undo.** Undo is **per-author**: pressing undo rolls back _your_ last change,
-  never your collaborator's. One shared undo stack would mean one person could undo another's work;
-  Cynario doesn't do that.
-
-- **Presence is separate and momentary.** Live cursors, "who's here," and the highlight showing
-  which rule a teammate is focused on are **presence**: they're shown live but never saved into the
-  Scenario. The Scenario itself (Scenes, rules, the Library) is what's kept and merged; presence is
-  the moment-to-moment overlay on top. This is the same persisted-vs-momentary split you already
-  know from the truth model: facts in **Memory** are kept; what's shown right now is rebuilt and
-  leaves no mark.
-
-You'll see plain words for all of this: "everyone's editing live," "your cursor," "who's here,"
-"this is a shared Component." The machinery underneath stays underneath.
+The Library design would give co-authors a single definition to maintain instead of having to
+update each copy of a rule independently.
 
 ---
 

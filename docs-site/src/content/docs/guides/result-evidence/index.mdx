@@ -23,10 +23,17 @@ import VerifyBlock from '../../../../components/VerifyBlock.astro';
 
 </WhatYouNeed>
 
-Cynario's first result-return flow is deliberately file-based. One completed run creates one
-`.cynario-result` using the `cynario-result/1` contract; a facilitator opens several files together
-in a temporary local workspace. There is no account roster, result inbox, upload, or central
-database in this tier.
+When **Run history** is enabled, the first choice starts a local record of a solo run.
+To hand in a summary when result sharing is available, open
+**Save results** and choose **Download result file**. A facilitator can open several `.cynario-result`
+files together in a temporary local workspace. There is no hosted inbox or gradebook.
+
+<Aside type="caution" title="Your own copy can include answers">
+  For a recorded solo run, **Download a copy** offers a readable report (PDF), Run data (JSON) and Spreadsheet (CSV).
+  All three can include typed answers. The signed `.cynario-result` summary omits captured answers. Check which
+  file you are sending. The [run export guide](/cynario/active/current-focus/#what-leaves-the-device-and-when)
+  explains which presentation exports follow the audience setting.
+</Aside>
 
 The **PlayLog** remains the player-owned local runtime source of truth used to reconstruct state.
 A result file is a separate privacy-minimized completion summary derived from that run. It is not a
@@ -46,10 +53,9 @@ serialized PlayLog and cannot reconstruct private captured input or final runtim
 </Steps>
 
 <Aside type="note" title="File transport today">
-  **Save results** describes the participant's intent. The implemented transport is **Download
-  result file** followed by a handoff through the participant's chosen channel. **Send to
-  facilitator** is reserved for a future configured destination; Cynario does not imply that a
-  download was already delivered.
+  **Save results** opens the options. **Download result file** creates a local file. The facilitator
+  receives it only when you share it. The file can reveal your route, outcome and score even if you
+  leave the participant label blank.
 </Aside>
 
 ### What the file contains

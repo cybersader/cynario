@@ -131,7 +131,7 @@ core; ordinary creation and play do not require a central plaintext Scenario ser
 | **Graph UI**      | Svelte Flow + Narrative Map                                                 | Visual authoring and routed graph layout                     |
 | **Language**      | TypeScript                                                                  | Shared schema and runtime types                              |
 | **Styling**       | Tailwind CSS                                                                | App-owned tokens and components                              |
-| **Markup**        | CommonMark pipeline; Legacy default, Markdoc/remark engines behind one seam | Constrained source, sanitized at the render sink             |
+| **Markup**        | Markdoc by default, with Legacy and remark available through Settings → Lab | Constrained source, sanitized at the render sink             |
 | **Logic**         | Allow-listed expression/runtime modules                                     | Bounded evaluation without `eval`                            |
 | **Collaboration** | Trystero/WebRTC, optional Yjs and encrypted relay                           | Optional live desktop collaboration                          |
 | **Cryptography**  | Web Crypto + Ed25519                                                        | Authenticated encryption, derivation, hashes, and signatures |
@@ -221,7 +221,9 @@ sink-level security rules regardless of transport.
 ## URL structure
 
 ```
-/                    - Home and scenario library
+/                    - Home
+/scenarios           - My scenarios
+/marketplace         - Browse examples and submit a Scenario for review
 /builder             - Builder surface (visual graph editor)
 /player              - Player surface (played experience)
 ```

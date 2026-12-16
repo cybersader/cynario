@@ -1,6 +1,6 @@
 ---
 title: Authoring Modes
-description: The shipped authoring Modes (Decision, Slides, Quiz, Video, Image) shown in practice, with the workspace and player render for each.
+description: How the six Scene Modes work, with examples of Decision, Slides, Quiz, Video, Image and Custom.
 sidebar:
   order: 6
 ---
@@ -13,10 +13,9 @@ decides _what the workspace foregrounds_, _what it pre-wires_, and _which render
 pipeline the Scene plays through_. It is a projection over the substrate, never a
 new kind of Scene ([architecture →](../mode-render-pipeline/)).
 
-Five Modes ship (**Decision, Slides, Quiz, Video, Image**) plus **Custom**,
-the always-reachable as-code floor. This page shows each one _in practice_: what
-it is for, what its workspace foregrounds, and, for the first four, a screenshot pair
-(the authoring workspace and the player render of the same Scene).
+There are six Scene Modes. Five offer guided editing (**Decision, Slides, Quiz, Video, Image**);
+**Custom** exposes the full source. This page shows what each one is for. The first four include
+a screenshot pair showing the editor and Player for the same Scene.
 
 <Aside type="tip" title="Quiz is Decision plus grading">
   **Quiz = Decision + grading semantics.** Marks (correct / wrong) and a score add are pre-wired;
@@ -31,7 +30,7 @@ it is for, what its workspace foregrounds, and, for the first four, a screenshot
 | **For**                   | Branch on a choice                | Present a stepped deck            | Ask, then grade the answer                     | Click regions on a video to branch     | Click regions on a still image to branch |
 | **Workspace foregrounds** | Prompt + its choices (Paths lens) | The deck, split by `---`          | Prompt + choices with **mark correct / wrong** | The video stage + the **Regions** lens | The image stage + the **Regions** lens   |
 | **Renders through**       | `default` pipeline                | `slides` pipeline (SlidesNG deck) | `default` pipeline                             | `video` pipeline                       | `image` pipeline                         |
-| **Choices are placed as** | Buttons                           | (deck advances via _Continue_)    | Buttons: **identical to Decision**            | `area` hotspots drawn on the stage     | Hotspot buttons drawn on the image       |
+| **Choices are placed as** | Buttons                           | Buttons after the final step    | Buttons: **identical to Decision**            | `area` hotspots drawn on the stage     | Hotspot buttons drawn on the image       |
 | **Pre-wires**             | Nothing                           | Nothing                           | A mark per choice + a score add                | Timed, clickable regions               | Clickable regions (no timeline)          |
 | **Lens rail**             | Paths, Rules, Reads             | Paths, Rules, Reads             | Paths, Rules, Reads                          | Paths, Rules, Reads, **Regions**    | Paths, Rules, Reads, **Regions**      |
 | **Opens on lens**         | Paths                             | Rules                             | Paths                                          | Regions                                | Regions                                  |
@@ -88,12 +87,10 @@ non-Custom Mode is a variation on it.
 
 ## Slides
 
-**A stepped deck over the same Scene.** One markup source is split into slides by
-`---` separators and rendered through the **slides** pipeline (the SlidesNG deck).
-Slides is the only Mode that targets a _different rendering_ of the Scene; every
-other Mode shares the default render. The deck advances with a single _Continue_
-affordance. It is a way of _showing_ the same Scene source, not a separate
-document type.
+**A stepped deck over the same Scene.** The **slides** pipeline splits one source into
+slides at `---` separators. Navigation moves through build steps and slides. After the final step,
+the deck can offer a single Continue button or several branching choices. The author wires each
+button to a path for the whole Scene.
 
 ![Slides Mode: authoring workspace: the deck source split by `---`, with the live deck preview](../../../assets/modes/slides-authoring.png)
 

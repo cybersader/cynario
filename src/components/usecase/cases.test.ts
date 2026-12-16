@@ -387,8 +387,15 @@ describe('generated routes and shared public projections', () => {
 
     expect(home).not.toContain('remixCards');
     expect(home).not.toContain('Remixing is one click');
-    expect(home.match(/href="\/marketplace"/g)).toHaveLength(1);
-    expect(home).toContain('Browse marketplace');
+    const marketplaceLinks = home.match(/<a\s[^>]*href="\/marketplace"[^>]*>[\s\S]*?<\/a>/g) ?? [];
+    expect(marketplaceLinks).toHaveLength(2);
+    expect(marketplaceLinks[0]).toContain('data-home-hero-action="marketplace"');
+    expect(marketplaceLinks[0]).toContain('Browse marketplace');
+    const involvement = home
+      .split('aria-labelledby="involvement-heading"')[1]
+      ?.split('</section>')[0];
+    expect(involvement).toContain(marketplaceLinks[1]);
+    expect(marketplaceLinks[1]).toContain('>Marketplace</a>');
     expect(hub).not.toContain('Browse examples');
     expect(detail).not.toContain('href="/marketplace"');
   });

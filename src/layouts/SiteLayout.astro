@@ -89,7 +89,7 @@ const footerCols = [
           isHome ? 'box-content max-w-6xl px-[18px] sm:px-6 lg:px-12' : 'max-w-7xl px-5',
         ]}
       >
-        <div class="flex items-center gap-2.5">
+        <div class="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
           <a
             href="/"
             class:list={[
@@ -104,12 +104,12 @@ const footerCols = [
         </div>
         <div class="flex items-center gap-1">
           <!-- desktop links -->
-          <nav class="hidden items-center gap-1 md:flex" aria-label="Site">
+          <nav class="hidden items-center gap-1 lg:flex" aria-label="Site">
             {
               navLinks.map((l) => (
                 <a
                   href={l.href}
-                  class={`flex min-h-11 items-center rounded-md py-1.5 text-sm transition-colors ${isHome ? 'px-2.5 font-medium' : 'px-3'} ${
+                  class={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md py-1.5 text-sm transition-colors ${isHome ? 'px-2.5 font-medium' : 'px-3'} ${
                     active === l.key
                       ? 'text-fg bg-surface-2'
                       : 'text-fg-muted hover:text-fg hover:bg-surface-2'
@@ -120,20 +120,20 @@ const footerCols = [
               ))
             }
           </nav>
-          <div class="hidden md:block"><ThemeToggle client:load /></div>
+          <div class="hidden lg:block"><ThemeToggle client:load /></div>
           <a
             href="/builder"
             class:list={[
-              'ml-1 hidden min-h-11 items-center px-3.5 text-sm font-semibold transition-colors',
+              'ml-1 hidden h-9 shrink-0 items-center whitespace-nowrap px-3.5 text-sm font-semibold transition-colors lg:inline-flex',
               isHome
-                ? 'rounded hover:text-accent-strong lg:inline-flex'
-                : 'rounded-lg bg-accent text-accent-fg hover:bg-accent-strong md:inline-flex',
+                ? 'rounded hover:text-accent-strong'
+                : 'rounded-lg bg-accent text-accent-fg hover:bg-accent-strong',
             ]}
           >
             Open builder
           </a>
           <!-- mobile menu -->
-          <details id="phone-menu" class="group md:hidden">
+          <details id="phone-menu" class="group lg:hidden">
             <summary
               class="ml-0.5 grid h-11 w-11 cursor-pointer list-none place-items-center rounded-md bg-transparent text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden"
               aria-controls="phone-navigation"
@@ -331,7 +331,7 @@ const footerCols = [
     box-shadow: 0 18px 36px rgb(var(--scrim-ink) / 0.16);
   }
 
-  @media (width < 768px) {
+  @media (width < 1024px) {
     .site-header:has(#phone-menu[open]) {
       background: rgb(var(--surface));
       border-color: rgb(var(--border));

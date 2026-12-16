@@ -114,8 +114,9 @@ The current flow:
    before connecting. A ready participant sends the current Scenario through
    the normal validation gate; after it is saved locally, Builder opens and
    their avatar appears.
-4. **Edit together.** Graph operations sync in both directions, and deployments
-   may enable Yjs-backed prose convergence for concurrent text edits.
+4. **Edit together.** Graph operations sync in both directions. Each participant has a separate
+   Undo history. Only Scene title changes support synchronized graph Undo and Redo. Deployments
+   can separately enable Yjs for concurrent prose edits.
 
 </Steps>
 
@@ -228,10 +229,9 @@ Capability links and live sessions make the same content-confidentiality promise
 - [The deployment map](/cynario/guides/self-hosting/deployment-map/): choose among direct WebRTC,
   the room relay, a self-hosted signaling tracker, and TURN without deploying all of them.
 
-<Aside type="caution" title="No-overclaim rule">
-  Status pills on this page mean exactly what they say: **shipped** = running in the app today,
-  **next** = designed but not yet shipped. If a claim here ever drifts from what's actually in the
-  app, [the roadmap](/cynario/roadmap/) is the source of truth.
+<Aside type="note" title="How to read the status labels">
+  **Shipped** means available in the app. **Next** marks an unshipped design and does not promise
+  a release date. The [public roadmap](https://cynar.io/roadmap/) sets the priority order.
 </Aside>
 
 ## Sending a protected participant link

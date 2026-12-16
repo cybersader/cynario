@@ -1,6 +1,6 @@
 ---
 title: Self-hosting
-description: Publish Cynario as static files or one app container, keep the source repository private if you choose, and add optional services only for a specific need.
+description: Build Cynario from public source, serve static files or run one app container, and configure optional services.
 group: Guides
 order: 6
 navLabel: Self-hosting
@@ -19,10 +19,9 @@ backend, account database, or result service.
   room relay, signaling tracker, or TURN server only for a collaboration/network requirement you can
   name.
 
-A public website does **not** require a public source repository. A deployment platform can read a
-private repository through scoped provider access and expose only the built site or container.
-Changing repository visibility is a separate disclosure decision that requires current-tree and full
-Git-history review.
+Cynario's [source code](https://github.com/cybersader/cynario) is public. You can deploy your own
+build from a private repository. Give the deployment platform access only to what it needs and
+publish only the built site or container.
 
 ## Build or run it locally
 
@@ -37,7 +36,9 @@ bun run build    # production build → dist/
 bun run preview  # preview the production build
 ```
 
-Or run the default app container:
+Or build the app container from the same checkout. If you use a prebuilt image instead, verify its
+published tag and digest separately. The version on cynar.io does not establish which container
+images are available.
 
 ```bash
 docker compose up -d --build
@@ -75,7 +76,9 @@ Public Marketplace sources and protected packages are static files, not applicat
 can share the app origin or live on another correctly configured static origin. The
 [Protected sharing routes](/docs/protected-sharing) guide compares same-origin and separate storage,
 organization-managed discovery, and corporate-gated reachability. Portable result review remains
-file-based; there is no central result-ingestion container.
+file-based; there is no central result-ingestion container. The built-in examples work without a
+remote official catalog. The remote official source is off by default. You can enable it or pin
+sources for your deployment.
 
 ## Telemetry, diagnostics, and feedback (off by default)
 
@@ -119,7 +122,9 @@ Background `trackUsage` requires local opt-in and respects Global Privacy Contro
 Explicit Send feedback, Send diagnostics and rating submissions authorize only that action;
 they work when configured without background opt-in, including under GPC. Micro prompts
 appear only with `feedback.microPrompts: true`, background opt-in and no GPC; they remember
-per-surface dismissal and a seven-day cooldown. Copy report needs no provider or network.
+per-surface dismissal and a seven-day cooldown. **Copy report** needs no provider or network.
+It does not deliver a message. **Send via Feedback** for Marketplace review uses your configured
+feedback destination, which may be internal to your organization.
 
 Endpoint configuration does not itself grant permission to send a diagnostic report.
 The dialog previews the exact JSON: app version, build commit, route template, browser/OS family,
@@ -133,9 +138,11 @@ The operator owns endpoint access, retention and privacy notices. Your hosting C
 only the endpoints you intend to use; a same-origin intake can forward to your service without
 opening the browser policy broadly. Configuring telemetry does not change security headers for you.
 
-Learner completion and score reporting stays separate: use **SCORM 1.2 export** for an LMS or
-portable **`.cynario-result` files** for file-based review. Telemetry is not a learner record store.
-See [Privacy](/privacy) for the public data boundary.
+Learner completion and score reporting are separate from telemetry. Use portable
+**`.cynario-result` files** for [file-based review](/docs/player#choose-what-to-share-after-a-run)
+or **SCORM 1.2 export** for eligible Scenarios. The export check can block unsupported external
+dependencies and missing or oversized media. Test the package in your learning platform before
+assigning it. See [Privacy](/privacy) for the public data boundary.
 
 ## Verify the real deployment
 
@@ -149,6 +156,5 @@ Do not stop at a green hosting dashboard. Against the final trusted HTTPS origin
 - no configuration, password, private key, or unrelated service was exposed.
 
 See [Security & trust](/security) for the runtime boundary and [Architecture](/docs/architecture/overview)
-for the static-app model. The repository's Starlight operator guides contain the full production,
-Docker, deployment-map, content-distribution, relay, TURN, and SSO recipes; automatic public Pages
-publication is currently paused.
+for the static-app model. The [operator guides in the repository](https://github.com/cybersader/cynario/tree/main/docs-site/src/content/docs/guides)
+cover production deployment, Docker, content distribution, relay, TURN and SSO setup.
