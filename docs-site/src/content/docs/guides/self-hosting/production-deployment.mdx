@@ -1,6 +1,6 @@
 ---
 title: Launch Cynario on your website
-description: Publish Cynario from a private repository as a static site or one app container, add optional services only when needed, and verify the real public origin.
+description: Publish a reviewed Cynario build as a static site or one app container, add optional services only when needed, and verify the public origin.
 sidebar:
   label: Production deployment
   order: 1.5
@@ -48,9 +48,9 @@ import VerifyBlock from '../../../../components/VerifyBlock.astro';
   a separate checklist below.
 </Aside>
 
-Cynario is actively developed alpha software. Pin the exact commit you reviewed, keep the old route or
-artifact available until the replacement passes verification, and do not treat a green deployment
-status as proof that the public origin works.
+Cynario is in public beta. The website version does not establish which container tags are available.
+Pin the exact commit or image digest you reviewed, keep the old route or artifact until the replacement
+passes verification, and check the public origin even after a successful deployment.
 
 ## Choose a delivery route
 
@@ -129,17 +129,16 @@ headers at the final origin rather than assuming the file was applied.
 
 ### Maintainer CI uploads to an existing Pages project
 
-The maintainers' separate CI includes an **opt-in, initially disabled** production-upload path. It is
-not a generic deployment service: the repository identity, existing Pages target, canonical domain,
-and production branch are constrained in the workflow and deployment helper. The public snapshot does not include those tools.
-Self-hosters need their own deployment workflow.
+The public [App checks workflow](https://github.com/cybersader/cynario/actions/workflows/public-ci.yml)
+installs dependencies, runs lint and unit tests, and builds the app. It does not deploy the website.
+Maintainers use separate release automation restricted to the production repository, branch, Pages
+project and domain. Self-hosters need their own deployment workflow.
 
-On a private-source `main` push, the successful production-CSP browser gate captures the root `dist/`
-that it just built and tested. The ordinary build retains its public-SEO checks. Core schema, unit,
-documentation-build/publication checks, the sensitive-content scan immediately after checkout, and
-**all 22 browser gates** still have to pass through the aggregate `test` job. The independent sensitive
-content workflow remains unchanged. A PR, fork, skipped/failed gate, or unset enable switch cannot
-reach deployment credentials.
+The checks depend on the change. A full pull request run includes the browser matrix. For an eligible
+production `main` push, the production-CSP browser check captures the root `dist/` it built and tested.
+The release requires successful core and browser checks for that run. A docs-only run produces no
+deployment artifact. A pull request, fork, failed required check or unset enable switch cannot reach
+deployment credentials.
 
 The artifact name includes the full commit SHA, run ID, and run attempt. The deployment job downloads
 that exact artifact from its own run, not another run or an earlier rerun attempt. It compares the

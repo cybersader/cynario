@@ -106,13 +106,13 @@ The log is the source of truth. Memory reflects the facts accumulated during the
 
 ## Reuse a rule in another Scene
 
-If several decisions award points in the same way, make the scoring rule a **Logic Block** in the **Workspace Library** in Explorer. Place it in each Scene and fill in its inputs: one decision could award five points, another ten. Both placements link to the same definition.
+In the beta, set up the scoring rule in each Scene that needs it. Explorer marks the **Workspace Library** as **Coming later**.
 
-The Library can also hold a **Component**, such as a debrief note with its own reveal rule, or a **Blueprint**, a preset you fill in to build something like a scored decision. Grouping items on the canvas only organizes their appearance. To reuse them, make a Library definition.
+The planned Library would let several Scenes use one **Logic Block**. Each Scene could supply different inputs: one decision might award five points, another ten.
 
 <details class="model-detail"><summary>How do linked placements change?</summary>
 
-Edit the definition to update its linked instances. Override an input for one placement, or detach it to edit independently. The Library also lets you find usages, swap definitions and push a local change back to the definition. See [reuse and the Workspace Library](/docs/concepts/reuse-and-library).
+In this design, editing a definition would update all linked instances. You could override an input for one placement or detach it to edit independently. See [reuse and the Workspace Library](/docs/concepts/reuse-and-library).
 
 </details>
 

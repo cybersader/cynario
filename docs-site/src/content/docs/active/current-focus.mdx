@@ -1,179 +1,184 @@
 ---
 title: Current Focus
-description: The shipped Presenter, Audience, and facilitation workflow and Cynario's public-alpha facilitation boundary
+description: What the Cynario public beta supports in Presenter, Audience, run review and export, and what still needs testing.
 sidebar:
   order: 1
 ---
 
-> **Release snapshot:** September 28, 2026: `main` at merge `b1f05b5` (PR #30). Presenter Slice 4 shipped through PR #17 at merge `27df593` on September 1; PRs #19 to #30 since then added Slides stabilization, Player presentation controls and Preview zoom, run-aware facilitation, the Audience display, participant recovery, a readable audit report, and self-hosted CI. Per-merge verification evidence lives in the project changelog, not on this page.
+> **Release snapshot: December 16, 2026.** Cynario `0.9.0-beta.1` is in public beta. The [public roadmap](https://cynar.io/roadmap/) sets the priority order. [What's new](https://cynar.io/whats-new/) lists recent changes.
 
-Cynario is a local-first branching Scenario engine for training, presentations, games, walkthroughs,
-and facilitated exercises. The core application remains usable as static files without an account,
-database, or application server.
+Cynario is a modern choose-your-own-adventure engine. Build a training exercise, presentation,
+walkthrough or game in your browser. You can author and play locally without a Cynario account.
+Drafts and run history belong to this browser profile. Export a copy before clearing site data.
 
-## Presenter Slice 3
+## Choose how to run a Scenario
 
-Presenter Slice 3 adds a same-device facilitation workflow without creating a second gameplay runtime.
+| Action | Use it when |
+| --- | --- |
+| **Play** | One person should make choices and enter answers in the Player. |
+| **Present** | A facilitator should drive a separate participant window on the same device. |
+| **Start sharing** in Presenter | A trusted group should follow a supported view on other devices. |
 
-| Action      | Use it when                                                                      |
-| ----------- | -------------------------------------------------------------------------------- |
-| **Play**    | One person should play normally in the current window.                           |
-| **Present** | A facilitator should control one separate participant window from Scenario Home. |
-
-**Present** is available on an owned Scenario Home. It does not replace Play, add a chooser, or appear
-on ordinary library or Marketplace cards.
+Open a Scenario you own in **My scenarios** to find **Present**. If the exercise needs people to
+submit their own answers, give them a playable copy instead of the Audience link.
 
 ### What opens
 
-One explicit Start or Reopen action opens or reuses a participant window named
-`cynario-participant`. The presenter shell remains mounted and shows:
+Start or reopen the presentation to open the participant Player. Put that window on the shared
+screen. Keep Presenter on your screen for private notes, the World reference, the elapsed timer,
+confirmed events and the controls for the current Scene.
 
-- participant connection and window status;
-- the latest participant-confirmed surface;
-- explicit Decision choices, Continue, and Back only when available;
-- read-only Presenter notes and separate Perspective context;
-- a start-paused elapsed timer with Start, Pause, and Reset;
-- a compact read-only trail of confirmed presentation events.
-
-The participant window uses the normal Player, but local choices, inputs, inline actions, media
-hotspots/playback, Slides interaction, Continue, Back, Restart, and Play Again are locked. Only the
-participant owns gameplay state and presentation recording. The presenter sends narrow intents and
-changes its visible state only after participant confirmation.
+The participant Player runs the Scenario and records the presentation. Local gameplay controls in
+that window are locked. Choose an available Decision button, Continue or Back from Presenter. The
+console updates after the participant window confirms the change. Separating the windows helps keep
+spoilers off the shared screen. Someone with access to the Scenario or browser storage can still
+inspect the content.
 
 ### Popup and recovery behavior
 
-Browsers may block `window.open()` or choose a tab instead of a separate window. Cynario cannot
-promise focus, monitor placement, fullscreen, or window type.
+The browser may open a tab instead of a window. If it blocks the participant, allow popups and choose
+**Retry**, or use **Open participant manually** when available. Reopen the existing presentation to
+continue the same run. **Start new presentation** asks for confirmation and leaves earlier recorded
+runs on the device. If the saved records are incomplete, use Recovery to inspect what survived.
 
-If opening is blocked, the presenter stays mounted and offers **Retry opening participant window** plus
-a manual-open fallback. The same named window is reused when possible. Presenter reload, participant
-reload, participant close/reopen, exact-run reopen, and deliberate **Start new presentation** preserve
-the documented run boundaries.
+## Present a slide deck
 
-## Presenter Slice 4
+- **Next** and **Previous** reveal or hide authored build steps before moving between slides. The
+  participant window confirms the current horizontal slide, vertical subslide and step.
+- **Slide grid** and **Slide list** let the facilitator jump to an authored slide in this deck.
+  The grid uses scriptless thumbnails without active media. The current and next previews and private
+  speaker notes reflect the selected part of the deck.
+- On the **last step of the final slide**, the presenter can choose among multiple button exits when
+  the author supplied them. Advancing the deck does not make a branching decision. A visible
+  non-button Output makes the Slides controls unavailable.
 
-Slides is the first shipped Mode-specific Presenter adapter. The participant owns exact horizontal/vertical
-position, durable Mode state, target rendering, and one factual `slide.shown` event per confirmed target.
-The Presenter offers:
+The Presenter cannot jump to an arbitrary Scene, fill in participant inputs, or control Image and
+Video interactions. Try the [Slides walkthrough](/cynario/guides/modes/slides/) before running a deck.
 
-- confirmed **Previous slide** and **Next slide** controls;
-- an authored **Slide grid** and **Slide list** covering every horizontal and vertical surface;
-- direct selection of any valid authored coordinate, with Current moving only after participant confirmation;
-- bounded scriptless media-free thumbnails, resolved current/next semantic previews, and private current-subslide notes;
-- one eligible final-surface exit, while multiple exits remain explicitly unavailable.
+### Audience display
 
-Authored source defines topology once. Runtime bindings cannot add, remove, renumber, or retarget slides;
-legacy/remark conditionals may span authored boundaries only while output remains bucketed into the fixed
-surfaces. The participant still owns the only gameplay runtime, PlayLog, Mode-state writer, and
-Presentation Event Log recorder.
+**Audience** is a read-only pilot for trusted groups of up to 24 viewers. Share the `/audience` link
+to send the current supported Slides or Decision view, encrypted end to end. The invitation stays in
+the URL fragment. Peers and connection services may see connection metadata. Viewers cannot vote, submit answers
+or control the run. They do not receive the full Scenario, private notes or presentation log.
 
-### Current boundary
+Viewers can look back at recent views received live on **that device**. A late joiner sees the
+current view without the earlier path. Anyone with the link can reshare it. **Stop sharing** ends
+the link and **Replace link** requires everyone to rejoin. Neither can recall a copy someone kept.
 
-The Presenter and its participant window are same-origin and same-device. Window separation reduces
-accidental spoilers; it is not a confidentiality boundary for someone who can inspect the Scenario or
-browser storage. Remote viewers can watch through the view-only Audience display (see below), but they
-cannot choose or submit anything.
+### Phones and accessibility
 
-The current release does not include:
+Player and Presenter support narrow screens. The Player puts slide controls at the bottom on phones;
+run exports open in a sheet. Try the popup and tab behavior on your presentation device before a
+session. Physical phone and screen-reader validation remains open. The full Builder is desktop-first;
+Lite editing on phones is experimental.
 
-- remote participant voting or participant choices;
-- presenter-submitted participant input;
-- arbitrary Scene picking or a generic **Up next** prediction;
-- Image/Video Presenter adapters, fragment stepping, or participant media commands;
-- any built-in AI provider call, or live notes editing;
-- structured world, fact, relationship, or branching-timeline modeling (the World reference shows
-  authored perspective and guidance only).
+## Review a run
 
-## Since Presenter Slice 4
+Choose **Review this run** or open **Run history** on the Scenario to revisit a recorded solo or
+presented run. The timeline shows recorded visits. A missing record or a changed Scenario can leave
+an earlier view unavailable. A report is a reconstruction, not a screen recording.
 
-Merged to `main` between September 2 and September 28, 2026:
-
-- **Slides stabilization (PR #19, #20).** Player and Presenter Slides playback was stabilized and visible
-  progress percentages were removed.
-- **Player presentation and Preview zoom (PR #21).** Decision presentation defaults with per-Scene overrides,
-  a local Display width/density control in the Player, and stepped Preview zoom with **Fit** in the Scene editor.
-- **Run-aware facilitation (PR #23, #24, #25).** An **AI facilitation** panel in the Presenter prepares a
-  bounded context package for the selected facilitated run and a **World reference** shows the Scenario's
-  perspective and facilitation guidance. The public flagship tabletop Scenario and its briefing updates
-  were published to the Marketplace.
-- **Audience display (PR #26).** The facilitator can start sharing a view-only participant link that opens
-  `/audience`. The link's invite lives in the URL fragment; the displayed view is end-to-end encrypted
-  (AES-GCM) and carried over the same peer transport as collaboration, with a cap of 24 viewers. **Stop
-  sharing** ends the link and **Replace link** requires everyone to rejoin. The Presenter also gained
-  explicit copy actions for the facilitator Scenario context and individual sections. PR #26 merged as an
-  emergency release with hosted verification incomplete.
-- **Participant recovery (PR #27).** Participant recovery and copy checks were repaired, and a local
-  **Recover / audit** page (`/scenarios/recovery`) reads surviving presentation records without reopening
-  the Player or changing the saved presentation, and can download them as a JSON evidence bundle.
-- **Readable audit report (PR #28).** The Recover page adds a printable report and Markdown download. The
-  default observer-safe view includes only what participants were shown, rebuilt through the participant
-  renderer and withholding anything it cannot reproduce faithfully; the full facilitator view requires a
-  protected-content confirmation. The report cites the JSON bundle's filename, SHA-256, and capture time.
-- **Self-hosted CI (PR #29)** and a Markdoc fix that withholds bodies which would otherwise print gated text
-  literally **(PR #30)**.
+- **Solo play:** if local history is enabled, recording starts with your first choice. For a recorded
+  solo run, **Download a copy** opens report and data options. When available, **Save results**
+  opens a separate hand-in option. Choose **Download result file**
+  to create a signed `.cynario-result` that omits captured answers but can reveal your route, outcome
+  and score. Send it yourself through an agreed channel.
+- **Group results:** in **My scenarios**, open **Review result files** to compare returned files
+  locally. A device signature checks for changes to a file; it cannot establish who played. Download
+  the group CSV before leaving the temporary workspace. There is no hosted gradebook.
+- **Presented runs:** review starts in **Observer-safe**. This view withholds private facilitator
+  material and content it cannot establish was shown. **Full facilitator** requires confirmation and
+  may disclose private notes, answers and variables.
 
 ### What leaves the device, and when
 
-Cynario never sends presentation history to a provider or over the network on its own. It leaves the
-browser only through four explicit facilitator actions, each a separate user action with its own
-disclosure and confirmation (the canonical list is the **Explicit egress paths** table in the repository's
-`docs/presentation-event-log.md`):
+Opening a saved run does not send its history to other people. Check the audience and contents before
+you print, download, copy or paste. A clipboard manager, synced device, backup or recipient may keep
+another copy.
 
-- **AI facilitation context.** Presenter **Live AI facilitation**: prepare locally, review the exact
-  transfer disclosure, tick the consent box, then **Copy context**. The `cynario-facilitation-run-context/1`
-  payload carries resolved authored variables/setup, the retained PlayLog with selected choices and
-  submitted inputs, recorded capture/random/timer values, computed values, and the **full durable shown
-  history**. The disclosure records `providerAccess: none` and `network: none`; returned advice is optional
-  and stays presenter-only.
-- **Presenter section copy.** Presenter **Copy Confirmed Events**: prepare locally, review the disclosure,
-  confirm, then copy. It carries every available durable, validated shown event of the current run, with
-  incomplete history labelled.
-- **Audit bundle download.** Scenario Home **Recover / audit**: **Prepare audit bundle**, review scope, then
-  **Download audit bundle** (`cynario-presentation-audit/1` plaintext JSON).
-- **Readable audit report.** On the same recovery page, choose an audience, then open the printable report
-  or **Download report (.md)**. The full facilitator report is protected content and requires
-  confirmation.
-
-Nothing is transferred when a dialog opens or a payload is prepared. Clipboard history, synced devices,
-backups, and recipients may retain what was copied or downloaded. The audience display is not an egress
-path for history: remote viewers receive only the current confirmed view, never event history. Viewers may look back, in
-memory, at views already delivered to that device until the session ends.
-
-## Verification boundary
-
-The Presenter Slice 4 release retains local proof for the production build and CSP/COOP headers, real
-two-window Presenter browser gates at desktop and phone sizes, complete unit/component tests, affected
-Scenario Home and Player regressions, Image/Video/browser smoke, and the mobile matrix. The hosted PR #17
-core, sensitive-content guard, complete browser matrix, and final sentinel pass.
-
-The Starlight diagnostics/build, publication, diagram, formatting, sensitive-content, and
-privacy/security/final-diff gates pass. Presenter Slice 4 merged at `27df593`; Cloudflare Pages deployment
-`02a2f15d-df66-4a11-9153-988c0bed9631` passed for that exact merge. Production verification confirms all
-seven core routes, strict security headers, immutable/custom-domain Presenter byte parity, desktop smoke,
-and the canonical-route-aware Presenter two-window flow on `https://cynar.io`.
-
-## Shipped foundation context
-
-Cynario remains a modern choose-your-own-adventure engine with a broader product boundary than any one
-workplace or tabletop use case.
-
-- **Governance Slice 1** shipped recognition-only source/revision metadata and stable managed-source IDs.
-- **Governance Slice 2** shipped signed informational source-lifecycle statements without remote deletion or automatic replacement of saved copies.
-- The complete Foundation Wave shipped **Foundation A** deployment truth, **Foundation B** remembered protected-source recovery, and **Foundation C** publisher signing and transformation safety.
-- **Governance Slice 3A** shipped the compatibility floor for exact plain-import revision lineage and deterministic saved-copy selection.
-- **Governance Slice 3B** shipped exact revision recognition with an explicit option to preserve the existing saved copy and save another local revision.
-
-The next step is real public-alpha use: run facilitated sessions with the shipped Presenter,
-Audience display, and provider-neutral facilitation workflow, and capture generalized product feedback.
-Image and Video Presenter adapters are not built.
+- **Run exports:** the printable PDF report, **Run data** (JSON) and **Spreadsheet** (CSV) follow
+  the selected audience. **JSON and CSV can include typed answers** in a participant record or Full
+  facilitator export. Your solo PDF can also include answers. Observer-safe exports exclude saved
+  answers, variables and notes. Check the warning before sharing. Cynario makes these files locally.
+- **Evidence bundle:** for a presentation, this is the raw record with checksums. It always includes
+  recorded notes and answers regardless of the report audience and asks for confirmation first.
+- **Recovery:** `/scenarios/recovery` reads surviving presentation records without reopening the
+  Player. Use **Prepare audit bundle**, review the scope and choose **Download audit bundle** for
+  plaintext JSON. For a readable report, select the audience and print it or choose **Download report
+  (.md)**. Markdown is a Recovery option, separate from the ordinary review exports.
+- **Presenter section copy:** **Copy Confirmed Events** includes all available validated events from
+  this run, with incomplete history labelled. Review the disclosure and confirm before copying.
+- **Live AI facilitation:** read **What gets shared**, acknowledge it, then choose **Prepare & copy**.
+  Base context includes the authored Scenario, future Scenes, notes, guidance and support documents.
+  Both Base and current-state updates include the retained run, resolved variables, submitted inputs,
+  recorded values and the full recorded history of what was shown. An update relies on the earlier
+  Base in the same conversation. If the disclosure changes, review it again before copying. Cynario
+  saves a prepared record locally and copies to the clipboard. It makes no provider call. Pasting
+  into another service is a separate decision.
 
 ## Product floor
 
-The current product also includes six Scene Modes, deterministic runtime and replay, local Scenario
-Home, encrypted snapshot sharing, optional encrypted collaboration, federated Marketplace sources,
-protected media, AI context packaging, portable results, and SCORM 1.2 export. Optional infrastructure
-adds reach or organizational control; it does not become a hidden requirement for ordinary authoring
-and play.
+- **Authoring:** six Scene Modes share one graph. Decision, Slides, Quiz, Video and Image offer guided
+  editing; Custom exposes the full source. Use variables, conditions, forms and effects to change the
+  path, then preview or test it. **Play on paper** prints the authored branches with page references,
+  separately from any run report.
+- **Sharing:** send an encrypted snapshot, use QR handoff, co-edit with live presence or distribute
+  password-protected static packages. Collaborators receive their own copies. The configured transport
+  can carry ciphertext and expose connection metadata. Synchronized graph Undo is limited to Scene titles.
+- **Marketplace:** built-in Examples include playable starters and previews. Hosts can pin sources.
+  The remote official catalog is off by default. [Submit a fictional Scenario for review](/cynario/guides/marketplace/#submit-a-scenario-for-review)
+  on GitHub or send a public link via Feedback where available. GitHub posts and attachments are public
+  immediately. Feedback sends a message, not a ZIP. Copying a report does not send it. Listing requires
+  maintainer approval.
+- **LMS delivery:** eligible Scenarios can export as one self-contained SCORM 1.2 module. Unsupported
+  external dependencies or missing or oversized media can block export. Local tests and an earlier
+  successful import do not establish compatibility with a particular LMS version. Test launch, resume,
+  completion and scoring on your target platform.
+
+## Historical verification and releases
+
+These records describe the September 2026 releases. They do not certify the December beta, current CI,
+physical devices or external learning platforms.
+
+### Presenter Slice 4, September 1, 2026
+
+PR #17 merged as `27df593`. The release passed the production build, CSP/COOP header checks,
+unit and component tests, Scenario Home and Player regressions, Image/Video smoke checks and the
+mobile matrix. Browser tests used two real windows at desktop and phone viewport sizes. The hosted
+core, sensitive-content guard, browser matrix and final sentinel passed for that release.
+
+Starlight diagnostics and build, publication, diagram, formatting, sensitive-content, privacy and
+final-diff checks passed at the time. Cloudflare Pages deployment `02a2f15d-df66-4a11-9153-988c0bed9631`
+passed for that merge. Production checks covered seven core routes, security headers, matching Presenter
+bytes on the deployment and custom domain, desktop smoke and the two-window flow on `https://cynar.io`.
+
+### Since Presenter Slice 4, September 2 to September 28, 2026
+
+The September snapshot ended at `b1f05b5` (PR #30). At that point:
+
+- PRs #19 and #20 stabilized Player and Presenter Slides playback and removed progress percentages.
+- PR #21 added Decision presentation defaults, Player display controls and Scene editor Preview zoom.
+- PRs #23 to #25 added run-aware facilitation, the World reference and Marketplace tabletop updates.
+- PR #26 added the encrypted Audience display and facilitator copy actions. Hosted verification was
+  incomplete at that emergency release.
+- PRs #27 and #28 repaired participant recovery and copy checks, added local audit downloads and a
+  readable report with a bundle filename, SHA-256 and capture time.
+- PR #29 added self-hosted CI. PR #30 fixed a Markdoc case that could print gated text literally.
+
+### Shipped foundation context
+
+- **Governance Slice 1** added source and revision metadata and stable managed-source IDs.
+- **Governance Slice 2** added signed source-lifecycle statements. A publisher cannot use a statement
+  to delete or automatically replace saved copies.
+- The Foundation Wave covered deployment checks (**Foundation A**), remembered protected-source
+  recovery (**Foundation B**) and publisher signing and transformation safety (**Foundation C**).
+- **Governance Slice 3A** established the compatibility floor for plain-import revision lineage and
+  deterministic saved-copy selection.
+- **Governance Slice 3B** added exact revision recognition and the option to preserve a saved copy
+  while saving another local revision.
+
+## Further reading
 
 - [Create with AI](/cynario/guides/ai-context-pack/)
 - [Protect & share](https://cynar.io/docs/protected-sharing)

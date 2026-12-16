@@ -36,7 +36,7 @@ if (menu && trigger && header) {
   });
   window.addEventListener('scroll', fitSheet, { passive: true });
   window.addEventListener('resize', fitSheet);
-  window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
     if (event.matches) menu.open = false;
   });
 }

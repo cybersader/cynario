@@ -12,10 +12,19 @@ const forbiddenRoadmapActionText = [
 ];
 
 export function publicationTextViolations(relative, source) {
-  if (relative !== roadmapRelative) return [];
-  return forbiddenRoadmapActionText
-    .filter(({ pattern }) => pattern.test(source))
-    .map(({ label }) => label);
+  const rules = relative === roadmapRelative ? [...forbiddenRoadmapActionText] : [];
+  if (relative === roadmapRelative || relative === 'src/pages/index.astro') {
+    rules.push({
+      label: 'obsolete deferred contributions',
+      pattern:
+        /(?:future ways to contribute|contribute code and example scenarios will open later)/iu,
+    });
+  }
+  if (relative === roadmapRelative) {
+    rules.push({ label: 'universal SCORM export', pattern: /any scenario can export/iu });
+  }
+  const text = source.replace(/\s+/gu, ' ');
+  return rules.filter(({ pattern }) => pattern.test(text)).map(({ label }) => label);
 }
 
 function githubOrigin() {
@@ -37,6 +46,37 @@ function githubOrigin() {
 
 // Look up origin at most once per docs check, only for GitHub actions without a configured source.
 let localRepository;
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+}
+
+function resolvePrivateRepository(sourceRepository) {
+  const repository = (sourceRepository ?? (localRepository ??= githubOrigin())).toLowerCase();
+  return repository && repository !== 'cybersader/cynario' ? repository : '';
+}
+
+export function privateSourceInstructionPatterns(
+  sourceRepository = process.env.CYNARIO_PRIVATE_REPOSITORY ?? process.env.GITHUB_REPOSITORY
+) {
+  const repository = resolvePrivateRepository(sourceRepository);
+  if (!repository) return [];
+  const escaped = escapeRegExp(repository);
+  return [
+    {
+      label: 'anonymous private-repository clone command',
+      pattern: new RegExp(
+        `git clone\\s+https://github\\.com/${escaped}(?:\\.git)?(?=[\\s"'\`<]|$)`,
+        'iu'
+      ),
+    },
+    {
+      label: 'inaccessible private raw-GitHub instruction',
+      pattern: new RegExp(`https://raw\\.githubusercontent\\.com/${escaped}/`, 'iu'),
+    },
+  ];
+}
+
 export function publicationHrefViolation(
   target,
   sourceRepository = process.env.CYNARIO_PRIVATE_REPOSITORY ?? process.env.GITHUB_REPOSITORY
@@ -53,8 +93,8 @@ export function publicationHrefViolation(
     target
   );
   if (!action) return undefined;
-  const repository = (sourceRepository ?? (localRepository ??= githubOrigin())).toLowerCase();
-  if (repository !== 'cybersader/cynario' && action[1].toLowerCase() === repository) {
+  const repository = resolvePrivateRepository(sourceRepository);
+  if (repository && action[1].toLowerCase() === repository) {
     return 'private-repository GitHub issue/edit affordance';
   }
   return undefined;

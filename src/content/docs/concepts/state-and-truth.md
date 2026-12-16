@@ -76,12 +76,9 @@ come almost for free:
 - **Replay.** Hand the same log to the engine again and it produces the same run, beat for beat:
   the same facts remembered, the same blocks shown, the same Scenes arrived at. A replay _is_ just
   the log totaled forward from the start.
-- **Share.** Sending someone your run means sending the log. They total it the same way you did
-  and land in the same place. (And because the log is the only thing on the wire, it stays small
-  and easy to reason about.)
-
-The common thread: when "the present moment" is always rebuilt from one recorded sequence, copying
-or rewinding that sequence is enough. There is no hidden state to keep in sync.
+- **Share for review.** A report, spreadsheet or signed result describes a run. The file you choose
+  determines what another person can see. A signed result omits typed answers, while run data and
+  spreadsheets can include them. See [what to share after a run](/docs/player#choose-what-to-share-after-a-run).
 
 ## Recorded randomness replays identically
 

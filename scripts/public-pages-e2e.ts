@@ -783,6 +783,35 @@ async function verifyViewport(
   if (viewport.width === 375) await assertReducedMotionWalkthroughStatic(page);
   await assertReadableTheme(page, 'light', `Homepage ${viewport.width}px light`);
   await assertReadableTheme(page, 'dark', `Homepage ${viewport.width}px dark`);
+  const contributionGuide = 'https://github.com/cybersader/cynario/blob/main/CONTRIBUTING.md';
+  const involvement = page.getByRole('region', { name: 'Get involved' });
+  assert.equal(
+    await involvement.getByRole('link', { name: 'contributor guide' }).getAttribute('href'),
+    contributionGuide
+  );
+  assert.equal(
+    await involvement.getByRole('link', { name: 'Marketplace' }).getAttribute('href'),
+    '/marketplace'
+  );
+  await goto(page, '/roadmap');
+  await assertNoOverflow(page, `Roadmap ${viewport.width}px`);
+  const main = page.getByRole('main');
+  assert.equal(
+    await main.getByRole('link', { name: 'contributor guide' }).getAttribute('href'),
+    contributionGuide
+  );
+  const form = main.getByRole('link', { name: 'GitHub form' });
+  assert.equal(
+    await form.getAttribute('href'),
+    'https://github.com/cybersader/cynario/issues/new?template=scenario_submission.yml'
+  );
+  assert.ok((await form.getAttribute('rel'))?.split(' ').includes('noreferrer'));
+  assert.ok(
+    await main
+      .getByText(/Send via Feedback/)
+      .first()
+      .isVisible()
+  );
   await verifyHub(page, mobile);
   await assertReadableTheme(page, 'light', `Hub ${viewport.width}px light`);
   await assertAvailabilityContrast(page, `Hub ${viewport.width}px light`);

@@ -33,9 +33,10 @@ A saved run has four layouts. Each option shows its page count for the current s
 | Slides and notes   | One slide per sheet with space for notes below, or the presenter notes when included. Long notes continue onto further sheets.                                                                              |
 | Full report        | Every recorded detail as text, the same report as the review page, on A4, Letter or Legal. Long sections continue onto another printed sheet.                                                               |
 
-An authored scenario has no run, so it offers One slide per page, Slides and notes and Full report.
+An authored Scenario offers One slide per page, Slides and notes, Full report and **Play on paper**.
+In Play on paper each Scene starts on a new page. Connected choices give the page number to turn to.
 
-**One slide, not one page per reveal step.** The run log records one event each time a slide is shown or a build step is revealed. The slide layouts group the events for the same slide in the same scene visit and print that slide once, in the order it was first shown. **Slides with build steps** chooses how a slide revealed in steps is drawn: **Finished slide** (the default, the highest step the run recorded), **Every step, side by side** (each recorded step small, in a row) or **Every step, stacked** (each recorded step under the last). A step the run did not record is never drawn. The caption says "built in 4 steps" when every step was shown, and "shown to step 2 of 4" when the presenter moved on early; Observer-safe copies say "shown to step 2" without the number of steps never shown. A slide returned to later in the same visit says "shown twice" and lists the time of each showing. Every drawn step shows the time it was shown. The run data, spreadsheet and evidence bundle keep every recorded event unchanged.
+**One slide, not one page per reveal step.** The run log records one event each time a slide is shown or a build step is revealed. The slide layouts group the events for the same slide in the same scene visit and print that slide once, in the order it was first shown. **Slides with build steps** chooses how a slide revealed in steps is drawn: **Finished slide** (the default, the highest step the run recorded), **Every step, side by side** (each recorded step small, in a row) or **Every step, stacked** (each recorded step under the last). For recorded slide views, the report draws only the steps in that record. See the solo-run fallback below for visits without slide records. The caption says "built in 4 steps" when every step was shown, and "shown to step 2 of 4" when the presenter moved on early; Observer-safe copies say "shown to step 2" without the number of steps never shown. A slide returned to later in the same visit says "shown twice" and lists the time of each showing. Every drawn step shows the time it was shown. The run data, spreadsheet and evidence bundle keep every recorded event unchanged.
 
 **Slide stages** draw each slide in a box of the slide's shape (16:9 by default, 4:3 under **Page setup**) with the player's own deck theme CSS, scoped to that box, so every theme (Briefing, black, white, simple, night, league) prints with the player's colours, type and heading styles. Briefing slides fill the frame as in the player; other themes keep reveal.js's 960 by 700 slide, centered with its 4% margin. A slide taller than the frame is shrunk to fit, where the player would scroll it. When the player's **View** sets **Use app colors** for a Slides scene on this device, the printed slides use the same app palette and app background. Only the allowlisted static visual is drawn; the preview runs no scripts and keeps its closed content policy (`default-src 'none'; style-src 'unsafe-inline'`). Inline SVG is drawn as SVG through the same allowlist the player uses; images cannot load under that policy, so an image prints as its description. A slide frame holds only slide content: when a visual is unavailable the frame says "Slide preview unavailable", never source text.
 
@@ -58,9 +59,12 @@ Scenes and slides across branches. It keeps unconditional content visible and ma
 in **Run history** and export its **Readable report**. No new recording or migration is required.
 
 A presented run uses recorded slide positions and reveal steps with the matching saved Scenario.
-Solo history did not capture individual slide views: the participant PDF shows the scene visit, not unrecorded slide bodies. With a matching revision, the confirmed Full facilitator PDF can show authored opening views, labelled separately from the historical record. These are reconstructions,
-not screenshots. Unavailable historical visuals are not replaced with a new revision. Safe static
-SVGs scale to the printable area; unsupported material gets a notice rather than pages of SVG source.
+Solo runs can also record slide positions, build steps and times. The participant PDF shows the
+Scene visit. With a matching revision, the confirmed Full facilitator PDF reconstructs recorded
+slide views. For visits without slide records, it can show the authored deck as a reference, which
+does not establish which steps the player saw. Unavailable historical visuals are not replaced
+with a new revision. Safe static SVGs scale to the printable area; unsupported material gets a
+notice rather than pages of SVG source.
 Unvisited scenes with long or formatted bodies are listed in the facilitator PDF; their full source stays in the JSON. The raw evidence file remains separate. The authored PDF and report do not fetch remote media.
 The `test:visual-export-pdfs` browser gate verifies actual A4 and Letter PDFs using Chromium and Poppler. The `test:slide-render-fidelity` browser gate plays a synthetic dark deck solo and presented and checks that printed slide frames draw their SVG, print no source text or provenance wording, use the deck theme and follow **Use app colors**.
 
@@ -97,12 +101,12 @@ on its own from **Run history**, and recording can be turned off there for the d
 report, run data and spreadsheet for the player's own records, with a warning that they include
 what was typed.
 
-A solo run has no presentation event log, so its file differs in three ways: `run.kind` is
-`"solo"`, slides are every slide of the Scene with `shownAt: null`, and the times come from the
-play log's per-step `at` stamps (older runs have none, so their times are `null` with
-`not-recorded`). Its default audience is `participant`: what was shown, chosen and typed, without
-variable changes, final variables, facilitator notes, support documents or unplayed Scenes. Full
-facilitator adds those after a confirmation.
+A solo run has `run.kind: "solo"` and no presentation event log. Step times come from the play log's
+`at` stamps. When a visit has recorded slide views, the export uses their positions, build steps
+and `shownAt` times. Without those records, the export can list authored slides with `shownAt: null`.
+Missing times are marked `not-recorded`. The default audience is `participant`: what was shown,
+chosen and typed, without variable changes, final variables, facilitator notes, support documents
+or unplayed Scenes. Full facilitator adds those after a confirmation.
 
 **Run history** (`/scenarios/review?id=<scenario>`, and the panel on Scenario Home) lists solo and
 presented runs together, newest first, with Review, Export and Delete. Deleting the current

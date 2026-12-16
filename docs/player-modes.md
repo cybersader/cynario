@@ -1,6 +1,8 @@
 # Player Modes
 
-**Current contract as of 2026-09-01.** This document defines Cynario's six Scene Modes and their relationship to the shared Scenario model. Historical editor proposals and implementation backlogs belong in the living roadmap or archive, not in this stable reference.
+**Public beta `0.9.0-beta.1`, reviewed 2026-12-16.** This is the technical contract for the six
+Scene Modes. See [current status](./current-status.md) for validation limits and the
+[public roadmap](https://cynar.io/roadmap/) for priorities.
 
 ## Mode is a per-Scene authoring projection
 
@@ -21,17 +23,31 @@ Legacy `basic` values are coerced to `decision` when loaded.
 
 ## View in the standalone Player
 
-Use **View** to change this browser’s appearance and layout without editing the Scenario. **All slides** and **Decision scenes** show preferences for those scene types. Opening View during a decision selects Decision scenes; choosing All slides configures future slides without advancing the run. Reset an individual setting to return to its default without clearing the others.
+Use **View** to adjust the display on this browser without editing the Scenario. For settings such
+as **Text size**, the more specific choice wins: **This Scene**, then **Slide scenes** or
+**Decision scenes**, then **All scenes**. Reset one setting to inherit the broader preference again.
+Controls depend on the Scene on screen. Choice buttons under a slide use the Decision text size
+unless overridden for that Scene.
 
-The standalone Player opens in **Wide** by default. Choose **View > Layout > Standard** for the narrower layout. The Player remembers that choice in this browser, including after a reload. Choose **Wide** or reset Layout to return to the default.
-
-Compatible briefing slides can adopt the app colors or use larger text. Switching between Standard and Wide changes the layout without changing the selected slide colors. A custom or externally styled slide keeps its authored presentation. The facilitated participant window, Presenter, and exported packages retain their existing display controls and policies.
+**Wide** is the default layout. **View → Layout → Standard** narrows it. The browser remembers
+this choice across reloads. Slide colors and sizing are separate from layout. **Fit all** can shrink
+a dense slide or Decision to fit. Touch screens keep the slide's 16:9 shape. Builder **Preview as**
+lets an author try display preferences and step through builds at different screen sizes. Those
+changes stay in Preview. Presenter, its locked participant window and exported packages have separate
+display policies.
 
 ## Navigating a deck in the room
 
-In the standalone Player or Presenter, use **← / →** to move horizontally and **↑ / ↓** to follow an authored vertical stack. You don’t have to click a navigation button first. On touch, use the slide controls; vertical directions appear only for decks with stacks. The keyboard icon opens shortcut help. While help is open, arrows don’t move the deck; Escape closes help.
+In the standalone Player or Presenter, **Next**, **Space**, **→** or **↓** reveals the next build
+step first. **Previous**, **Shift+Space**, **←** or **↑** hides the latest step first. At a slide
+boundary, Next and Previous follow reading order. Left and right move horizontally; up and down move
+within a vertical stack, or act like left and right in a single row. Moving backward into a slide
+shows it fully revealed. Moving forward into one starts at its initial view.
 
-Scrolling inside a long slide reads more of the **same** slide. A down-chevron at its lower edge disappears when you reach the end. Moving past the last slide never chooses a scenario exit. At a decision, arrows move focus among available choices, and **Enter** activates the focused choice. Tapping a choice activates it directly. The facilitated participant follows Presenter and cannot advance the room with their own arrow keys.
+Use the on-screen controls on touch devices. The keyboard icon opens shortcut help; Escape closes it.
+Scrolling a long slide does not advance it. Moving past the last step never chooses an exit. At a
+Decision, arrows focus available choices and **Enter** activates the focused choice. The facilitated
+participant window follows Presenter and cannot advance the room with its own keys.
 
 ## Universal facilitation authoring
 
@@ -42,11 +58,11 @@ seventh Mode, a role taxonomy, or a behavioral node type.
 The ordinary Player does not render these fields. They remain portable and inspectable in complete
 Scenario artifacts, so omission is not confidentiality. Slides `<!-- notes: ... -->` comments remain
 sub-slide notes inside the deck source; whole-Scene presenter notes do not replace or migrate them.
-During an explicitly facilitated run, the claimed participant window injects the recorder that persists
-`scene.entered`, Decision-only `decision.shown`, and—under the Slides adapter—factual `slide.shown` H/V
-positions after the participant projection commits. Ordinary Player routes remain recorder- and
-Mode-sidecar-inert. The presenter receives a bounded semantic projection, not the PlayLog, runtime
-values, captures, AI guidance, support documents, whole-deck source, or next-surface notes.
+In a facilitated run, the claimed participant window records `scene.entered`, Decision-only
+`decision.shown` and settled `slide.shown` positions, including build steps. Ordinary play does not
+activate this recorder or the presentation Mode sidecar. Solo run history can record its own slide
+and step times separately. The participant's confirmation message is a bounded display projection,
+not a copy of the PlayLog, captures, support documents or authored deck.
 
 ## Presenter reuse and Mode boundary
 
@@ -58,26 +74,26 @@ runtime authority.
 
 The presenter shell can show the latest confirmed participant surface, connection state, read-only Notes,
 a **World reference** panel (support documents plus the current Scene's Perspective and facilitation
-guidance), a start-paused timer, compact presentation history, and—during Slides—a complete authored
+guidance), a start-paused timer, compact presentation history and, during Slides, an authored
 Slide grid or Slide list. It does not optimistically advance, choose arbitrary Scenes, or accept
 participant input.
 
-Default and Decision Scenes have the base presenter-control contract. Slides is the first Mode-specific
-adapter: the participant host owns zero-based H/V position; Previous and Next target immediate authored
-neighbors, while direct collection selection may target any valid authored H/V coordinate. Every change
-confirms only after target render plus durable Mode/event settlement. Image and Video still render normally
-in the locked participant Player, but exhibits, media cues, hotspots, and media commands require later
-adapters.
+The base presenter controls issue gameplay intents such as choosing an available button. The Slides
+adapter also supports stepping through a deck and selecting an authored slide. Image and Video can
+render in the locked participant Player, but Presenter has no specialized controls for hotspots,
+seeking or media cues.
 
-Beyond the local participant window, the presenter can share a read-only **audience** link
-(`/audience`, a trusted-group pilot). Remote viewers see only the current confirmed Slides or Decision
-surface, signed and encrypted for the invite, and may look back, in memory, at views already delivered to
-their device until the session ends; they cannot navigate, choose, or receive the Scenario,
-notes, PlayLog, or presentation history, and they may adjust only their own display (fit, zoom, reading
-text size). Protected-source Scenarios cannot be shared this way. The **Live AI facilitation** panel,
-**Copy Confirmed Events**, and the audit bundle are explicit, consented copy/download paths; see
-[Explicit egress paths](./presentation-event-log.md#explicit-egress-paths) and
-[Audience viewing](./architecture.md#audience-viewing).
+Beyond the local participant window, Presenter can share a read-only **audience** link (`/audience`)
+with a trusted group. Remote viewers receive only the current supported, confirmed Slides or Decision
+view, encrypted and signed by the host. They can adjust their own display and look back in memory at
+views received on that device. A late joiner gets no earlier path. Viewers cannot choose or control
+the run and do not receive the Scenario, notes, PlayLog or event log. Protected-source Scenarios
+cannot use this link. See [Audience viewing](./architecture.md#audience-viewing).
+
+The **Live AI facilitation** panel is separate from audience sharing. Read **What gets shared**
+before acknowledging **Prepare & copy**. The package can include inputs, variables, notes and shown
+history. **Copy Confirmed Events** copies a narrower history. For report, JSON, CSV and raw evidence
+disclosures, see [Explicit egress paths](./presentation-event-log.md#explicit-egress-paths).
 
 ## The six Modes
 
@@ -113,33 +129,40 @@ Authored `node.data.content` is the sole Slides topology authority; conditionals
 section-looking payloads cannot add, remove, or retarget slides. The full rule is the
 [Slides topology invariant](./data-model.md#slides-topology-invariant).
 
-In a facilitated run, canonical order is each horizontal stack in authored order, then each stack's
-vertical subslides. Presenter **Previous slide** and **Next slide** target the confirmed immediate H/V
-neighbors after moving through each slide’s reveal steps; selecting any Slide grid card or Slide list row may request that authored coordinate directly.
-Gameplay **Back** appears only at the first slide and remains a separate Scene-level operation. Reload
-restores the exact valid position and dedupes the current `slide.shown`; Restart begins a new occurrence at
-`{0,0}`.
+#### Build steps and movement
 
-The participant renders only the requested runtime-materialized surface in an opaque
-`sandbox="allow-scripts"` iframe without `allow-same-origin`. The Presenter collection remains authored and
-unresolved: at most 12 mounted scriptless thumbnails are media-free, the list uses derived titles, and
-Current/Next
-markers move only from participant confirmation. Resolved current/next semantic preview text and current
-subslide notes remain separate from the authored collection and whole-Scene presenter notes. Slides NG converts `<v-click>text</v-click>`, `<v-clicks>` lists and element annotations such as
-`<!-- element class="fragment" -->` to fragment groups. Space and Shift+Space reveal or rewind one
-group; arrow keys still navigate the slide grid. Equal `data-fragment-index` values reveal together.
-The counter includes the initial view. The next preview shows the next step before the next slide.
-A trailing `<!-- speaker note -->` or explicit `<!-- notes: ... -->` is private to the Presenter
-when broadcasting. Only visible content is included in the audience message; unsupported markup
-is withheld. This does not make a shared Scenario or offline package a private notes store.
-Animated transitions between steps, code-line stepping and timed media cues are not supported.
+Use `data-build` on a container to reveal children in order. Give elements the same `data-step`
+number to reveal them together. A supported `data-motion` preset can animate a reveal; rewinding or
+using reduced motion shows the settled state. Supported `<v-click>`, `<v-clicks>` and fragment
+annotations also form groups. The counter includes the initial view. See
+[Build steps and motion](https://cynar.io/docs/slides-for-ai/#build-steps-and-motion) for examples.
+These controls do not execute arbitrary slide scripts or timed media commands.
 
-Facilitated Slides supports zero or one visible button exit. One exit appears only on the final H/V
-surface; multiple visible exits or any visible non-button Output make the adapter unavailable without
-changing ordinary Player behavior. Ordinary and controlled Reveal transition values use a strict
-allowlist, inline-script serialization is HTML-boundary-safe, and authored/runtime section payloads cannot
-add deck topology. The controlled target document uses one canonical CSP-hashed Reveal script body;
-ordinary dynamically initialized full-deck documents remain fail-closed under production CSP.
+Reading order follows each horizontal stack and its vertical subslides. In a facilitated run the
+participant owns the zero-based horizontal/vertical position and optional positive `step`. Previous
+and Next traverse steps and then neighboring slides. A **Slide grid** card or **Slide list** row can
+request an authored coordinate directly. The participant renders just the requested target in an
+opaque `sandbox="allow-scripts"` iframe. The position is confirmed only after rendering and saving
+Mode state and the `slide.shown` event. Reload restores a valid position without duplicating the
+event. Restart begins a new occurrence at the first slide's initial view.
+
+#### What Presenter shows
+
+The collection uses authored titles and at most 12 mounted scriptless, media-free thumbnails. Its
+Current/Next markers follow participant confirmation. The resolved Next preview shows the next build
+step before the next slide. Current subslide notes are separate from whole-Scene presenter notes.
+Audience sharing omits notes and future steps; unsupported markup is withheld. A shared Scenario or
+offline package can still contain authored notes.
+
+Gameplay **Back** is a separate Scene-level operation available only at the first slide's initial
+view when the route permits it. The final step of the last slide can have zero, one or multiple
+visible button exits. Each button keeps its own enabled state. Choosing an enabled button takes its
+Path in both windows. Any visible non-button Output makes the facilitated Slides adapter unavailable;
+it does not change ordinary Player behavior.
+
+Ordinary and controlled Reveal transitions use a strict allowlist. Script data is serialized safely
+across the HTML boundary. The controlled target uses the CSP-hashed Reveal script; authored or
+runtime sections cannot add slides or grant scripts permission to run.
 
 ### Quiz
 

@@ -1,6 +1,6 @@
 ---
 title: 'Agent config: the consistency layer'
-description: "How we use a project brief, a portable reference and optional local playbooks to keep development conventions consistent."
+description: 'How we use a project brief, a portable reference and optional local playbooks to keep development conventions consistent.'
 group: Agent context
 order: 4
 navLabel: Agent config

@@ -24,13 +24,15 @@ import VerifyBlock from '../../../../components/VerifyBlock.astro';
 
 </WhatYouNeed>
 
-The **Marketplace** lists Scenario entries from the built-in Examples source plus anything you or
-your organization adds. The built-in shelf currently contains exactly three playable bundled starters:
-the featured **Technical IR Tabletop**, **Spot the Phish**, and **Phishing Triage: The Monday Inbox**, and
-four display-only previews. A preview
-has listing metadata but no Scenario content, so it cannot expose Add, Play, or Fork. Nothing here is
-invented for effect: every badge and action reflects something Cynario actually checked, or honestly
-says it did not.
+The **Marketplace** lists built-in Examples and sources you or your organization add.
+As of December 16, 2026, Examples has exactly three playable bundled starters: **Technical IR Tabletop**,
+**Spot the Phish** and **Phishing Triage: The Monday Inbox**. Featured repeats a listing from
+Browse all. The four other previews have listing information but no Scenario to add, play or fork.
+
+The remote official catalog is off by default. Hosts can enable it independently of the bundled
+Examples or pin their own sources. An official download must match its listed SHA-256 hash.
+A pinned publisher key also requires a valid signature. Neither check tells you whether a
+maintainer reviewed a submission.
 
 ## Three distinct things
 
@@ -223,13 +225,11 @@ or structural detail appears. Reveal does not save, navigate, or create local pr
   </Card>
 </CardGrid>
 
-A third kind exists for a **URL** source that hosts its scenario files separately from
-its index: those bytes are downloaded under hard size limits and checked against the
-entry's sha-256 hash before parsing. A mismatch is refused outright, never shown with a
-warning. If the source additionally pins a publisher's signing key, every entry must carry
-a valid signature from that key. Self-hosted deployments can make the posture explicit
-with `integrityPolicy: "hash-required"` or `"signature-required"`. Only when a check
-actually ran does the panel say "verified."
+A **URL** source can host Scenario files separately from its index. Cynario limits the download
+size and checks each declared SHA-256 hash before parsing. A mismatch blocks the download. A hash
+is required for remote official downloads and for sources configured with `integrityPolicy:
+"hash-required"` or `"signature-required"`. A pinned publisher key requires a valid signature from
+that key. The panel says "verified" only for checks that actually ran.
 
 <Aside type="caution" title="What 'verified' can and can't mean">
   A signature only proves **one thing**: the file matches what a specific key signed. It says
@@ -253,10 +253,11 @@ Sign in to GitHub and use the [Scenario review form](https://github.com/cybersad
 to attach the ZIP or paste a public HTTPS link. Describe the audience, learning goal and play time.
 Include your preferred credit, sources and permission to redistribute any third-party material.
 
-On a phone, paste a public link if attaching a ZIP is awkward. Without a GitHub account, choose
-**Send via Feedback** and write a Marketplace review request with the public link and credits.
-The message starts blank. If the site only offers **Copy report**, share the copied request with
-its team yourself.
+On a phone, paste a public link or finish attaching the ZIP on a computer. Without a GitHub account,
+choose **Send via Feedback**. Write a Marketplace review request with a public link and credits in
+the blank message. Feedback sends a message where delivery is configured. It does not upload a ZIP,
+provide private sharing or create a listing. **Copy report** alone sends nothing; deliver the copied
+request to the team yourself.
 
 Maintainers review each submission before listing it. If accepted, your original content is shared
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Others may share and adapt it,

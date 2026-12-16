@@ -1,6 +1,6 @@
 ---
 title: Build a Slides Scene
-description: "A hands-on walkthrough: split one markup source into a stepped deck with `---`, wire the deck's single Continue, and test it, all in Slides Mode."
+description: "Split one Scene into slides with `---`, connect the final slide to one or more paths, and test the deck in Player and Presenter."
 sidebar:
   label: Slides
   order: 2
@@ -13,20 +13,17 @@ import WalkStep from '../../../../components/WalkStep.astro';
 import slidesAuthoring from '../../../../assets/modes/slides-authoring.png';
 import slidesPlay from '../../../../assets/modes/slides-play.png';
 
-**Slides** is a stepped deck over the _same_ Scene: the only Mode that
-targets a different rendering ([in practice
-→](../../../architecture/authoring-modes/#slides)). There's no separate deck
-format to learn: you write ordinary markup and cut it into slides with a
-plain `---`. This walks through "Containment Briefing," a three-step deck.
+[Slides Mode](../../../architecture/authoring-modes/#slides) renders one Scene as a deck.
+Write ordinary markup and split it into slides with `---`. This example builds a three-slide
+briefing with one Continue button. You can add more choices at the end of the deck.
 
 <Walkthrough>
 
 <WalkStep title="Switch to Slides">
 
 Switching a Scene to Slides doesn't change its markup: only how it renders.
-The workspace opens on the **Rules** lens rather than Paths, because Slides
-has no per-slide choices to route; what there is to wire is lifecycle logic
-(arrive/leave), not branching.
+The workspace opens on **Rules** for logic such as what happens on arrival or departure.
+Use **Paths** to wire choices for the end of the deck. Individual slides are not separate Scenes.
 
 </WalkStep>
 
@@ -53,15 +50,14 @@ slide needs one, but a deck's job is usually just prose and bullets.
 </WalkStep>
 
 <WalkStep
-  title="The deck advances on one Continue"
+  title="Connect the final slide"
   img={slidesPlay.src}
   alt="The player render: a reveal.js slide with a chevron to advance and a Continue button at the bottom"
-  caption="One <b>Continue →</b> output is pre-wired for the whole deck, not one per slide. It's a choice like any other: wire its target in Paths.">
+  caption="In this example, one Continue button connects the briefing to the following Scene.">
 
-However many slides you write, the deck exposes a single _Continue_
-affordance to move past it: the chevron inside the deck advances slide to
-slide, and _Continue_ is the one edge the rest of the scenario connects to.
-Wire it the same way you'd wire any Decision choice.
+In **Paths**, connect Continue to the following Scene. To offer a decision instead, give each
+button a label and connect it to its own destination. The chevrons step through the deck;
+choosing a path is a separate action after the last build step.
 
 </WalkStep>
 
@@ -120,10 +116,10 @@ runtime authority and gives the presenter a complete authored collection:
   title index;
 - every horizontal slide and vertical subslide appears once in authored order;
 - selecting any collection item may request that exact authored H/V coordinate;
-- **Previous slide** and **Next slide** continue through immediate authored
-  neighbors;
-- **Back** remains gameplay navigation and appears only at the first slide;
-- one visible button exit appears only on the final slide;
+- **Previous** and **Next** hide or reveal a build step before moving to a neighboring slide;
+- **Back** returns along the gameplay path when available at the start of the deck;
+- on the final step of the last slide, the facilitator can select a single exit or choose among
+  multiple visible buttons;
 - resolved current/next semantic previews and current subslide speaker notes
   remain separate from the authored unresolved collection, whole-Scene Presenter
   notes, and Perspective.
@@ -143,10 +139,10 @@ extra Reveal sections; Markdown written directly by the author still works. The
 ordinary Player uses the same fixed-topology rule.
 
 <Aside type="caution" title="Current facilitated Slides limits">
-  Presenter Next and Previous step through reveals. The console previews diagram text from each step. The audience receives the current step only.
-  Unsupported audience content stays unavailable; media stays in the participant window. A Scene with multiple
-  visible exits, or a visible non-button Output, remains playable normally but its Slides Presenter
-  adapter is unavailable.
+  The console previews diagram text from each step. The read-only Audience receives the current
+  supported view. Viewers can look back at views received on their device but cannot select an exit.
+  Media stays in the participant window. A visible non-button Output makes the Slides controls
+  unavailable in Presenter.
 </Aside>
 
 The participant deck remains inside an opaque `sandbox="allow-scripts"` frame

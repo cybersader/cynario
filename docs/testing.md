@@ -1,6 +1,9 @@
 # Cynario Testing Protocol
 
-> Living document for manual testing. Check items as you test, add notes for bugs/issues.
+> Use fictional Scenarios and a disposable browser profile. Record the commit, browser, screen size,
+> input method and whether the result came from emulation or a physical device. See
+> [Browser and packaging gates](#browser-and-packaging-gates) for the difference between public
+> checks and release verification.
 
 ---
 
@@ -13,7 +16,7 @@
 3. Open the Debug Panel with the **Debug panel** button in the builder's save-status bar, or press
    `Ctrl+Shift+D` where the browser does not claim that shortcut
 4. Test features manually, check items off below
-5. If something breaks: Click "Copy State" in Debug Panel and attach it to the report
+5. If something breaks, reproduce it with synthetic data before copying or sharing diagnostics.
 
 ### Option 2: Interactive Playwright Browser (guided)
 
@@ -51,10 +54,14 @@ Use `bun run test:presenter -- --headed` for a visible local pass. The gate prov
 separation, real two-window command/confirmation flow, participant locking, popup recovery, named-window
 reuse, reload/reconnect, close/reopen, Start new, timer/history behavior, strict protocol rejection, and
 desktop/mobile layout. Its Slides fixture additionally proves the authored Slide grid/list collection,
-the 12-thumbnail scriptless media-free cap, confirmed Current/Next markers, direct authored H/V selection,
-Previous versus gameplay Back, final-only exit, exact reload/dedupe, unsupported multiple exits,
+scriptless media-free thumbnails, confirmed Current/Next markers, direct authored H/V selection,
+Previous versus gameplay Back, exact reload/dedupe, single and multiple final-slide button exits,
 participant-only media, fixed authored topology across conditionals and line endings, literal inert runtime
 bindings, target-only settlement, forged-frame-message inertness, and ordinary-Player Mode-sidecar isolation.
+
+A two-choice fixture checks that neither choice appears early and that choosing the second moves
+both windows to its own ending. Run `bun run test:slides-step-keys` separately for the standalone
+Player's forward and reverse keyboard and button paths. These checks cover different interactions.
 
 Run the fresh production security gate separately:
 
@@ -95,8 +102,10 @@ Before release, also use a normal browser to verify behavior that automation can
    and vertical surface appears once, thumbnails stay static/media-free, and Current/Next do not move while
    a command is pending.
 5. Select a non-neighbor authored slide directly, then use **Next slide** and **Previous slide**. Verify the
-   participant renders the selected authored surface, gameplay **Back** appears only at the first slide,
-   and the Scene exit appears only on the final slide.
+   participant renders the selected authored surface. On a slide with builds, advance and rewind a
+   group without leaving the slide. With a preceding Scene, gameplay **Back** should be available only
+   at the initial step of the first slide. Try two outgoing buttons: neither should appear before the
+   final build of the final slide. Choose the second and check both windows reach its destination.
 6. Use fixtures with leading blanks, LF/CRLF/mixed frontmatter/separators, exact `---` / `--` runtime
    values, and legacy/remark conditionals spanning slide breaks. Verify theme, total, order, content/notes,
    collection coordinates, Previous/Next neighbors, Mode state, rendered target, and `slide.shown` history
@@ -107,20 +116,30 @@ Before release, also use a normal browser to verify behavior that automation can
    Markdown still renders. Confirm resolved current/next semantic previews, current subslide notes, the
    authored unresolved collection, and whole-Scene Presenter notes remain distinct; media stays only in the
    participant window.
-8. Reload each window at a non-initial slide, then close and reopen the participant; verify the confirmed H/V
-   position returns without a duplicate history item.
+8. Reload each window partway through a build and reopen the participant. Verify the confirmed slide
+   and step return without a duplicate `slide.shown`. Check a direct jump does not log skipped slides.
 9. Block popups and verify **Retry opening participant window** plus the manual-open fallback.
 10. Confirm the browser's actual popup policy, window treatment, focus behavior, and monitor placement without
     claiming Cynario controls them.
 
 The two-window gate covers the same-origin, same-device participant window and the **Live AI
 facilitation** copy path (including that it makes no provider or network request). It does not test
-voting, fragments, Image/Video positions, or media commands. Read-only audience viewing is exercised by
+voting, Image/Video positions, or media commands. Read-only audience viewing is exercised by
 the audience browser suite that `bun run test:production-csp` runs against the production headers.
 
 ### Browser and packaging gates
 
-Hosted CI selects the required browser gates. The table also includes optional and focused scripts. The maintainers' release procedure requires verification of the exact commit SHA.
+The public [App checks workflow](https://github.com/cybersader/cynario/actions/workflows/public-ci.yml)
+installs dependencies, runs lint and unit tests, and builds the app. A passing public check does not
+mean the browser matrix ran or that a website deployment occurred.
+
+Maintainers run separate checks for the exact release revision. The full release suite includes
+schema and generated-runtime checks, docs, production headers and browser tests. The selected checks
+depend on the change. Deployment verification compares the actual build identity with the expected
+revision. Do not transfer a passing result to another commit.
+
+Run a focused script with `bun run <name>`. This list includes optional checks; it is not a list of
+required jobs for every pull request.
 
 | Gate                                                                            | Area                                                                            |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -128,7 +147,12 @@ Hosted CI selects the required browser gates. The table also includes optional a
 | `test:smoke`, `test:mobile`, `test:e2e-smoke`                                   | Desktop and mobile smoke paths                                                  |
 | `test:presenter`                                                                | Presenter two-window flow, Slides adapter, and Live AI facilitation (see above) |
 | `test:presentation-events`                                                      | Presentation Event Log recording and recovery                                   |
-| `test:slides-navigation`                                                        | Ordinary Slides navigation                                                      |
+| `test:slides-navigation`, `test:slides-step-keys`                               | Ordinary Slides navigation, build steps and keyboard controls                   |
+| `test:slides-runtime`, `test:slides-switch-flash`                               | Slides runtime and transitions between surfaces                                 |
+| `test:builder-preview-view`                                                     | Preview screen presets and local display settings                               |
+| `test:run-report-exports`, `test:visual-export-pdfs`                            | Run exports and PDF output for saved runs and authored exercises                |
+| `test:slide-print-parity`, `test:slide-render-fidelity`                         | Slide rendering and print fidelity                                              |
+| `test:qr-handoff`, `test:qr-handoff:idle`                                       | QR handoff and idle sender behavior                                             |
 | `test:production-csp`                                                           | Fresh build under production headers, the Slides frame, and audience viewing    |
 | `test:scorm12`                                                                  | SCORM 1.2 package build and local API emulator journeys                         |
 | `test:collab`, `test:collab:crdt`, `test:collab:relay`, `test:collab:smoke`     | Live collaboration over direct and relay transports                             |
@@ -145,6 +169,25 @@ Hosted CI selects the required browser gates. The table also includes optional a
 | `check:doc-diagrams:browser`                                                    | Documentation diagram rendering                                                 |
 
 The table names each gate's area; the script itself is the authority for exactly what it asserts.
+An LMS emulator cannot certify import, scoring or resume on a named LMS. Screen-size checks cannot
+establish real touch or screen-reader behavior.
+
+### Run review and export privacy checklist
+
+Use unique fictional text for a typed answer, a presenter note and an unvisited Scene. Keep the
+files local. Repeat the Export flow with the wide sidebar and the phone sheet.
+
+- [ ] Complete a solo run. **Save results → Download result file** should exclude the answer. Check
+      the separate Participant report, JSON and CSV for the typed answer and the export warning.
+- [ ] Present a branching deck. Compare the confirmed slide steps and choices with the recorded
+      visits. Open **Review this run**. Observer-safe output must omit private notes, saved answers
+      and unvisited Scenes. Do not expect a historical preview when the matching revision is missing.
+- [ ] Decline Full facilitator and verify the existing audience remains selected. Accept it, compare
+      the three audience-controlled outputs, then switch back. Earlier downloads must stay unchanged.
+- [ ] Check the **Evidence bundle** asks separately even in Observer-safe view. Treat the raw file
+      as sensitive. Find **Download report (.md)** in **Recover / audit**, not the Review export list.
+- [ ] Compare **Play on paper** page directions with the authored branches, independently of the
+      path through the saved run. Check that the paper exercise omits private notes and answer keys.
 
 ## Refresh the Getting Started screenshot
 
@@ -160,9 +203,12 @@ Just describe what happened:
 
 ### Detailed Report
 
-1. Open the Debug Panel (see [Debug Panel](#debug-panel))
-2. Click "Copy State"
-3. Attach it to the report along with:
+1. Reproduce with a fictional Scenario. Open the [Debug Panel](#debug-panel).
+2. If needed, use **Copy State** and inspect it locally. It can contain titles, state values and
+   operation details. Only include the minimum sanitized excerpt. Never post private data, room or
+   share links, browser storage, real learner answers or raw evidence files. Report security concerns
+   through the [security policy](https://github.com/cybersader/cynario/blob/main/SECURITY.md).
+3. Include:
    - What you did
    - What you expected
    - What actually happened
@@ -182,10 +228,10 @@ Just describe what happened:
 
 **Actual:**
 
-**Debug state (from Debug Panel → Copy State):**
+**Optional redacted excerpt from a synthetic reproduction:**
 
 ```json
-paste here
+{}
 ```
 ````
 
@@ -243,7 +289,7 @@ Shows:
 
 ### Visual Controls
 
-- [ ] Undo button appears in bottom-left (above zoom controls)
+- [ ] Undo is available in the desktop canvas controls or the active mobile control layout
 - [ ] Redo button next to undo button
 - [ ] Undo button disabled when nothing to undo
 - [ ] Redo button disabled when nothing to redo

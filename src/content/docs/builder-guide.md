@@ -1,6 +1,6 @@
 ---
 title: Builder guide
-description: 'How the visual builder works: Scenes, choices, and paths on a graph canvas, the five Scene Modes, and the Custom escape hatch.'
+description: 'How the visual builder works: Scenes, choices, and paths on a graph canvas, six Scene Modes, and how to preview a Scene.'
 group: Guides
 order: 2
 navLabel: Builder guide
@@ -26,7 +26,10 @@ story.
 2. **Connect them.** Drag from one Scene to another to create a path; label it with the choice.
 3. **Add logic where you need it.** Rules decide what's remembered, what's shown, and where a player
    goes. See [Logic, when, if, do](/docs/concepts/logic).
-4. **Play-test.** Switch to the [Player](/docs/player) and walk every branch.
+4. **Check the layout.** In Preview, use **Preview as** to see how a Scene fits a projector,
+   laptop, tablet or phone. These settings only affect the preview.
+5. **Play-test.** Switch to the [Player](/docs/player) and walk every branch. Try the real device
+   you plan to use, especially if participants will play on phones.
 
 ## Add an inline SVG graphic
 
@@ -45,28 +48,25 @@ animations, and externally loaded images are removed.
 
 ## Default modes vs. the Custom escape hatch
 
-You usually author through one of five friendly **Modes**: **Decision, Slides, Quiz, Video, or
-Custom**. Decision, Slides, Quiz, and Video are curated projections for common authoring jobs; Custom
-is the full-source escape hatch.
+Each Scene has one of six Modes. Five give you tools for a particular task:
 
-Under every Mode is the same **Scene source**: Markup, Bindings, and Logic Blocks. The **Custom**
-surface (the "Edit as code" Source view) exposes that Scene source directly. Because a Mode is only a
-projection of the Scene source, switching a Scene to Custom is **lossless**. It's the same Scene, viewed
-closer to the floor.
+- **Decision**: offer choices that lead to different Scenes.
+- **Slides**: step through a briefing before asking the group to decide.
+- **Quiz**: ask a question and check the answer.
+- **Video**: make parts of a video clickable at specific times.
+- **Image**: draw clickable areas on a still image, such as locations on a map.
 
-That's the "defaults plus escape hatch" promise: ship friendly out of the box, never lock you out of
-the raw surface. The full model is in
-[The Scene (the Scene source)](/docs/concepts/interactive-page).
+The sixth Mode, **Custom**, lets you edit the Scene source directly.
+
+Switching to Custom preserves the [Scene source](/docs/concepts/interactive-page). You can switch
+back to a guided Mode only if it can represent your edits.
 
 ## Reuse
 
-When you build the same rule or component more than once, **Make** it into a reusable definition in
-the **Workspace Library** and place linked instances: edit the definition once, every instance
-updates. See [Reuse: Logic Blocks & the Library](/docs/concepts/reuse-and-library).
+Explorer's **Library** tab says **Coming later**. The [Workspace Library design](/docs/concepts/reuse-and-library)
+describes planned ways to reuse a rule across Scenes.
 
 ## Related
 
 - [Data model](/docs/architecture/data-model): the JSON a scenario compiles to.
 - [Architecture](/docs/architecture/overview): how Builder and Player sit over one scenario.
-
-> Short and practical for now: this guide will deepen as the builder UI settles.

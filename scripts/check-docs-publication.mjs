@@ -1,7 +1,12 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { JSDOM } from 'jsdom';
 import { fileURLToPath } from 'node:url';
-import { publicationHrefViolation, publicationTextViolations } from './docs-publication-policy.mjs';
+import {
+  privateSourceInstructionPatterns,
+  publicationHrefViolation,
+  publicationTextViolations,
+} from './docs-publication-policy.mjs';
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, '..');
@@ -16,16 +21,7 @@ const forbiddenPublicText = [
   { label: 'raw-vault claim', pattern: /(?:full vault|mirrors every raw note)/iu },
 ];
 
-const forbiddenPrivateSourceInstructions = [
-  {
-    label: 'anonymous private-repository clone command',
-    pattern: /git clone\s+https:\/\/github\.com\/cybersader\/cynario(?:\.git)?/iu,
-  },
-  {
-    label: 'inaccessible private raw-GitHub instruction',
-    pattern: /https:\/\/raw\.githubusercontent\.com\/cybersader\/cynario\//iu,
-  },
-];
+const forbiddenPrivateSourceInstructions = privateSourceInstructionPatterns();
 
 const forbiddenOpenTrailText = [
   { label: 'private API header', pattern: /x-api-key/iu },
@@ -94,11 +90,32 @@ const staleLifecycleReleasePatterns = [
   { label: 'jargon: "release truth"', pattern: /release truth/iu },
 ];
 
+const { version } = JSON.parse(await readFile(path.join(projectRoot, 'package.json'), 'utf8'));
+const publicRoadmap = 'https://cynar.io/roadmap/';
 const roadmapReleaseSurfaces = [
+  ...[
+    'src/pages/docs.astro',
+    'src/content/docs/getting-started.md',
+    'src/content/docs/builder-guide.md',
+    'src/content/docs/concepts/glossary.md',
+  ].map((relative) => ({
+    relative,
+    required: [
+      ['six modes', /six (?:Scene |authoring )?Modes/iu],
+      ['Image and Custom modes', /\bImage\b[\s\S]{0,200}\bCustom\b/iu],
+    ],
+    forbidden: [
+      [
+        'stale five-mode total',
+        /five (?:per-Scene authoring |Scene |core |friendly |authoring )Modes/iu,
+      ],
+    ],
+  })),
   {
     relative: 'src/pages/roadmap.astro',
     required: [
       ['six Scene Modes including Image', /six Scene Modes[\s\S]{0,180}Image/iu],
+      ['eligible SCORM export', /eligible Scenarios[\s\S]{0,150}SCORM 1\.2/iu],
       ['Marketplace shipped', /A Marketplace you control[\s\S]{0,120}Shipped/iu],
       ['single-SCO SCORM 1.2 export shipped', /SCORM 1\.2 export[\s\S]{0,180}Shipped/iu],
       [
@@ -145,7 +162,8 @@ const roadmapReleaseSurfaces = [
   },
   {
     relative: 'docs/current-status.md',
-    required: [
+    historical: [
+      ['Release B shipped and published', /Release B is shipped and published/iu],
       ['exact Scenario 3 implementation commit', /3cf96b4/u],
       ['Scenario 2.1 rollback implementation commit', /5e74e2b/u],
       ['exact-head CI run success', /Exact-head CI run[\s\S]{0,40}passed/iu],
@@ -154,14 +172,12 @@ const roadmapReleaseSurfaces = [
         'Cloudflare Pages exact release deployment',
         /Cloudflare Pages[\s\S]{0,140}deployed exact commit `?3cf96b4/iu,
       ],
+    ],
+    required: [
       ['six Scene Modes including Image', /Six Scene Modes[\s\S]{0,160}Image/iu],
       ['Marketplace storefront v1', /Marketplace storefront v1/iu],
       ['single-SCO SCORM 1.2 export', /single-SCO SCORM 1\.2 export/iu],
-      ['Release B shipped and published', /Release B is shipped and published/iu],
-      [
-        'production YouTube CSP policy remains open',
-        /production YouTube-provider policy remains open/iu,
-      ],
+      ['resolved YouTube policy', /production YouTube-provider CSP policy was resolved/iu],
       [
         'real LMS validation remains open',
         /current package validation on a named LMS remains open/iu,
@@ -174,6 +190,8 @@ const roadmapReleaseSurfaces = [
     ],
     forbidden: [
       ['stale five-mode claim', /five (?:Scene|authoring) Modes/iu],
+      ['superseded YouTube policy', /production YouTube-provider (?:CSP )?policy remains open/iu],
+      ['stale September baseline', /Last updated:\*\* 2026-09-28/iu],
       ['stale August 4 release header', /Last updated:\*\* 2026-08-04/iu],
       ['stale e092321 current release claim', /Release baseline:[^\n]*e092321/iu],
       ['stale e35ccb8 shipped baseline', /Shipped release baseline:[^\n]*e35ccb8/iu],
@@ -212,9 +230,14 @@ const currentFocusRequiredClaims = [
     label: 'Slice 3B exact revision recognition shipped',
     pattern: /Governance Slice 3B[\s\S]*exact revision recognition/iu,
   },
-  { label: 'public-alpha use next step', pattern: /next step is real public-alpha use/iu },
+  {
+    label: 'typed-answer disclosure for both exports',
+    pattern: /JSON and CSV[\s\S]{0,120}typed answers/iu,
+  },
 ];
 const staleCurrentFocusPatterns = [
+  { label: 'public-alpha use next step', pattern: /next step is real public-alpha use/iu },
+  { label: 'outdated export list', pattern: /only through four explicit/iu },
   { label: 'stale August 1 release snapshot', pattern: /August 1, 2026/iu },
   {
     label: 'narrow workplace-only product definition',
@@ -471,21 +494,63 @@ for (const [label, pattern] of [
   ['public bug report link', /href=\{buildIssueUrl\('bug'\)\}/u],
   ['public feature request link', /href=\{buildIssueUrl\('feature'\)\}/u],
   ['public discussion link', /href="https:\/\/github\.com\/cybersader\/cynario\/discussions"/u],
-  [
-    'deferred code and scenario contributions',
-    /contribute code and example scenarios will open later/iu,
-  ],
 ]) {
   if (!pattern.test(roadmap)) failures.push(`${roadmapRelative}: missing ${label}`);
 }
 
+const submissionForm =
+  'https://github.com/cybersader/cynario/issues/new?template=scenario_submission.yml';
+// Verify the actual participation links and disclosures, not navigation links or commented copy.
+for (const page of ['index.html', 'roadmap/index.html']) {
+  const html = await readFile(path.join(nativeDistRoot, page), 'utf8');
+  const main = JSDOM.fragment(html).querySelector('main');
+  const guide = 'https://github.com/cybersader/cynario/blob/main/CONTRIBUTING.md';
+  const section = main?.querySelector(`a[href="${guide}"]`)?.closest('section');
+  if (!section) {
+    failures.push(`${page}: missing contributor guide in main content`);
+    continue;
+  }
+  const text = section.textContent.replace(/\s+/gu, ' ');
+  if (!section.querySelector('a[href="/marketplace"], a[href="/marketplace/"]'))
+    failures.push(`${page}: missing Marketplace link in participation section`);
+  if (!/posts and attachments are public immediately/iu.test(text))
+    failures.push(`${page}: missing immediate GitHub disclosure`);
+  if (!/maintainers review[^.]{0,90}before listing/iu.test(text))
+    failures.push(`${page}: missing review before listing`);
+  if (page === 'roadmap/index.html') {
+    if (!section.querySelector(`a[href="${submissionForm}"]`))
+      failures.push(`${page}: missing public Scenario review form`);
+    if (!/no GitHub account.{0,140}Feedback.{0,100}public link/iu.test(text))
+      failures.push(`${page}: missing no-account public link instructions`);
+  }
+}
+
+for (const relative of [
+  'docs/current-status.md',
+  currentFocusRelative,
+  'docs-site/src/content/docs/roadmap.mdx',
+]) {
+  const source = await readFile(path.join(projectRoot, relative), 'utf8');
+  if (!source.slice(0, 1000).includes(version))
+    failures.push(`${relative}: missing current app version ${version} in introduction`);
+  if (!sourceLinkTargets(source).includes(publicRoadmap))
+    failures.push(`${relative}: missing public roadmap link`);
+}
+
 for (const surface of roadmapReleaseSurfaces) {
   const source = await readFile(path.join(projectRoot, surface.relative), 'utf8');
+  // A historical receipt must not satisfy a current product claim, or vice versa.
+  const [current, history = ''] = surface.historical
+    ? source.split(/^## Historical release evidence$/mu)
+    : [source];
+  for (const [label, pattern] of surface.historical ?? []) {
+    if (!pattern.test(history)) failures.push(`${surface.relative}: missing historical ${label}`);
+  }
   for (const [label, pattern] of surface.required) {
-    if (!pattern.test(source)) failures.push(`${surface.relative}: missing ${label}`);
+    if (!pattern.test(current)) failures.push(`${surface.relative}: missing ${label}`);
   }
   for (const [label, pattern] of surface.forbidden) {
-    if (pattern.test(source)) failures.push(`${surface.relative}: ${label}`);
+    if (pattern.test(current)) failures.push(`${surface.relative}: ${label}`);
   }
 }
 
@@ -518,8 +583,6 @@ for (const check of marketplaceRevisionClaims) {
     failures.push(`${marketplaceGuideRelative}: missing ${check.label}`);
   }
 }
-const submissionForm =
-  'https://github.com/cybersader/cynario/issues/new?template=scenario_submission.yml';
 if (!marketplaceGuide.includes(`](${submissionForm})`)) {
   failures.push(`${marketplaceGuideRelative}: missing public Scenario review form`);
 }

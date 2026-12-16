@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  privateSourceInstructionPatterns,
   publicationHrefViolation,
   publicationTextViolations,
 } from '../../scripts/docs-publication-policy.mjs';
@@ -71,6 +72,29 @@ describe('docs publication policy', () => {
     ).toEqual([]);
   });
 
+  it.each(['src/pages/index.astro', 'src/pages/roadmap.astro'])(
+    'rejects pre-launch participation copy on %s',
+    (page) => {
+      for (const text of [
+        'The roadmap will list future ways to contribute code and example scenarios.',
+        'Ways to contribute code and example scenarios\n  will open later.',
+      ]) {
+        expect(publicationTextViolations(page, text)).toContain('obsolete deferred contributions');
+      }
+      expect(publicationTextViolations(page, 'Submit a fictional Scenario for review.')).toEqual(
+        []
+      );
+    }
+  );
+
+  it('distinguishes eligible SCORM packages from universal export', () => {
+    const page = 'src/pages/roadmap.astro';
+    expect(publicationTextViolations(page, 'Any scenario can export as one module.')).toContain(
+      'universal SCORM export'
+    );
+    expect(publicationTextViolations(page, 'Export eligible Scenarios as SCORM 1.2.')).toEqual([]);
+  });
+
   it('keeps legacy roadmap CTA wording scoped to the roadmap source', () => {
     expect(
       publicationTextViolations(
@@ -122,5 +146,25 @@ describe('docs publication policy', () => {
     '/docs/protected-sharing',
   ])('allows non-actionable or unrelated href %s', (href) => {
     expect(publicationHrefViolation(href, sourceRepository)).toBeUndefined();
+  });
+
+  it('blocks anonymous clone and raw URLs for a private source repo while allowing the public repo', () => {
+    const patterns = privateSourceInstructionPatterns(sourceRepository);
+    expect(patterns.map((p) => p.label)).toEqual([
+      'anonymous private-repository clone command',
+      'inaccessible private raw-GitHub instruction',
+    ]);
+    expect(
+      patterns.some((p) => p.pattern.test(`git clone https://github.com/${sourceRepository}.git`))
+    ).toBe(true);
+    expect(
+      patterns.some((p) =>
+        p.pattern.test(`https://raw.githubusercontent.com/${sourceRepository}/main/README.md`)
+      )
+    ).toBe(true);
+    expect(
+      patterns.some((p) => p.pattern.test('git clone https://github.com/cybersader/cynario.git'))
+    ).toBe(false);
+    expect(privateSourceInstructionPatterns('cybersader/cynario')).toEqual([]);
   });
 });

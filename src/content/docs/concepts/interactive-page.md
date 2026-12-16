@@ -30,7 +30,7 @@ The Custom surface of a Scene is shown through the **Source view** ("Edit as cod
 
 Markup is the floor: what the player reads, the way it is laid out, and the media it carries.
 
-- **What it is.** **Markdown** with declarative tags and placement markers, rendered by a sandboxed engine. Which engine renders it is selectable in Settings → Lab, and the engines differ in what they accept: **Legacy** (the shipped default) is CommonMark + GFM and is the only one that lets a safe, sandboxed **HTML subset** through; **Markdoc** is the one that renders the declarative tags (callouts, cards) and the `choice:` / `input:` / `video:` placement markers, and treats raw HTML as literal text; **remark** adds `[[wiki links]]` and drops raw HTML entirely.
+- **What it is.** **Markdown** with declarative tags and placement markers. **Markdoc** is the default engine. It renders tags such as callouts and cards, plus placement markers such as `choice:`, `input:` and `video:`. In Settings → Lab you can also select **Legacy** (CommonMark + GFM with a limited HTML subset) or **remark** (adds `[[wiki links]]` and drops raw HTML).
 - **What it does.** Holds the authored body of the Scene: prose, headings, lists, images, embedded media, the visible shape of the screen.
 - **What it is _not_.** It is not a program. There is no place in the Markup to attach a state change. The Markup describes what the Scene _is_, not what it _does_ over time.
 
@@ -57,7 +57,7 @@ You will not see a "read-only" label on a Binding, because none is needed. The M
 
 ## Layer 3: Logic Blocks (reusable rule packs with inputs)
 
-Logic Blocks are the rule layer of a Scene: where things _happen_.
+Logic Blocks are the rule layer of a Scene: where things _happen_. In the beta, set up rules in each Scene. The linked instances and inputs described below are part of the proposed Library design.
 
 - **What it is.** A reusable **WHEN/IF/DO rule pack** you place or reference inside a Scene. Each Block exposes **inputs**: the blanks you fill in when you place it.
 - **What it does.** Carries the rules of the Scene. Every rule has one shape:
@@ -70,7 +70,7 @@ Logic Blocks are the rule layer of a Scene: where things _happen_.
 
 Logic Blocks are the **only** place a Scene writes. That is the other side of the wall: Bindings read state into the Markup; Logic Blocks are where state actually changes. Every effect a Logic Block performs changes exactly one of three things: **Memory** (facts the run remembers), **Content** (what's shown), or **Context** (where you are in the scenario). Those three families are the entire alphabet of effects; see [Logic: triggers, conditions, effects](/docs/concepts/logic).
 
-Because Logic Blocks are reusable, the same Block authored once can be placed across many Scenes as linked instances. Where they live, how you make and place them, and the difference between a reusable Block and a cosmetic group are all covered in [Reuse and the Workspace Library](/docs/concepts/reuse-and-library).
+The [Workspace Library design](/docs/concepts/reuse-and-library) explains how several Scenes could share a single rule definition.
 
 ---
 

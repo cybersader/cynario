@@ -10,10 +10,10 @@ evidence.
 
 The two logs answer different questions:
 
-| Log                    | Question                                                                                    | Back behavior                                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `PlayLog`              | Which choices, effects, captures, rolls, and timers reconstruct the current gameplay state? | Linear Back truncates the route so replay reconstructs the earlier state                                     |
-| Presentation Event Log | Which participant-facing Scene or Decision surface was committed for display?               | Append-only; Back records a new presentation occurrence because participants cannot unsee an earlier display |
+| Log                    | Question                                                                                          | Back behavior                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `PlayLog`              | Which choices, effects, captures, rolls, and timers reconstruct the current gameplay state?       | Linear Back truncates the route so replay reconstructs the earlier state                                     |
+| Presentation Event Log | Which Scene, Decision options, slide or build step did the participant window commit for display? | Append-only; Back records a new presentation occurrence because participants cannot unsee an earlier display |
 
 A runtime Scene entry is not proof that a participant surface rendered. Presentation events are
 therefore emitted only after the final Player projection has committed, not from `startSession`,
@@ -28,9 +28,9 @@ activate a recorder from URL parameters, localStorage, global state, launch orig
 The claimed participant window is the sole production caller: it opens the recorder for its exact
 facilitated run and injects it into the one authoritative `ScenarioPlayer`. The presenter shell may read
 and display confirmed event history, but it cannot append, edit, delete, or synthesize events. A
-duplicate, stale, or unclaimed participant never activates a recorder. Presenter Slice 4 adds Slides
-recording through this same participant-owned settlement chokepoint; no iframe or presenter code writes
-events.
+duplicate, stale, or unclaimed participant never activates a recorder. Slides use the same participant
+recorder. Neither the iframe nor the presenter writes events. The standalone Player can keep local
+solo history, including slide and build times, without creating a Presentation Event Log.
 
 ## Formats and current writer
 
@@ -75,8 +75,8 @@ Unknown versions and structurally corrupt bytes are refused and preserved until 
 occurrence, and mixed-version run-index principles. Its event union preserves the version 1 events and
 adds `slide.shown`.
 
-`cynario-presentation-events/3` preserves that envelope and event union while widening only the
-`decision.shown` placement grammar so a standard routing choice can truthfully record `docked`. Inputs,
+`cynario-presentation-events/3` preserves that envelope and event union and extends the
+`decision.shown` placement grammar so a standard routing choice can record `docked`. Inputs,
 Continue, completion, result export, and Back remain after-content and are not reclassified as docked.
 Existing version 1 and 2 bytes are never rewritten or silently upgraded.
 
@@ -124,20 +124,23 @@ Only a settled Slides adapter position produces this version 2-or-later event. I
 
 - stable Slides Scene ID;
 - exact persisted `sceneMode: 'slides'`;
-- zero-based `{ horizontal, vertical }` position.
+- zero-based `horizontal` and `vertical` position, plus an optional positive integer `step`.
 
-It contains no fragment, label, prose, preview HTML, speaker note, media state, Output details, PlayLog
-payload, variable, capture, roll, AI guidance, or support-document content.
+The initial view omits `step`. For example, `{ horizontal: 0, vertical: 0 }` and
+`{ horizontal: 0, vertical: 0, step: 1 }` describe the opening view and first reveal on the same
+slide. Explicit `step: 0` is invalid. An older event without `step` cannot establish a later reveal.
+The event does not contain individual fragment markup, labels, prose, preview HTML, speaker notes,
+media state, Output details, PlayLog payloads, variables, captures, AI guidance or support documents.
 
-Initial Slides entry atomically appends `scene.entered` plus `slide.shown {0,0}`. Presenter collection
-selection may target any valid authored coordinate; Previous and Next use the authored neighbors. Later
-Previous, Next,
-or direct collection selection appends only one `slide.shown` for the participant-confirmed authored H/V
-target in the current Scene occurrence. A direct jump does not invent events for skipped intermediate
-slides. Authored frontmatter and separators define those coordinates once; line-ending differences,
-conditionals spanning separators, runtime values, notes, and authored/runtime section-like payloads cannot
-add or retarget event positions. One event type covers both horizontal slides and vertical subslides;
-there is no `subslide.shown` event.
+Initial Slides entry atomically appends `scene.entered` and `slide.shown` for the first slide's
+initial view. A reveal, rewind or move to a different slide records one `slide.shown` for the
+participant-confirmed target in the same Scene occurrence. A direct jump does not invent events for
+skipped slides or steps. Authored frontmatter and separators define the slide coordinates. Line
+endings, conditionals spanning separators, runtime values, notes and section-like payloads cannot
+add or retarget them. There is no separate subslide or fragment event.
+
+A saved-run PDF can group several recorded steps into one slide. This presentation choice does
+not remove individual `slide.shown` events from the underlying record.
 
 ## Sequence and occurrence identity
 
@@ -175,11 +178,13 @@ produces the same key; Restart forces a new occurrence by bypassing dedupe, not 
 
 ## Dedupe and replay behavior
 
-Dedupe compares only the immediately preceding committed occurrence key:
+Scene entry deduplication compares the immediately preceding occurrence key. Within a Slides
+occurrence the recorder also compares the last settled slide and step:
 
 - a reactive rerender dedupes;
 - reload or remount at the same current PlayLog and Mode position dedupes;
-- Slides navigation to any valid authored H/V target appends one `slide.shown` after participant settlement;
+- settling the same slide and step twice in a row adds no duplicate event;
+- moving to a different slide or step appends one `slide.shown` after participant settlement;
 - Slides A → B → A appends all three factual positions;
 - gameplay Back to an earlier Scene appends because a different occurrence intervened;
 - gameplay Back re-entry into Slides starts that new occurrence at `{0,0}`;
@@ -198,8 +203,8 @@ for discovery.
 Hard per-run limits:
 
 ```ts
-MAX_PRESENTATION_EVENTS = 2_000;
-MAX_PRESENTATION_LOG_BYTES = 524_288;
+PRESENTATION_EVENT_MAX_EVENTS = 2_000;
+PRESENTATION_EVENT_MAX_BYTES = 524_288;
 ```
 
 Before append, Cynario validates the existing envelope and proposed complete envelope, event count, and
@@ -240,24 +245,40 @@ The log remains outside:
 - PlayLog reconstruction, portable results, and LMS resume envelopes;
 - `.cynario`, ZIP, Marketplace/federation, SCORM, and sharing artifacts;
 - Create with AI Context Packs and AI edit kits;
-- audience transport: remote viewers receive only the current confirmed view, never event history.
+- audience transport: remote viewers receive only the current supported, confirmed view. Local
+  look-back uses views received on that device; joining late does not fetch earlier views or the log.
 
 Cynario never sends presentation history to a provider or over the network on its own. It leaves the
 browser only through the explicit, disclosed facilitator actions below.
 
 ## Explicit egress paths
 
-Each path is a separate user action with its own disclosure and confirmation. Nothing is transferred
-when a dialog opens or a payload is prepared; clipboard history, synced devices, backups, and
-recipients may retain what was copied or downloaded, and copied bytes cannot be recalled.
+Opening a review does not send the record. Copy, download and print actions are explicit. Check
+the selected audience and the destination first. Clipboard history, synced devices, backups and
+recipients can retain copies. The full evidence download has its own confirmation regardless of
+the audience selected for the readable report.
 
-| Path                     | Trigger                                                                                                                                                                                                              | Contains                                                                                                                                                                                                                            | Excludes                                                                                                                                |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| AI facilitation context  | Presenter **Live AI facilitation**: review the **What gets shared** disclosure, tick the acknowledgement, then one **Prepare & copy** (a prepared package whose disclosure differs from the one shown is not copied) | `cynario-facilitation-run-context/1`: resolved authored variables/setup, the retained PlayLog with selected choices and submitted inputs, recorded capture/random/timer values, computed values, and the full durable shown history | Undo-discarded choices and inputs, historic rendered prose, participant knowledge, prior advice, the runtime Mode envelope, asset bytes |
-| Presenter section copy   | Presenter **Copy Confirmed Events**: prepare locally, review the disclosure, confirm, copy                                                                                                                           | Every available durable, validated shown event of the current run, with incomplete history labelled; Scene titles resolve from the current authored Scenario                                                                        | Complete Scenario JSON, other Scene notes, a selected-answer transcript, historical prose, fetched assets                               |
-| Audit bundle download    | Scenario Home **Recover / audit**: **Prepare audit bundle**, review scope, **Download audit bundle**                                                                                                                 | `cynario-presentation-audit/1` plaintext JSON (see below)                                                                                                                                                                           | Omitted or unverifiable artifacts are named with a reason, never silently dropped                                                       |
-| Readable audit report    | Same recovery page: choose an audience, then open the printable report or **Download report (.md)**                                                                                                                  | A summary derived from the same capture (see below)                                                                                                                                                                                 | Observer-safe reports exclude notes, support documents, unshown branches, destinations, and saved answers                               |
-| Run data and spreadsheet | Run review page **Export**: **Run data** (JSON) or **Spreadsheet** (CSV) under the current audience setting                                                                                                          | `cynario-run-export/1`, see [Run data export](./run-export.md)                                                                                                                                                                      | Observer-safe files exclude answers, variables, notes, support documents and Scenes not presented                                       |
+- **Live AI facilitation:** read **What gets shared**, tick the acknowledgement and select
+  **Prepare & copy**. A changed disclosure blocks the copy. The base package can contain the full
+  authored Scenario, including private notes and future branches. Both base and current-state
+  updates carry `cynario-facilitation-run-context/1`: setup, retained PlayLog with choices and
+  submitted inputs, captured values, random and timer values, computed values and the durable shown
+  history. This excludes discarded inputs and choices removed by Undo, historic rendered prose,
+  prior advice, the runtime Mode envelope and asset bytes. Undo does not erase shown events.
+- **Copy Confirmed Events:** prepare locally, review the disclosure, confirm and copy. This includes
+  available validated events for the run, with incomplete history marked and titles resolved from
+  the current Scenario. It does not include the full Scenario, a selected-answer transcript, historic
+  prose or fetched assets.
+- **Readable report:** in Review, print or save as PDF for the selected audience. **Recover / audit**
+  also offers **Download report (.md)**. Both summarize recorded visits and explain missing evidence;
+  neither guarantees that every historical view can be drawn again.
+- **Run data** (JSON) and **Spreadsheet** (CSV): choose either under **Export** in Review. They follow
+  the report audience. An Observer-safe presentation export excludes saved answers, variables, notes,
+  support documents and unshown Scenes. A Full facilitator export can include typed answers. These
+  are local files, distinct from the signed `.cynario-result` that omits typed answers.
+- **Evidence bundle:** choose this in Review, or use **Prepare audit bundle** and **Download audit
+  bundle** in recovery. Check the exact scope before confirming. It is full plaintext evidence,
+  including notes and answers when available. The Observer-safe setting does not filter it.
 
 The AI facilitation disclosure records `providerAccess: none` and `network: none`: Cynario copies the
 package to the clipboard and makes no provider call. Protected-source content requires a fresh
@@ -269,12 +290,14 @@ optional and changes only in-memory Presenter advice, never the Scenario or the 
 The Scenario Home **Recover / audit** page (`/scenarios/recovery`) captures the surviving evidence for
 one run and offers two local downloads. Nothing is uploaded or copied to the clipboard.
 
-**Review this run** in Presenter and **Review local runs** on Scenario Home open a read-only review
-(`/scenarios/review`) with the Observer-safe report first. Its one **Export** area offers the readable
+**Review this run** in Presenter and a presented entry in Scenario Home **Run history** open
+a read-only review (`/scenarios/review`) with the Observer-safe report first. Its one **Export** area offers the readable
 report (print or save as PDF), the run data file and spreadsheet described in
 [Run data export](./run-export.md), and this audit bundle. One audience setting controls the report,
-the run data and the spreadsheet; the bundle is always the full raw record and asks before saving. Local history lists runs indexed for
-this Scenario on this device. Selecting an earlier run never resumes it or changes the current run.
+the run data and the spreadsheet; the bundle is always the full raw record and asks before saving.
+Local history lists runs for this Scenario on this device. Selecting an earlier run never resumes it
+or changes the current run. Solo runs use a different Participant default that can include typed
+answers, and have no presentation evidence bundle.
 
 A current-run entry rejects a replacement pointer. A historical entry pins and validates the
 Scenario index, exact run ID and event binding instead. Its bundle omits the original selection
@@ -317,7 +340,8 @@ requires a separate versioned contract and disclosure review.
 - Remote participant input: audience viewers are read-only and receive no event history.
 - Participant voting, choices, or presenter-submitted participant input.
 - Scene picking or a generic **Up next** prediction.
-- Reveal fragment telemetry or control.
+- Raw Reveal fragment telemetry or arbitrary iframe control. Authored build steps are host-controlled
+  and recorded as slide positions.
 - Image/Video exhibit, hotspot, cue, or media-position telemetry.
 - Media command bridges or runtime-state transfer to the presenter.
 - Automatic AI transfer, provider calls, direct display of AI output to participants, or **Show to room**.
